@@ -1,0 +1,107 @@
+controller start scenario=cloak_restore cycles=5
+target spawned pipe=\\.\pipe\E1Target_28116
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario cloak_restore (cloak -> restore -> overlay -> uncloak -> destroy) ===
+cloak_restore#0 cloak_set=0.963ms cloaked=Some(1)
+cloak_restore#0 restore_cmd=26.546ms not_iconic_after=0.430ms
+cloak_restore#0 uncloak=7.527ms uncloaked_after=0.153ms
+cloak_restore#1 cloak_set=0.897ms cloaked=Some(1)
+cloak_restore#1 restore_cmd=26.350ms not_iconic_after=1.420ms
+cloak_restore#1 uncloak=0.769ms uncloaked_after=0.310ms
+cloak_restore#2 cloak_set=0.556ms cloaked=Some(1)
+cloak_restore#2 restore_cmd=29.416ms not_iconic_after=1.476ms
+cloak_restore#2 uncloak=0.755ms uncloaked_after=0.371ms
+cloak_restore#3 cloak_set=0.563ms cloaked=Some(1)
+cloak_restore#3 restore_cmd=26.651ms not_iconic_after=0.859ms
+cloak_restore#3 uncloak=0.857ms uncloaked_after=0.344ms
+cloak_restore#4 cloak_set=0.618ms cloaked=Some(1)
+cloak_restore#4 restore_cmd=24.760ms not_iconic_after=0.497ms
+cloak_restore#4 uncloak=0.588ms uncloaked_after=0.187ms
+controller exit
+controller start scenario=cancel_mid cycles=5
+target spawned pipe=\\.\pipe\E1Target_26192
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario cancel_mid (cancel animation mid-flight) ===
+cancel_mid#0 teardown=7.138ms uncloaked_after=0.183ms
+cancel_mid#1 teardown=10.179ms uncloaked_after=0.386ms
+cancel_mid#2 teardown=5.668ms uncloaked_after=0.189ms
+cancel_mid#3 teardown=5.810ms uncloaked_after=0.208ms
+cancel_mid#4 teardown=4.485ms uncloaked_after=0.476ms
+controller exit
+controller start scenario=repeated cycles=5
+target spawned pipe=\\.\pipe\E1Target_22628
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario repeated (rapid minimize/restore) ===
+controller exit
+controller start scenario=native cycles=5
+target spawned pipe=\\.\pipe\E1Target_25568
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario native ===
+native min#0 cmd=19.110ms iconic_after=0.478ms
+native rest#0 cmd=30.645ms not_iconic_after=0.419ms
+native min#1 cmd=7.296ms iconic_after=0.398ms
+native rest#1 cmd=28.921ms not_iconic_after=0.400ms
+native min#2 cmd=8.576ms iconic_after=0.559ms
+native rest#2 cmd=22.922ms not_iconic_after=0.293ms
+native min#3 cmd=8.066ms iconic_after=0.730ms
+native rest#3 cmd=26.389ms not_iconic_after=0.186ms
+native min#4 cmd=7.465ms iconic_after=0.314ms
+native rest#4 cmd=29.901ms not_iconic_after=0.525ms
+controller exit
+controller start scenario=window_close cycles=3
+target spawned pipe=\\.\pipe\E1Target_25060
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario window_close_during_anim ===
+window_close#0 target closed during overlay
+controller exit
+controller start scenario=ipc_break cycles=3
+target spawned pipe=\\.\pipe\E1Target_10552
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario ipc_break (close pipe mid-cloak, watchdog recovers) ===
+ipc_break#0 reconnect=0.294ms cloaked_now=0 recovered=true
+ipc_break#1 reconnect=0.537ms cloaked_now=0 recovered=true
+ipc_break#2 reconnect=0.393ms cloaked_now=0 recovered=true
+controller exit
+controller start scenario=cloak_restore cycles=3
+target spawned pipe=\\.\pipe\E1Target_29688
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario cloak_restore (cloak -> restore -> overlay -> uncloak -> destroy) ===
+cloak_restore#0 cloak_set=0.810ms cloaked=Some(1)
+cloak_restore#0 restore_cmd=31.036ms not_iconic_after=0.491ms
+cloak_restore#0 uncloak=1.148ms uncloaked_after=0.473ms
+cloak_restore#1 cloak_set=0.497ms cloaked=Some(1)
+cloak_restore#1 restore_cmd=18.693ms not_iconic_after=0.539ms
+cloak_restore#1 uncloak=0.811ms uncloaked_after=0.407ms
+cloak_restore#2 cloak_set=0.793ms cloaked=Some(1)
+cloak_restore#2 restore_cmd=23.098ms not_iconic_after=0.163ms
+cloak_restore#2 uncloak=0.932ms uncloaked_after=0.354ms
+controller exit
+controller start scenario=cloak_restore cycles=2
+target spawned pipe=\\.\pipe\E1Target_27196
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario cloak_restore (cloak -> restore -> overlay -> uncloak -> destroy) ===
+cloak_restore#0 cloak_set=0.993ms cloaked=Some(1)
+cloak_restore#0 restore_cmd=44.563ms not_iconic_after=0.763ms
+cloak_restore#0 uncloak=0.855ms uncloaked_after=0.432ms
+cloak_restore#1 cloak_set=1.248ms cloaked=Some(1)
+cloak_restore#1 restore_cmd=42.698ms not_iconic_after=0.357ms
+cloak_restore#1 uncloak=1.082ms uncloaked_after=0.329ms
+controller exit
+controller start scenario=native cycles=2
+target spawned pipe=\\.\pipe\E1Target_24208
+connected to target
+hello state iconic=0 visible=1 cloaked=0 rect=[127, 120, 1093, 793] dpi=96
+=== scenario native ===
+native min#0 cmd=22.391ms iconic_after=0.537ms
+native rest#0 cmd=49.863ms not_iconic_after=0.414ms
+native min#1 cmd=29.217ms iconic_after=0.689ms
+native rest#1 cmd=44.971ms not_iconic_after=0.558ms
+controller exit

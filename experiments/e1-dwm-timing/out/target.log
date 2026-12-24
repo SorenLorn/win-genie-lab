@@ -1,0 +1,449 @@
+[target] start pid=28116 qpc_freq=10000000
+[target] window=0x6208D0 pid=28116 pipe=\\.\pipe\E1Target_28116
+[target] pipe thread start handle=0x268
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.151ms
+[target] MINIMIZE ShowWindow took 6.693ms
+[target] cmd=02 arg=0 handled in 7.405ms
+[target] cmd=04 arg=0 handled in 0.186ms
+[target] cmd=04 arg=0 handled in 0.163ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 1.092ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.682ms
+[target] RESTORE ShowWindow took 25.739ms
+[target] cmd=03 arg=0 handled in 26.509ms
+[target] cmd=04 arg=0 handled in 0.130ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 7.471ms
+[target] cmd=04 arg=0 handled in 0.011ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.616ms
+[target] MINIMIZE ShowWindow took 7.641ms
+[target] cmd=02 arg=0 handled in 8.163ms
+[target] cmd=04 arg=0 handled in 0.225ms
+[target] cmd=04 arg=0 handled in 0.127ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.286ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.672ms
+[target] RESTORE ShowWindow took 25.236ms
+[target] cmd=03 arg=0 handled in 26.034ms
+[target] cmd=04 arg=0 handled in 0.101ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.708ms
+[target] cmd=04 arg=0 handled in 0.101ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.363ms
+[target] MINIMIZE ShowWindow took 9.408ms
+[target] cmd=02 arg=0 handled in 10.039ms
+[target] cmd=04 arg=0 handled in 0.250ms
+[target] cmd=04 arg=0 handled in 0.162ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.200ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.429ms
+[target] RESTORE ShowWindow took 28.573ms
+[target] cmd=03 arg=0 handled in 29.122ms
+[target] cmd=04 arg=0 handled in 0.175ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.692ms
+[target] cmd=04 arg=0 handled in 0.169ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.287ms
+[target] MINIMIZE ShowWindow took 8.291ms
+[target] cmd=02 arg=0 handled in 8.671ms
+[target] cmd=04 arg=0 handled in 0.119ms
+[target] cmd=04 arg=0 handled in 0.059ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.329ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.409ms
+[target] RESTORE ShowWindow took 25.902ms
+[target] cmd=03 arg=0 handled in 26.613ms
+[target] cmd=04 arg=0 handled in 0.544ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.768ms
+[target] cmd=04 arg=0 handled in 0.131ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.329ms
+[target] MINIMIZE ShowWindow took 5.738ms
+[target] cmd=02 arg=0 handled in 6.188ms
+[target] cmd=04 arg=0 handled in 0.226ms
+[target] cmd=04 arg=0 handled in 0.172ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.289ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.485ms
+[target] RESTORE ShowWindow took 24.171ms
+[target] cmd=03 arg=0 handled in 24.617ms
+[target] cmd=04 arg=0 handled in 0.113ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.541ms
+[target] cmd=04 arg=0 handled in 0.076ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.315ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.302ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=26192 qpc_freq=10000000
+[target] window=0x10C0984 pid=26192 pipe=\\.\pipe\E1Target_26192
+[target] pipe thread start handle=0x268[target] watchdog thread start
+
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.131ms
+[target] MINIMIZE ShowWindow took 4.702ms
+[target] cmd=02 arg=0 handled in 5.223ms
+[target] cmd=04 arg=0 handled in 0.097ms
+[target] cmd=04 arg=0 handled in 0.031ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.226ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.558ms
+[target] RESTORE ShowWindow took 24.253ms
+[target] cmd=03 arg=0 handled in 24.746ms
+[target] cmd=04 arg=0 handled in 0.092ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.532ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.563ms
+[target] cmd=04 arg=0 handled in 0.013ms
+[target] MINIMIZE ShowWindow took 7.225ms
+[target] cmd=02 arg=0 handled in 7.691ms
+[target] cmd=04 arg=0 handled in 0.153ms
+[target] cmd=04 arg=0 handled in 0.246ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.680ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.695ms
+[target] RESTORE ShowWindow took 34.294ms
+[target] cmd=03 arg=0 handled in 35.294ms
+[target] cmd=04 arg=0 handled in 0.303ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.844ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.610ms
+[target] cmd=04 arg=0 handled in 0.123ms
+[target] MINIMIZE ShowWindow took 8.758ms
+[target] cmd=02 arg=0 handled in 9.503ms
+[target] cmd=04 arg=0 handled in 0.194ms
+[target] cmd=04 arg=0 handled in 0.076ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.189ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.434ms
+[target] RESTORE ShowWindow took 27.477ms
+[target] cmd=03 arg=0 handled in 28.028ms
+[target] cmd=04 arg=0 handled in 0.170ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.439ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.447ms
+[target] cmd=04 arg=0 handled in 0.061ms
+[target] MINIMIZE ShowWindow took 5.928ms
+[target] cmd=02 arg=0 handled in 6.499ms
+[target] cmd=04 arg=0 handled in 0.122ms
+[target] cmd=04 arg=0 handled in 0.020ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.098ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.601ms
+[target] RESTORE ShowWindow took 18.577ms
+[target] cmd=03 arg=0 handled in 19.284ms
+[target] cmd=04 arg=0 handled in 0.080ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.611ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.739ms
+[target] cmd=04 arg=0 handled in 0.084ms
+[target] MINIMIZE ShowWindow took 5.728ms
+[target] cmd=02 arg=0 handled in 6.128ms
+[target] cmd=04 arg=0 handled in 0.267ms
+[target] cmd=04 arg=0 handled in 0.060ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.722ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.684ms
+[target] RESTORE ShowWindow took 22.290ms
+[target] cmd=03 arg=0 handled in 22.918ms
+[target] cmd=04 arg=0 handled in 0.117ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.603ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.563ms
+[target] cmd=04 arg=0 handled in 0.132ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.284ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=22628 qpc_freq=10000000
+[target] window=0x360A58 pid=22628 pipe=\\.\pipe\E1Target_22628
+[target] pipe thread start handle=0x228
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.315ms
+[target] MINIMIZE ShowWindow took 4.525ms
+[target] cmd=02 arg=0 handled in 4.876ms
+[target] MINIMIZE ShowWindow took 0.329ms
+[target] cmd=02 arg=0 handled in 0.986ms
+[target] cmd=04 arg=0 handled in 0.048ms
+[target] RESTORE ShowWindow took 19.663ms
+[target] cmd=03 arg=0 handled in 20.102ms
+[target] RESTORE ShowWindow took 0.141ms
+[target] cmd=03 arg=0 handled in 0.675ms
+[target] cmd=04 arg=0 handled in 0.130ms
+[target] MINIMIZE ShowWindow took 4.559ms
+[target] cmd=02 arg=0 handled in 4.922ms
+[target] MINIMIZE ShowWindow took 0.536ms
+[target] cmd=02 arg=0 handled in 1.266ms
+[target] cmd=04 arg=0 handled in 0.099ms
+[target] RESTORE ShowWindow took 26.741ms
+[target] cmd=03 arg=0 handled in 27.170ms
+[target] RESTORE ShowWindow took 0.256ms
+[target] cmd=03 arg=0 handled in 0.915ms
+[target] cmd=04 arg=0 handled in 0.087ms
+[target] MINIMIZE ShowWindow took 4.952ms
+[target] cmd=02 arg=0 handled in 5.621ms
+[target] MINIMIZE ShowWindow took 0.693ms
+[target] cmd=02 arg=0 handled in 1.638ms
+[target] cmd=04 arg=0 handled in 0.072ms
+[target] RESTORE ShowWindow took 27.191ms
+[target] cmd=03 arg=0 handled in 28.049ms
+[target] RESTORE ShowWindow took 0.187ms
+[target] cmd=03 arg=0 handled in 0.993ms
+[target] cmd=04 arg=0 handled in 0.124ms
+[target] MINIMIZE ShowWindow took 8.580ms
+[target] cmd=02 arg=0 handled in 9.245ms
+[target] MINIMIZE ShowWindow took 0.934ms
+[target] cmd=02 arg=0 handled in 1.973ms
+[target] cmd=04 arg=0 handled in 0.135ms
+[target] RESTORE ShowWindow took 27.655ms
+[target] cmd=03 arg=0 handled in 28.011ms
+[target] RESTORE ShowWindow took 0.677ms
+[target] cmd=03 arg=0 handled in 1.556ms
+[target] cmd=04 arg=0 handled in 0.103ms
+[target] MINIMIZE ShowWindow took 5.464ms
+[target] cmd=02 arg=0 handled in 5.896ms
+[target] MINIMIZE ShowWindow took 0.589ms
+[target] cmd=02 arg=0 handled in 1.389ms
+[target] cmd=04 arg=0 handled in 0.256ms
+[target] RESTORE ShowWindow took 21.620ms
+[target] cmd=03 arg=0 handled in 22.220ms
+[target] RESTORE ShowWindow took 0.165ms
+[target] cmd=03 arg=0 handled in 1.024ms
+[target] cmd=04 arg=0 handled in 0.108ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.636ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=25568 qpc_freq=10000000
+[target] window=0x10E0984 pid=25568 pipe=\\.\pipe\E1Target_25568
+[target] watchdog thread start[target] pipe thread start handle=0x268
+
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.419ms
+[target] MINIMIZE ShowWindow took 18.460ms
+[target] cmd=02 arg=0 handled in 19.068ms
+[target] cmd=04 arg=0 handled in 0.194ms
+[target] RESTORE ShowWindow took 29.756ms
+[target] cmd=03 arg=0 handled in 30.591ms
+[target] cmd=04 arg=0 handled in 0.123ms
+[target] MINIMIZE ShowWindow took 6.636ms
+[target] cmd=02 arg=0 handled in 7.232ms
+[target] cmd=04 arg=0 handled in 0.162ms
+[target] RESTORE ShowWindow took 28.046ms
+[target] cmd=03 arg=0 handled in 28.552ms
+[target] cmd=04 arg=0 handled in 0.108ms
+[target] MINIMIZE ShowWindow took 8.016ms
+[target] cmd=02 arg=0 handled in 8.513ms
+[target] cmd=04 arg=0 handled in 0.213ms
+[target] RESTORE ShowWindow took 22.467ms
+[target] cmd=03 arg=0 handled in 22.874ms
+[target] cmd=04 arg=0 handled in 0.105ms
+[target] MINIMIZE ShowWindow took 6.725ms
+[target] cmd=02 arg=0 handled in 7.818ms
+[target] cmd=04 arg=0 handled in 0.146ms
+[target] RESTORE ShowWindow took 25.672ms
+[target] cmd=03 arg=0 handled in 26.190ms
+[target] cmd=04 arg=0 handled in 0.129ms
+[target] MINIMIZE ShowWindow took 6.870ms
+[target] cmd=02 arg=0 handled in 7.419ms
+[target] cmd=04 arg=0 handled in 0.138ms
+[target] RESTORE ShowWindow took 29.186ms
+[target] cmd=03 arg=0 handled in 29.810ms
+[target] cmd=04 arg=0 handled in 0.113ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.324ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=25060 qpc_freq=10000000
+[target] window=0x10F0984 pid=25060 pipe=\\.\pipe\E1Target_25060
+[target] pipe thread start handle=0x258
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.251ms
+[target] MINIMIZE ShowWindow took 5.735ms
+[target] cmd=02 arg=0 handled in 6.199ms
+[target] cmd=04 arg=0 handled in 0.158ms
+[target] cmd=04 arg=0 handled in 0.139ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.323ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.690ms
+[target] RESTORE ShowWindow took 40.372ms
+[target] cmd=03 arg=0 handled in 41.371ms
+[target] cmd=04 arg=0 handled in 0.305ms
+[target] SET_TRANS disable=false hr=0x80070006[target] exit
+
+[target] start pid=10552 qpc_freq=10000000
+[target] window=0x4F0908 pid=10552 pipe=\\.\pipe\E1Target_10552
+[target] pipe thread start handle=0x260
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.174ms
+[target] MINIMIZE ShowWindow took 6.676ms
+[target] cmd=02 arg=0 handled in 7.066ms
+[target] cmd=04 arg=0 handled in 0.108ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.578ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 1.011ms
+[target] RESTORE ShowWindow took 27.024ms
+[target] cmd=03 arg=0 handled in 27.745ms
+[target] cmd=04 arg=0 handled in 0.126ms
+[target] read failed / client disconnected
+[target] WATCHDOG uncloak hr=0x00000000
+[target] WATCHDOG transitions-on hr=0x00000000
+[target] client connected
+[target] cmd=04 arg=0 handled in 0.030ms
+[target] read failed / client disconnected
+[target] client connected
+[target] cmd=04 arg=0 handled in 0.158ms
+[target] read failed / client disconnected
+[target] client connected
+[target] cmd=04 arg=0 handled in 0.031ms
+[target] read failed / client disconnected
+[target] start pid=29688 qpc_freq=10000000
+[target] window=0x2F05BC pid=29688 pipe=\\.\pipe\E1Target_29688
+[target] pipe thread start handle=0x258
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.296ms
+[target] MINIMIZE ShowWindow took 7.538ms
+[target] cmd=02 arg=0 handled in 8.239ms
+[target] cmd=04 arg=0 handled in 0.104ms
+[target] cmd=04 arg=0 handled in 0.227ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.242ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.683ms
+[target] RESTORE ShowWindow took 30.079ms
+[target] cmd=03 arg=0 handled in 30.978ms
+[target] cmd=04 arg=0 handled in 0.145ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 1.087ms
+[target] cmd=04 arg=0 handled in 0.257ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.185ms
+[target] MINIMIZE ShowWindow took 4.587ms
+[target] cmd=02 arg=0 handled in 4.949ms
+[target] cmd=04 arg=0 handled in 0.304ms
+[target] cmd=04 arg=0 handled in 0.023ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.123ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.369ms
+[target] RESTORE ShowWindow took 18.171ms
+[target] cmd=03 arg=0 handled in 18.645ms
+[target] cmd=04 arg=0 handled in 0.097ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.755ms
+[target] cmd=04 arg=0 handled in 0.137ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.405ms
+[target] MINIMIZE ShowWindow took 7.624ms
+[target] cmd=02 arg=0 handled in 8.148ms
+[target] cmd=04 arg=0 handled in 0.311ms
+[target] cmd=04 arg=0 handled in 0.226ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.320ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.671ms
+[target] RESTORE ShowWindow took 22.066ms
+[target] cmd=03 arg=0 handled in 22.653ms
+[target] cmd=04 arg=0 handled in 0.087ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.889ms
+[target] cmd=04 arg=0 handled in 0.105ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.291ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.351ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=27196 qpc_freq=10000000
+[target] window=0x6F08D0 pid=27196 pipe=\\.\pipe\E1Target_27196
+[target] pipe thread start handle=0x258
+[target] watchdog thread start
+[target] client connected
+[target] cmd=01 arg=0 handled in 0.162ms
+[target] MINIMIZE ShowWindow took 15.470ms
+[target] cmd=02 arg=0 handled in 16.058ms
+[target] cmd=04 arg=0 handled in 0.137ms
+[target] cmd=04 arg=0 handled in 0.287ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.261ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.819ms
+[target] RESTORE ShowWindow took 43.535ms
+[target] cmd=03 arg=0 handled in 44.482ms
+[target] cmd=04 arg=0 handled in 0.439ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 0.795ms
+[target] cmd=04 arg=0 handled in 0.149ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 1.118ms
+[target] MINIMIZE ShowWindow took 13.808ms
+[target] cmd=02 arg=0 handled in 14.470ms
+[target] cmd=04 arg=0 handled in 0.312ms
+[target] cmd=04 arg=0 handled in 0.040ms
+[target] SET_TRANS disable=true hr=0x00000000
+[target] cmd=06 arg=1 handled in 0.441ms
+[target] SET_CLOAK cloak=true hr=0x00000000
+[target] cmd=07 arg=1 handled in 0.988ms
+[target] RESTORE ShowWindow took 42.120ms
+[target] cmd=03 arg=0 handled in 42.668ms
+[target] cmd=04 arg=0 handled in 0.110ms
+[target] SET_CLOAK cloak=false hr=0x00000000
+[target] cmd=07 arg=0 handled in 1.027ms
+[target] cmd=04 arg=0 handled in 0.143ms
+[target] SET_TRANS disable=false hr=0x00000000
+[target] cmd=06 arg=0 handled in 0.953ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 0.534ms
+[target] pipe thread exit
+[target] watchdog thread exit
+[target] start pid=24208 qpc_freq=10000000
+[target] window=0x65096E pid=24208 pipe=\\.\pipe\E1Target_24208
+[target] watchdog thread start
+[target] pipe thread start handle=0x268
+[target] client connected
+[target] cmd=01 arg=0 handled in 1.435ms
+[target] MINIMIZE ShowWindow took 21.697ms
+[target] cmd=02 arg=0 handled in 22.342ms
+[target] cmd=04 arg=0 handled in 0.258ms
+[target] RESTORE ShowWindow took 48.932ms
+[target] cmd=03 arg=0 handled in 49.620ms
+[target] cmd=04 arg=0 handled in 0.132ms
+[target] MINIMIZE ShowWindow took 25.793ms
+[target] cmd=02 arg=0 handled in 29.159ms
+[target] cmd=04 arg=0 handled in 0.235ms
+[target] RESTORE ShowWindow took 43.779ms
+[target] cmd=03 arg=0 handled in 44.903ms
+[target] cmd=04 arg=0 handled in 0.141ms
+[target] CLOSE received
+[target] cmd=08 arg=0 handled in 128.354ms
+[target] pipe thread exit
+[target] watchdog thread exit

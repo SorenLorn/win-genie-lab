@@ -1,0 +1,39 @@
+[workspace]
+
+[package]
+name = "e1-dwm-timing"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Standalone experiment project — NOT part of the product workspace.
+# Built independently: cargo build --manifest-path experiments/e1-dwm-timing/Cargo.toml
+
+[[bin]]
+name = "e1-target"
+path = "src/target.rs"
+
+[[bin]]
+name = "e1-controller"
+path = "src/controller.rs"
+
+[dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Threading",
+    "Win32_System_IO",
+    "Win32_System_Performance",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi",
+    "Win32_System_Pipes",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    "Win32_System_Memory",
+] }
+
+[profile.release]
+opt-level = 2
+panic = "abort"
