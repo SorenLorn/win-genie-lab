@@ -17,7 +17,7 @@
 | DPI | 125%（PMv2 per-monitor aware） |
 | 录制工具 | ffmpeg 9.1 gdigrab, 30fps, libx264 |
 | 实验代码 | `experiments/e1-dwm-timing/` (Rust + windows-sys 0.101, 纯 Rust，无 C/C++ 桥接) |
-| Git | branch `main`, HEAD `ce43ada`, remote `origin` → `https://github.com/SorenLorn/win-genie-lab.git` |
+| Git | branch `main`, HEAD `0f2c110`, remote `origin` → `https://github.com/SorenLorn/win-genie-lab.git` |
 
 **环境限制声明**：本机无 Electron / WinUI / UWP 专用测试窗口（仅有 Chrome 159 和 codex-sandbox，均非目标类型）。多显示器、混合 DPI、高刷新率录制（120/240fps）均不可用。上述限制在对应章节标注 **NOT TESTED**。
 
@@ -48,7 +48,7 @@
 
 | 方案 | 描述 | E1 验证 | 结论 |
 |---|---|---|---|
-| A. 原生最小化 | `ShowWindow(SW_MINIMIZE)`，不干预 | `native` 场景，5+2 次 | ShowWindow 8–26ms，iconic 在 0.3–0.7ms 后检测到。作为基线。 |
+| A. 原生最小化 | `ShowWindow(SW_MINIMIZE)`，不干预 | `native` 场景，5+2 次 | ShowWindow 8–26ms，iconic 在 0.3–0.7ms 后检测到。作为基线。**注：CMD_MINIMIZE/CMD_RESTORE 处理函数在 ShowWindow 前会设置 `DWMWA_TRANSITIONS_FORCEDISABLED=TRUE`（见 `target.rs` 行 109/117），因此此场景为"原生 API 调用 + 过渡禁用"基线，非纯原生动画基线。** |
 | B. G1 首帧门控 | 禁用 transitions → 呈现覆盖层首帧 → ShowWindow(SW_MINIMIZE) | `overlay_min` 场景，5 次 | 覆盖层首帧 8–20ms（p50 12.2ms），ShowWindow 0.3–8.5ms，iconic 在 0.09–0.57ms 后检测到。窗口在覆盖层下隐藏，无原生+自定义竞争。 |
 | C. Cloak + 原生状态变化 | 禁用 transitions → cloak → restore while cloaked | `cloak_restore` 场景，10 次 | 见第 5 节。 |
 
@@ -117,16 +117,16 @@ Controller                        Target (DWM)                    Overlay
 
 | 指标 | min | p50 | mean | max |
 |---|---|---|---|---|
-| ShowWindow(SW_MINIMIZE) 耗时 | 4.70ms | 7.23ms | 9.4ms | 25.8ms |
-| iconic 检测延迟（IPC 往返） | 0.31ms | 0.48ms | 0.53ms | 0.73ms |
+| ShowWindow(SW_MINIMIZE) 耗时 | 7.296ms | 8.576ms | 14.589ms | 29.217ms |
+| iconic 检测延迟（IPC 往返） | 0.314ms | 0.537ms | 0.529ms | 0.730ms |
 
 ### 5.2 G1 首帧门控最小化（5 次测量）
 
 | 指标 | min | p50 | mean | max |
 |---|---|---|---|---|
-| 覆盖层首帧呈现耗时 | 8.30ms | 12.24ms | 13.0ms | 19.59ms |
-| ShowWindow(SW_MINIMIZE) 耗时 | 0.32ms | 0.45ms | 3.34ms | 8.50ms |
-| iconic 检测延迟 | 0.09ms | 0.19ms | 0.24ms | 0.57ms |
+| 覆盖层首帧呈现耗时 | 8.300ms | 12.238ms | 13.001ms | 19.587ms |
+| ShowWindow(SW_MINIMIZE) 耗时 | 0.319ms | 0.446ms | 3.346ms | 8.498ms |
+| iconic 检测延迟 | 0.086ms | 0.188ms | 0.234ms | 0.571ms |
 
 **关键观察**：
 - 覆盖层先于原生最小化呈现，窗口在覆盖层下隐藏，**未出现原生动画与自定义动画同时播放**。
@@ -147,18 +147,18 @@ Cloak 设置在所有 10 次循环中均成功（hr=0x00000000），耗时 0.5�
 
 | 指标 | min | p50 | mean | max |
 |---|---|---|---|---|
-| ShowWindow(SW_RESTORE) 耗时 | 18.58ms | 25.90ms | 28.7ms | 48.93ms |
-| not-iconic 检测延迟 | 0.19ms | 0.41ms | 0.41ms | 0.76ms |
+| ShowWindow(SW_RESTORE) 耗时 | 22.922ms | 29.901ms | 33.373ms | 49.863ms |
+| not-iconic 检测延迟 | 0.186ms | 0.414ms | 0.399ms | 0.558ms |
 
 ### 6.2 Cloak-overlay-uncloak 恢复（10 次测量）
 
 | 指标 | min | p50 | mean | max |
 |---|---|---|---|---|
-| Cloak 设置耗时 | 0.50ms | 0.76ms | 0.80ms | 1.25ms |
-| ShowWindow(SW_RESTORE) 耗时（cloaked 状态） | 18.17ms | 26.55ms | 29.8ms | 44.56ms |
-| not-iconic 检测延迟 | 0.16ms | 0.44ms | 0.63ms | 1.48ms |
-| Uncloak 耗时 | 0.59ms | 0.81ms | 1.22ms | 7.53ms |
-| not-cloaked 检测延迟 | 0.15ms | 0.34ms | 0.36ms | 0.47ms |
+| Cloak 设置耗时 | 0.497ms | 0.802ms | 0.794ms | 1.248ms |
+| ShowWindow(SW_RESTORE) 耗时（cloaked 状态） | 18.693ms | 26.599ms | 29.381ms | 44.563ms |
+| not-iconic 检测延迟 | 0.100ms | 0.450ms | 0.640ms | 1.400ms |
+| Uncloak 耗时 | 0.588ms | 0.856ms | 1.532ms | 7.527ms |
+| not-cloaked 检测延迟 | 0.153ms | 0.349ms | 0.336ms | 0.473ms |
 
 **关键观察**：
 - 恢复期间窗口在 cloaked 状态下改变状态，**未提前暴露**。
@@ -247,9 +247,11 @@ E1 未专门测试错误顺序的失败表现（如先 uncloak 再 destroy overl
 - 第二次最小化/恢复为幂等操作（窗口已处于目标状态时 ShowWindow 快速返回）。
 - 无残留状态。
 
-### 8.3 window_close（动画期间窗口关闭，3 次）
+### 8.3 window_close（动画期间窗口关闭，计划 3 次，实际完成 1 次）
 
-- 3/3 次：Target 在覆盖层期间收到 WM_CLOSE，窗口销毁。
+- **计划次数**：3 次（`--cycles 3`）。
+- **实际执行次数**：1 次。第 1 次循环中 Target 窗口被销毁，后续循环因 Target 进程退出、IPC 管道断开而无法执行（`conn.cmd(CMD_GET_STATE)` 返回 None，循环 `break`）。
+- **成功次数**：1/1。
 - 覆盖层正确销毁。
 - Transitions 恢复：窗口销毁后 SET_TRANS 返回 `0x80070006`（E_ACCESSDENIED），符合预期——窗口已销毁，DWM 属性不再有效。
 - 无残留覆盖层或 cloaked 窗口。
