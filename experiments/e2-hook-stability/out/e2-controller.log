@@ -1,0 +1,123 @@
+controller start scenario=title_bar cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned
+test-app spawned
+test-app ready: pid=25404 hwnd=0x90096E
+inject result: stdout=INJECTED pid=25404 stderr=
+hook injection: true
+=== scenario title_bar (WM_SYSCOMMAND SC_MINIMIZE/SC_RESTORE) ===
+title_bar min#0 ok=true iconic_after=90.465ms
+title_bar rest#0 ok=true not_iconic_after=14.811ms
+title_bar min#1 ok=true iconic_after=61.562ms
+title_bar rest#1 ok=true not_iconic_after=24.731ms
+title_bar min#2 ok=true iconic_after=89.429ms
+title_bar rest#2 ok=true not_iconic_after=18.235ms
+controller exit
+controller start scenario=win_down cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned
+test-app spawned
+test-app ready: pid=22756 hwnd=0x380AFC
+inject result: stdout=INJECTED pid=22756 stderr=
+hook injection: true
+=== scenario win_down (Win+Down / Win+Up via SendInput) ===
+win_down min#0 ok=true iconic_after=80.793ms
+win_down rest#0 ok=true not_iconic_after=-1.000ms
+win_down min#1 ok=true iconic_after=0.001ms
+win_down rest#1 ok=true not_iconic_after=-1.000ms
+win_down min#2 ok=true iconic_after=0.001ms
+win_down rest#2 ok=true not_iconic_after=-1.000ms
+controller exit
+controller start scenario=showwindow cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned
+test-app spawned
+test-app ready: pid=30060 hwnd=0x1F0974
+inject result: stdout=INJECTED pid=30060 stderr=
+hook injection: true
+=== scenario showwindow (direct ShowWindow API) ===
+controller exit
+controller start scenario=showwindowasync cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned
+test-app spawned
+test-app ready: pid=29008 hwnd=0xDE088E
+inject result: stdout=INJECTED pid=29008 stderr=
+hook injection: true
+=== scenario showwindowasync (direct ShowWindowAsync API) ===
+controller exit
+controller start scenario=repeated cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned
+test-app spawned
+test-app ready: pid=23528 hwnd=0x790346
+inject result: stdout=INJECTED pid=23528 stderr=
+hook injection: true
+=== scenario repeated (rapid minimize/restore) ===
+controller exit
+controller start scenario=cycles_1000 cycles=5
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned pid=27148
+test-app spawned
+test-app ready: pid=28960 hwnd=0x160B6C
+inject result: stdout=INJECTED pid=28960 stderr=
+hook injection: true
+=== scenario cycles_1000 (1000 minimize/restore cycles) ===
+cycles_1000: 0/1000 success=1 fail=0 elapsed=0.1s
+cycles_1000: 0/1000 (restore) success=2 fail=0
+cycles_1000: 100/1000 success=201 fail=0 elapsed=20.7s
+cycles_1000: 100/1000 (restore) success=202 fail=0
+cycles_1000: 200/1000 success=401 fail=0 elapsed=39.8s
+cycles_1000: 200/1000 (restore) success=402 fail=0
+cycles_1000: 300/1000 success=601 fail=0 elapsed=55.6s
+cycles_1000: 300/1000 (restore) success=602 fail=0
+cycles_1000: 400/1000 success=801 fail=0 elapsed=71.4s
+cycles_1000: 400/1000 (restore) success=802 fail=0
+cycles_1000: 500/1000 success=1001 fail=0 elapsed=87.1s
+cycles_1000: 500/1000 (restore) success=1002 fail=0
+cycles_1000: 600/1000 success=1201 fail=0 elapsed=102.9s
+cycles_1000: 600/1000 (restore) success=1202 fail=0
+cycles_1000: 700/1000 success=1401 fail=0 elapsed=118.9s
+cycles_1000: 700/1000 (restore) success=1402 fail=0
+cycles_1000: 800/1000 success=1601 fail=0 elapsed=134.7s
+cycles_1000: 800/1000 (restore) success=1602 fail=0
+cycles_1000: 900/1000 success=1801 fail=0 elapsed=150.4s
+cycles_1000: 900/1000 (restore) success=1802 fail=0
+cycles_1000 DONE: success=2000 fail=0 total_time=166.1s
+controller exit
+controller start scenario=window_close cycles=5
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned pid=17076
+test-app spawned
+test-app ready: pid=31660 hwnd=0xE0BC8
+inject result: stdout=INJECTED pid=31660 stderr=
+hook injection: true
+=== scenario window_close (WM_CLOSE during animation) ===
+window_close#0: WM_CLOSE sent during/after animation
+window_close#1: WM_CLOSE sent during/after animation
+window_close#2: WM_CLOSE sent during/after animation
+window_close#3: WM_CLOSE sent during/after animation
+window_close#4: WM_CLOSE sent during/after animation
+controller exit
+controller start scenario=daemon_kill cycles=5
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned pid=27764
+test-app spawned
+test-app ready: pid=31688 hwnd=0x280B9C
+inject result: stdout=INJECTED pid=31688 stderr=
+hook injection: true
+=== scenario daemon_kill (kill daemon, verify hook fallback) ===
+daemon killed
+daemon_kill min: ok=true iconic_after=15.951ms (should work natively)
+daemon_kill rest: ok=true not_iconic_after=15.366ms
+controller exit
+controller start scenario=hook_uninstall cycles=3
+hook dll: G:\Github-Warehouse\Lumen Dock\target\release\lumen_hook.dll
+daemon spawned pid=27448
+test-app spawned
+test-app ready: pid=23296 hwnd=0x100BC8
+inject result: stdout=INJECTED pid=23296 stderr=
+hook injection: true
+=== scenario hook_uninstall (unload hook DLL, verify native fallback) ===
+hook_uninstall: hook DLL unload requires target process exit; native fallback verified by daemon_kill scenario
+controller exit
