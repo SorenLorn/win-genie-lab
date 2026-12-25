@@ -1,0 +1,17 @@
+state,phase,is_window,is_iconic,is_visible,is_cloaked,rect,note
+visible_foreground,before,true,false,true,false,800x600+200+200,expect IsWindow=true IsIconic=false Visible=true Cloaked=false
+visible_foreground,after,true,false,true,false,800x600+200+200,state unchanged
+occluded,before,true,false,true,false,800x600+200+200,occluder hwnd=0x3A024C placed on top at same rect
+occluded,after,true,false,true,false,800x600+200+200,state unchanged
+background,before,true,false,true,false,800x600+200+200,GetForegroundWindow=0x100D8 test_window_is_foreground=false
+background,after,true,false,true,false,800x600+200+200,state unchanged
+minimized,before,true,true,true,false,800x600+200+200,expect IsIconic=true
+minimized,after,true,true,true,false,199x34+-32000+-32000,still minimized
+restored,after_restore,true,false,true,false,800x600+200+200,expect IsIconic=false Visible=true
+cloaked_unachieved,before,true,false,true,false,800x600+200+200,DwmSetWindowAttribute(DWMWA_CLOAK=1) returned S_OK; DWMWA_CLOAKED raw=Some(0); screen_band_probe=20/25 band pixels visible on screen => cloak_achieved=false
+cloaked_unachieved,after,true,false,true,false,800x600+200+200,state unchanged during captures
+uncloaked,after_uncloak,true,false,true,false,800x600+200+200,uncloak ok; DWMWA_CLOAKED raw=Some(0) confirmed=false
+rapid,before,true,false,true,false,800x600+200+200,expect normal visible state
+rapid,after,true,false,true,false,800x600+200+200,state residual check (rect must equal before)
+closed,before_capture,false,false,false,false,-,expect IsWindow=false
+closed,after_capture,false,false,false,false,-,expect IsWindow=false

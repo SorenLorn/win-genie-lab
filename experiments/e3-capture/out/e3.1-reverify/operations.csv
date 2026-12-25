@@ -1,0 +1,10 @@
+op,issued,confirmed,elapsed_ms,detail
+minimize,true,true,5.13,IsIconic=true
+restore,true,true,5.37,IsIconic=false IsWindowVisible=true
+minimize,true,true,7.63,IsIconic=true
+restore,true,true,14.01,IsIconic=false IsWindowVisible=true
+minimize,true,true,6.98,IsIconic=true
+restore,true,true,13.86,IsIconic=false IsWindowVisible=true
+minimize,true,true,7.59,IsIconic=true
+restore,true,true,7.30,IsIconic=false IsWindowVisible=true
+close,true,true,34.27,IsWindow=false

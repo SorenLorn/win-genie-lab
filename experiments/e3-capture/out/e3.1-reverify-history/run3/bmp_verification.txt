@@ -1,0 +1,119 @@
+== E3.1 independent BMP verification ==
+dir: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp
+files: printwindow_background.bmp, printwindow_cloaked_unachieved.bmp, printwindow_minimized.bmp, printwindow_occluded.bmp, printwindow_rapid.bmp, printwindow_visible_foreground.bmp, wgc_background.bmp, wgc_cloaked_unachieved.bmp, wgc_occluded.bmp, wgc_rapid.bmp, wgc_visible_foreground.bmp
+
+== printwindow_background.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.032033  non_black_ratio: 0.967967
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36848
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,404,54) (1,36848,400,100) (2,36848,400,147) (3,36848,400,194) (4,36064,400,240) (5,36848,400,287) (6,36848,400,334) (7,36848,400,381) (8,36064,400,428) (9,36848,400,474) (10,36848,400,521) (11,36848,400,568)
+
+== printwindow_cloaked_unachieved.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.032238  non_black_ratio: 0.967762
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36848
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,404,54) (1,36848,400,100) (2,36848,400,147) (3,36848,400,194) (4,36064,400,240) (5,36848,400,287) (6,36848,400,334) (7,36848,400,381) (8,36064,400,428) (9,36848,400,474) (10,36848,400,521) (11,36848,400,568)
+
+== printwindow_minimized.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.987148  non_black_ratio: 0.012852
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 0/12
+band_pixel_counts: 0 0 0 0 0 0 0 0 0 0 0 0
+distinct_color_buckets(4bit): 9
+
+== printwindow_occluded.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.032033  non_black_ratio: 0.967967
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36848
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,404,54) (1,36848,400,100) (2,36848,400,147) (3,36848,400,194) (4,36064,400,240) (5,36848,400,287) (6,36848,400,334) (7,36848,400,381) (8,36064,400,428) (9,36848,400,474) (10,36848,400,521) (11,36848,400,568)
+
+== printwindow_rapid.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.032033  non_black_ratio: 0.967967
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36848
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,404,54) (1,36848,400,100) (2,36848,400,147) (3,36848,400,194) (4,36064,400,240) (5,36848,400,287) (6,36848,400,334) (7,36848,400,381) (8,36064,400,428) (9,36848,400,474) (10,36848,400,521) (11,36848,400,568)
+
+== printwindow_visible_foreground.bmp ==
+size: 800x600 bpp=32 comp=0 top_down=True
+black_ratio: 0.032238  non_black_ratio: 0.967762
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36848
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,404,54) (1,36848,400,100) (2,36848,400,147) (3,36848,400,194) (4,36064,400,240) (5,36848,400,287) (6,36848,400,334) (7,36848,400,381) (8,36064,400,428) (9,36848,400,474) (10,36848,400,521) (11,36848,400,568)
+
+== wgc_background.bmp ==
+size: 786x593 bpp=32 comp=0 top_down=True
+black_ratio: 0.000086  non_black_ratio: 0.999914
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36812
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,397,54) (1,36848,392,100) (2,36848,392,147) (3,36848,392,194) (4,36064,392,240) (5,36848,392,287) (6,36848,392,334) (7,36848,392,381) (8,36064,392,428) (9,36848,392,474) (10,36848,392,521) (11,36812,392,568)
+
+== wgc_cloaked_unachieved.bmp ==
+size: 786x593 bpp=32 comp=0 top_down=True
+black_ratio: 0.000296  non_black_ratio: 0.999704
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36812
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,397,54) (1,36848,392,100) (2,36848,392,147) (3,36848,392,194) (4,36064,392,240) (5,36848,392,287) (6,36848,392,334) (7,36848,392,381) (8,36064,392,428) (9,36848,392,474) (10,36848,392,521) (11,36812,392,568)
+
+== wgc_occluded.bmp ==
+size: 786x593 bpp=32 comp=0 top_down=True
+black_ratio: 0.000086  non_black_ratio: 0.999914
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36812
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,397,54) (1,36848,392,100) (2,36848,392,147) (3,36848,392,194) (4,36064,392,240) (5,36848,392,287) (6,36848,392,334) (7,36848,392,381) (8,36064,392,428) (9,36848,392,474) (10,36848,392,521) (11,36812,392,568)
+
+== wgc_rapid.bmp ==
+size: 786x593 bpp=32 comp=0 top_down=True
+black_ratio: 0.000086  non_black_ratio: 0.999914
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36812
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,397,54) (1,36848,392,100) (2,36848,392,147) (3,36848,392,194) (4,36064,392,240) (5,36848,392,287) (6,36848,392,334) (7,36848,392,381) (8,36064,392,428) (9,36848,392,474) (10,36848,392,521) (11,36812,392,568)
+
+== wgc_visible_foreground.bmp ==
+size: 786x593 bpp=32 comp=0 top_down=True
+black_ratio: 0.000296  non_black_ratio: 0.999704
+alpha_zero_ratio: 0.000000 (BI_RGB alpha is not a transparency signal for PrintWindow)
+bands_present: 12/12
+band_pixel_counts: 35586 36848 36848 36848 36064 36848 36848 36848 36064 36848 36848 36812
+distinct_color_buckets(4bit): 23
+band_centroids(band,count,cx,cy): (0,35586,397,54) (1,36848,392,100) (2,36848,392,147) (3,36848,392,194) (4,36064,392,240) (5,36848,392,287) (6,36848,392,334) (7,36848,392,381) (8,36064,392,428) (9,36848,392,474) (10,36848,392,521) (11,36812,392,568)
+
+== pairwise pixel diffs (threshold: max channel diff > 10) ==
+printwindow_visible_foreground.bmp vs printwindow_occluded.bmp: 800x600 diff_ratio=0.000773 diff_pixels=371 max_channel_diff=146
+printwindow_visible_foreground.bmp vs printwindow_background.bmp: 800x600 diff_ratio=0.000773 diff_pixels=371 max_channel_diff=146
+printwindow_visible_foreground.bmp vs printwindow_cloaked_unachieved.bmp: 800x600 diff_ratio=0.000000 diff_pixels=0 max_channel_diff=0
+printwindow_visible_foreground.bmp vs printwindow_rapid.bmp: 800x600 diff_ratio=0.000773 diff_pixels=371 max_channel_diff=146
+printwindow_visible_foreground.bmp vs printwindow_minimized.bmp: 800x600 diff_ratio=0.955958 diff_pixels=458860 max_channel_diff=255
+wgc_visible_foreground.bmp vs wgc_occluded.bmp: 786x593 diff_ratio=0.000796 diff_pixels=371 max_channel_diff=146
+wgc_visible_foreground.bmp vs wgc_background.bmp: 786x593 diff_ratio=0.000796 diff_pixels=371 max_channel_diff=146
+wgc_visible_foreground.bmp vs wgc_cloaked_unachieved.bmp: 786x593 diff_ratio=0.000000 diff_pixels=0 max_channel_diff=0
+wgc_visible_foreground.bmp vs wgc_rapid.bmp: 786x593 diff_ratio=0.000796 diff_pixels=371 max_channel_diff=146
+
+== cross-method summary ==
+printwindow_visible_foreground.bmp: 800x600 black=0.0322 non_black=0.9678 bands=12/12 distinct=23
+wgc_visible_foreground.bmp: 786x593 black=0.0003 non_black=0.9997 bands=12/12 distinct=23
+printwindow_minimized.bmp: 800x600 black=0.9871 non_black=0.0129 bands=0/12 distinct=9
+printwindow_cloaked_unachieved.bmp: 800x600 black=0.0322 non_black=0.9678 bands=12/12 distinct=23
+wgc_cloaked_unachieved.bmp: 786x593 black=0.0003 non_black=0.9997 bands=12/12 distinct=23

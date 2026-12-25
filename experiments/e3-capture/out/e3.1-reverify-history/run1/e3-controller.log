@@ -1,0 +1,70 @@
+[1798175925.3812985] === E3.1 Capture Re-verification Start ===
+[1798175925.3821092] Windows build: 10.0.26300
+[1798175925.3823912] Output dir: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify
+[1798175925.919744] test window created: hwnd=0x40004EE pid=29500 tid=18476 rect=800x600+200+200 client=Some((784, 561))
+[1798175925.920157] --- State: visible_foreground ---
+[1798175925.9253378] [STATE] visible_foreground/before: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+200+200 | expect IsWindow=true IsIconic=false Visible=true Cloaked=false
+[1798175925.964364] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_visible_foreground.bmp (800x600 api_ok=true success=true bands=1.00 sample=1.00 non_black=0.968)
+[1798175925.9648085] [PW] visible_foreground#0 api_ok=true success=true 10.50ms 800x600 (rect 800x600) size_match=true black=false incomplete=false bands=1.00 sample=1.00 non_black=0.968 distinct=17 err=''
+[1798175926.4283774] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\wgc_visible_foreground.bmp (786x593 api_ok=true success=true bands=1.00 sample=1.00 non_black=1.000)
+[1798175926.4286754] [WGC] visible_foreground#0 api_ok=true success=true 438.16ms 786x593 size_match=false black=false incomplete=false bands=1.00 sample=1.00 non_black=1.000 distinct=20 err=''
+[1798175931.3006551] [STATE] visible_foreground/after: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | state unchanged
+[1798175931.301022] visible_foreground: PW 10/10 success, WGC 10/10 success
+[1798175931.3012984] --- State: occluded ---
+[1798175931.9128582] [STATE] occluded/before: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | occluder hwnd=0x350C0A placed on top at same rect
+[1798175931.9542868] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_occluded.bmp (800x600 api_ok=true success=true bands=1.00 sample=1.00 non_black=0.968)
+[1798175931.954485] [PW] occluded#0 api_ok=true success=true 9.17ms 800x600 (rect 800x600) size_match=true black=false incomplete=false bands=1.00 sample=1.00 non_black=0.968 distinct=19 err=''
+[1798175932.3580115] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\wgc_occluded.bmp (786x593 api_ok=true success=true bands=1.00 sample=1.00 non_black=1.000)
+[1798175932.3582246] [WGC] occluded#0 api_ok=true success=true 374.41ms 786x593 size_match=false black=false incomplete=false bands=1.00 sample=1.00 non_black=1.000 distinct=21 err=''
+[1798175936.849494] [STATE] occluded/after: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | state unchanged
+[1798175937.074843] --- State: background ---
+[1798175937.5986419] [STATE] background/before: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | GetForegroundWindow=0xC06C4 test_window_is_foreground=false
+[1798175937.6432397] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_background.bmp (800x600 api_ok=true success=true bands=1.00 sample=1.00 non_black=0.968)
+[1798175937.6435468] [PW] background#0 api_ok=true success=true 11.18ms 800x600 (rect 800x600) size_match=true black=false incomplete=false bands=1.00 sample=1.00 non_black=0.968 distinct=19 err=''
+[1798175938.1814213] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\wgc_background.bmp (786x593 api_ok=true success=true bands=1.00 sample=1.00 non_black=1.000)
+[1798175938.1818318] [WGC] background#0 api_ok=true success=true 502.97ms 786x593 size_match=false black=false incomplete=false bands=1.00 sample=1.00 non_black=1.000 distinct=21 err=''
+[1798175942.8272555] [STATE] background/after: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | state unchanged
+[1798175943.0530748] --- Operation tests: minimize / restore cycles ---
+[1798175943.0557153] [OP] cycle 0 minimize: issued=true confirmed=true 2.26ms IsIconic=true
+[1798175943.0600278] [OP] cycle 0 restore: issued=true confirmed=true 3.97ms IsIconic=false IsWindowVisible=true
+[1798175943.230032] [OP] cycle 1 minimize: issued=true confirmed=true 7.67ms IsIconic=true
+[1798175943.2402203] [OP] cycle 1 restore: issued=true confirmed=true 9.89ms IsIconic=false IsWindowVisible=true
+[1798175943.3939223] [OP] cycle 2 minimize: issued=true confirmed=true 3.01ms IsIconic=true
+[1798175943.4039514] [OP] cycle 2 restore: issued=true confirmed=true 9.62ms IsIconic=false IsWindowVisible=true
+[1798175943.5608237] --- State: minimized ---
+[1798175943.5693502] [OP] enter minimized: issued=true confirmed=true 8.05ms IsIconic=true
+[1798175943.5698078] [STATE] minimized/before: IsWindow=true IsIconic=true IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | expect IsIconic=true
+[1798175943.6668704] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_minimized.bmp (800x600 api_ok=true success=false bands=0.00 sample=0.00 non_black=0.999)
+[1798175943.6679344] [PW] minimized#0 api_ok=true success=false 36.80ms 800x600 (rect 800x600) size_match=true black=false incomplete=true bands=0.00 sample=0.00 non_black=0.999 distinct=6 err='incomplete: only 0% of expected color bands present'
+[1798175944.7783303] [WGC] minimized#0 api_ok=false success=false 1109.41ms 0x0 size_match=false black=false incomplete=true bands=0.00 sample=0.00 non_black=0.000 distinct=0 err='no frame available within 500ms'
+[1798175953.764665] [STATE] minimized/after: IsWindow=true IsIconic=true IsWindowVisible=true Cloaked=false rect=199x34+-32000+-32000 | still minimized
+[1798175953.768159] [OP] leave minimized (restore): issued=true confirmed=true 3.13ms IsIconic=false IsWindowVisible=true
+[1798175954.028989] [STATE] restored/after_restore: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | expect IsIconic=false Visible=true
+[1798175954.0292766] --- State: cloaked ---
+[1798175954.0296428] [OP] set_cloaked(true): DwmSetWindowAttribute failed: DwmGetWindowAttribute(CLOAK) failed
+[1798175954.1842563] [STATE] cloaked/before: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | DwmSetWindowAttribute failed: DwmGetWindowAttribute(CLOAK) failed
+[1798175954.2276917] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_cloaked.bmp (800x600 api_ok=true success=true bands=1.00 sample=1.00 non_black=0.968)
+[1798175954.2279143] [PW] cloaked#0 api_ok=true success=true 16.62ms 800x600 (rect 800x600) size_match=true black=false incomplete=false bands=1.00 sample=1.00 non_black=0.968 distinct=17 err=''
+[1798175954.588891] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\wgc_cloaked.bmp (786x593 api_ok=true success=true bands=1.00 sample=1.00 non_black=1.000)
+[1798175954.5891564] [WGC] cloaked#0 api_ok=true success=true 329.27ms 786x593 size_match=false black=false incomplete=false bands=1.00 sample=1.00 non_black=1.000 distinct=20 err=''
+[1798175959.6920154] [STATE] cloaked/after: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | still cloaked
+[1798175959.6925344] [OP] set_cloaked(false): uncloak failed: DwmGetWindowAttribute(CLOAK) failed
+[1798175959.8458629] [STATE] uncloaked/after_uncloak: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | uncloak failed: DwmGetWindowAttribute(CLOAK) failed
+[1798175959.8462281] --- State: rapid ---
+[1798175959.846563] [STATE] rapid/before: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | expect normal visible state
+[1798175959.893791] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\printwindow_rapid.bmp (800x600 api_ok=true success=true bands=1.00 sample=1.00 non_black=0.968)
+[1798175959.8941321] [PW] rapid#0 api_ok=true success=true 16.95ms 800x600 (rect 800x600) size_match=true black=false incomplete=false bands=1.00 sample=1.00 non_black=0.968 distinct=19 err=''
+[1798175960.4129655] [BMP] saved G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\e3.1-reverify\bmp\wgc_rapid.bmp (786x593 api_ok=true success=true bands=1.00 sample=1.00 non_black=1.000)
+[1798175960.4132698] [WGC] rapid#0 api_ok=true success=true 478.33ms 786x593 size_match=false black=false incomplete=false bands=1.00 sample=1.00 non_black=1.000 distinct=21 err=''
+[1798175979.3032608] [STATE] rapid/after: IsWindow=true IsIconic=false IsWindowVisible=true Cloaked=false rect=800x600+-10+176 | state residual check (rect must equal before)
+[1798175979.3037298] [RAPID] residual check: rect_before=800x600+-10+176 rect_after=800x600+-10+176 equal=true
+[1798175979.3041797] --- Operation test: close ---
+[1798175979.33363] [OP] close: issued=true confirmed=true 29.07ms IsWindow=false
+[1798175979.5463889] [STATE] closed/before_capture: IsWindow=false IsIconic=false IsWindowVisible=false Cloaked=false rect=- | expect IsWindow=false
+[1798175979.5467021] [PW] closed#0 api_ok=false success=false 0.01ms 0x0 (rect 0x0) size_match=false black=false incomplete=true bands=0.00 sample=0.00 non_black=0.000 distinct=0 err='GetWindowRect failed'
+[1798175979.5468807] [WGC] closed#0 api_ok=false success=false 0.00ms 0x0 size_match=false black=false incomplete=true bands=0.00 sample=0.00 non_black=0.000 distinct=0 err='GetWindowRect failed'
+[1798175979.5470452] [STATE] closed/after_capture: IsWindow=false IsIconic=false IsWindowVisible=false Cloaked=false rect=- | expect IsWindow=false
+[1798175979.5471683] === E3.1 Summary ===
+[1798175979.5472798] PrintWindow: planned=83 executed=83 api_ok=80 success=70 black=0 incomplete=13
+[1798175979.547393] WGC: planned=83 executed=83 api_ok=70 success=70 black=0 incomplete=13
+[1798175979.5475016] === E3.1 Capture Re-verification Complete ===
