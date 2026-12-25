@@ -1,0 +1,98 @@
+[1798141162.1891594] === E3 Capture Experiment Start ===
+[1798141162.1895876] Testing PrintWindow vs WGC capture reliability
+[1798141162.7961178] test window created: hwnd=0xE0B84 pid=18168
+[1798141162.7967298] --- State: visible (foreground) ---
+[1798141187.7639294] === E3 Capture Experiment Start ===
+[1798141187.7643085] Testing PrintWindow vs WGC capture reliability
+[1798141188.4068542] test window created: hwnd=0x360BD8 pid=9600
+[1798141188.4071977] --- State: visible (foreground) ---
+[1798141627.49854] === E3 Capture Experiment Start ===
+[1798141627.4987552] Testing PrintWindow vs WGC capture reliability
+[1798141628.0967722] test window created: hwnd=0x270742 pid=1008
+[1798141628.0970786] --- State: visible (foreground) ---
+[1798141629.2322857] --- State: occluded ---
+[1798141631.1794257] --- State: background ---
+[1798141632.1327736] --- State: minimized ---
+[1798141633.2131257] --- State: cloaked ---
+[1798141634.709383] --- State: rapid consecutive captures ---
+[1798141637.1367638] --- State: closed/destroyed ---
+[1798142042.0070734] === E3 Capture Experiment Start ===
+[1798142042.0073433] Testing PrintWindow vs WGC capture reliability
+[1798142042.5606415] test window created: hwnd=0x65074A pid=13948
+[1798142042.5611682] --- State: visible (foreground) ---
+[1798142043.2928152] --- State: occluded ---
+[1798142044.672554] --- State: background ---
+[1798142045.379608] --- State: minimized ---
+[1798142046.1998777] --- State: cloaked ---
+[1798142047.3928742] --- State: rapid consecutive captures ---
+[1798142048.9078147] --- State: closed/destroyed ---
+[1798142049.561412] === E3 Capture Experiment Complete ===
+[1798142049.5616798] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv
+[1798142302.8102987] === E3 Capture Experiment Start ===
+[1798142302.8105137] Testing PrintWindow vs WGC capture reliability
+[1798142303.3751576] test window created: hwnd=0x200B98 pid=24160
+[1798142303.3755362] --- State: visible (foreground) ---
+[1798142406.654594] === E3 Capture Experiment Start ===
+[1798142406.6548686] Testing PrintWindow vs WGC capture reliability
+[1798142407.213361] test window created: hwnd=0xCB0B12 pid=22600
+[1798142407.213714] --- State: visible (foreground) ---
+[1798142495.9498] === E3 Capture Experiment Start ===
+[1798142495.9500158] Testing PrintWindow vs WGC capture reliability
+[1798142496.5080173] test window created: hwnd=0x69074A pid=14760
+[1798142496.508262] --- State: visible (foreground) ---
+[1798142497.217015] --- State: occluded ---
+[1798142498.5535111] --- State: background ---
+[1798142499.2548594] --- State: minimized ---
+[1798142500.0567257] --- State: cloaked ---
+[1798142501.2760515] --- State: rapid consecutive captures ---
+[1798142502.6506975] --- State: closed/destroyed ---
+[1798142503.3209405] === E3 Capture Experiment Complete ===
+[1798142503.3211467] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv
+[1798142646.035554] === E3 Capture Experiment Start ===
+[1798142646.035768] Testing PrintWindow vs WGC capture reliability
+[1798142646.5909407] test window created: hwnd=0xE80908 pid=27344
+[1798142646.5912333] --- State: visible (foreground) ---
+[1798142647.3362927] --- State: occluded ---
+[1798142648.7626846] --- State: background ---
+[1798142649.4844296] --- State: minimized ---
+[1798142650.287521] --- State: cloaked ---
+[1798142651.4785597] --- State: rapid consecutive captures ---
+[1798142652.9281445] --- State: closed/destroyed ---
+[1798142653.5658994] === E3 Capture Experiment Complete ===
+[1798142653.566072] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv
+[1798142748.2765045] === E3 Capture Experiment Start ===
+[1798142748.2766895] Testing PrintWindow vs WGC capture reliability
+[1798142748.825104] test window created: hwnd=0x8F06EA pid=24484
+[1798142748.8254936] --- State: visible (foreground) ---
+[1798142749.5313807] --- State: occluded ---
+[1798142750.864108] --- State: background ---
+[1798142751.5316904] --- State: minimized ---
+[1798142752.3466704] --- State: cloaked ---
+[1798142753.5692344] --- State: rapid consecutive captures ---
+[1798142755.022183] --- State: closed/destroyed ---
+[1798142755.6805809] === E3 Capture Experiment Complete ===
+[1798142755.6808143] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv
+[1798142858.372525] === E3 Capture Experiment Start ===
+[1798142858.3727381] Testing PrintWindow vs WGC capture reliability
+[1798142858.9249246] test window created: hwnd=0x180C46 pid=1808
+[1798142858.925174] --- State: visible (foreground) ---
+[1798142859.6863618] --- State: occluded ---
+[1798142861.035138] --- State: background ---
+[1798142861.744191] --- State: minimized ---
+[1798142862.4953728] --- State: cloaked ---
+[1798142863.6811008] --- State: rapid consecutive captures ---
+[1798142865.2029512] --- State: closed/destroyed ---
+[1798142865.8916216] === E3 Capture Experiment Complete ===
+[1798142865.89183] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv
+[1798142923.5299284] === E3 Capture Experiment Start ===
+[1798142923.530118] Testing PrintWindow vs WGC capture reliability
+[1798142924.0831904] test window created: hwnd=0x1800AFA pid=9288
+[1798142924.083588] --- State: visible (foreground) ---
+[1798142924.7989955] --- State: occluded ---
+[1798142926.1984837] --- State: background ---
+[1798142926.8509169] --- State: minimized ---
+[1798142927.6475227] --- State: cloaked ---
+[1798142928.8422954] --- State: rapid consecutive captures ---
+[1798142930.3203115] --- State: closed/destroyed ---
+[1798142931.0064595] === E3 Capture Experiment Complete ===
+[1798142931.0066583] Results saved to: G:\Github-Warehouse\Lumen Dock\experiments\e3-capture\out\capture_results.csv

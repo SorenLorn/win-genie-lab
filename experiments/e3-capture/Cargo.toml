@@ -1,0 +1,45 @@
+[workspace]
+
+[package]
+name = "e3-capture"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone experiment project — NOT part of the product workspace.
+
+[[bin]]
+name = "e3-controller"
+path = "src/main.rs"
+
+[dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Memory",
+    "Win32_System_IO",
+    "Win32_Storage_FileSystem",
+    "Win32_Graphics_Dwm",
+] }
+windows = { version = "0.61", features = [
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+    "Foundation",
+    "Storage_Streams",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT",
+    "Win32_System_Com",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_System_WinRT_Graphics_Capture",
+    "Win32_Graphics_Gdi",
+] }
