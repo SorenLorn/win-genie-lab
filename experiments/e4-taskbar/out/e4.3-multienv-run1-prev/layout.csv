@@ -1,0 +1,6 @@
+state,taskbar_al,taskbar_rect,taskbar_visible,taskbar_state_flags,app_button_count,offscreen_count,block_left,block_right,block_center_x,screen_center_x,block_center_offset,match_kind,fixture_button_rect,fixture_button_name,fixture_button_automation_id,mapped_hwnds,cursor_x_y,physical_x_y,fast_x,fast_matches_button,wrong_target,error,note
+baseline_left,0,0,1032..1920,1080,true ,0,13,0,55,627,341,960,-619,appid,583,1032..627,1080,fixture-e41.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-e41.exe,0x210AB2,605,1056,605,1056,605,true,false,,before any system change
+autohide_hidden,0,0,1078..1920,1126,true ,1,0,0,0,0,0,960,-960,unresolved,,,,,,,,false,false,no_taskbar_button_matches_window,cursor away from taskbar
+autohide_revealed,0,0,1078..1920,1126,true ,1,0,0,0,0,0,960,-960,unresolved,,,,,,,,false,false,no_taskbar_button_matches_window,cursor at bottom edge
+center_bottom,1,0,1032..1920,1080,true ,0,0,0,0,0,0,960,-960,unresolved,,,,,,,,false,false,no_taskbar_button_matches_window,TaskbarAl=1; Explorer restarted
+left_restored,0,0,1032..1920,1080,true ,0,0,0,0,0,0,960,-960,unresolved,,,,,,,,false,false,no_taskbar_button_matches_window,TaskbarAl=0 restored

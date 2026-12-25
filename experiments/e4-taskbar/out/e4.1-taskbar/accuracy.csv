@@ -1,0 +1,51 @@
+case,mode,run,predicted_name,predicted_center_x,gt_name,gt_match,gt_center_x,error_px,button_width,tolerance_px,accurate,score,second_score,ambiguous,uia_ms
+A_single,baseline,0,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,192.99
+A_single,improved,0,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,192.99
+A_single,baseline,1,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,116.84
+A_single,improved,1,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,116.84
+A_single,baseline,2,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,300.86
+A_single,improved,2,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,300.86
+A_single,baseline,3,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,239.41
+A_single,improved,3,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,239.41
+A_single,baseline,4,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,114.69
+A_single,improved,4,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,114.69
+A_single,baseline,5,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,122.61
+A_single,improved,5,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,122.61
+A_single,baseline,6,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,122.52
+A_single,improved,6,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,122.52
+A_single,baseline,7,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,122.72
+A_single,improved,7,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,122.72
+A_single,baseline,8,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,111.81
+A_single,improved,8,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,111.81
+A_single,baseline,9,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,400,0,false,134.75
+A_single,improved,9,e4-controller.exe - 1 个运行窗口,517,e4-controller.exe - 1 个运行窗口,process,517,0,44,44,true,1000,0,false,134.75
+A_with_B_same_process,baseline,0,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,342.27
+A_with_B_same_process,improved,0,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,342.27
+A_with_B_same_process,baseline,1,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,246.60
+A_with_B_same_process,improved,1,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,246.60
+A_with_B_same_process,baseline,2,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,412.63
+A_with_B_same_process,improved,2,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,412.63
+B_with_B_same_process,baseline,0,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,174.86
+B_with_B_same_process,improved,0,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,174.86
+B_with_B_same_process,baseline,1,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,157.88
+B_with_B_same_process,improved,1,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,157.88
+B_with_B_same_process,baseline,2,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,400,0,false,125.05
+B_with_B_same_process,improved,2,e4-controller.exe - 2 个运行窗口,517,e4-controller.exe - 2 个运行窗口,process,517,0,44,44,true,1000,0,false,125.05
+A_with_duplicate_title,baseline,0,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,400,0,false,112.77
+A_with_duplicate_title,improved,0,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,1000,0,false,112.77
+A_with_duplicate_title,baseline,1,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,400,0,false,91.42
+A_with_duplicate_title,improved,1,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,1000,0,false,91.42
+C_duplicate_title,baseline,0,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,400,0,false,89.17
+C_duplicate_title,improved,0,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,1000,0,false,89.17
+C_duplicate_title,baseline,1,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,400,0,false,194.79
+C_duplicate_title,improved,1,e4-controller.exe - 3 个运行窗口,517,e4-controller.exe - 3 个运行窗口,process,517,0,44,44,true,1000,0,false,194.79
+notepad_file_title,baseline,0,,0,记事本 - 1 个运行窗口,hint,561,-1,44,44,false,0,0,false,160.64
+notepad_file_title,improved,0,记事本 - 1 个运行窗口,561,记事本 - 1 个运行窗口,hint,561,0,44,44,true,600,0,false,160.64
+notepad_file_title,baseline,1,,0,记事本 - 1 个运行窗口,hint,561,-1,44,44,false,0,0,false,159.66
+notepad_file_title,improved,1,记事本 - 1 个运行窗口,561,记事本 - 1 个运行窗口,hint,561,0,44,44,true,600,0,false,159.66
+notepad_file_title,baseline,2,,0,记事本 - 1 个运行窗口,hint,561,-1,44,44,false,0,0,false,172.31
+notepad_file_title,improved,2,记事本 - 1 个运行窗口,561,记事本 - 1 个运行窗口,hint,561,0,44,44,true,600,0,false,172.31
+notepad_file_title,baseline,3,,0,记事本 - 1 个运行窗口,hint,561,-1,44,44,false,0,0,false,167.11
+notepad_file_title,improved,3,记事本 - 1 个运行窗口,561,记事本 - 1 个运行窗口,hint,561,0,44,44,true,600,0,false,167.11
+synthetic_prototype_en_title_notepad,baseline,0,,0,记事本 - 1 个运行窗口,hint,561,-1,44,44,false,0,0,false,0.00
+synthetic_prototype_en_title_notepad,improved,0,记事本 - 1 个运行窗口,561,记事本 - 1 个运行窗口,hint,561,0,44,44,true,600,0,false,0.00

@@ -1,0 +1,7 @@
+item,value,status,note
+dpi_100,100%,verified,GetDpiForSystem=96; monitor_dpi=96; taskbar_GetDpiForWindow=96; system scaling 100%
+cursor_logical_vs_physical_100,logical=(1195;675);physical=(1195;675),verified,GetCursorPos == GetPhysicalCursorPos at 100% scaling
+per_monitor_settings_key,absent,info,HKCU\Control Panel\Desktop\PerMonitorSettings; legacy WindowMetrics\AppliedDPI=120 is not active scaling
+dpi_125%,not_executed,BLOCKED,requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session
+dpi_150%,not_executed,BLOCKED,requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session
+dpi_200%,not_executed,BLOCKED,requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session

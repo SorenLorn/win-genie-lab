@@ -1,0 +1,5 @@
+case,latency_us,hit,valid,detail
+hit_1000_lookups,0.73,true,true,cached_x=517
+layout_changed_invalidated,0,false,false,result=None
+ttl_expired,0,false,false,ttl_ms=1,result=None
+cap_2_after_3_inserts,0,false,true,len=2

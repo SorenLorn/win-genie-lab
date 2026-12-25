@@ -1,0 +1,12 @@
+phase,item,value,result,note
+pre,old_taskbar,0x100D8,is_window=true,rect=0,1032..1920,1080;worker_buttons=22;cached_root='任务栏';cached_button='开始';user_explorer_windows=G:\deepseek-harness\dsh-mari-skin-dev
+action,set_taskbar_al_1,1,true,registry HKCU Explorer\Advanced\TaskbarAl
+after_restart,new_taskbar,0x20496,al=Some(1);old_hwnd_is_window=false;new_rect=0,1032..1920,1080;explorer_pid=28644
+after_restart,worker_query_old_taskbar_hwnd,0x100D8,ok,elapsed_ms=1.106;buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+after_restart,worker_query_new_taskbar_hwnd,0x20496,ok,elapsed_ms=228.506;buttons=0 total_ms=228.218 err=''
+after_restart,cached_root_element,old_provider,invalidated;err:事件无法调用任何订户 (0x80040201);readable=false
+after_restart,cached_button_element,old_provider,invalidated;err:事件无法调用任何订户 (0x80040201);readable=false
+after_restart,held_automation_object,created_before_restart,old_hwnd=err:事件无法调用任何订户 (0x80040201);new_hwnd=ok;buttons=0
+after_restart,fresh_automation_object,created_after_restart,new_hwnd=ok;buttons=0
+restore,new_taskbar_after_restore,0xB069E,al=Some(0);rect=0,1032..1920,1080
+restore,reopen_user_explorer_window,G:\deepseek-harness\dsh-mari-skin-dev,spawn_ok=true,

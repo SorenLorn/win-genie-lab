@@ -1,0 +1,3 @@
+case,button_name,button_automation_id,before_state,after_state,confirmed,elapsed_ms,note
+invoke_single_A_minimize,fixture-a.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,normal,normal,false,133.51,pattern=legacy_default_action
+invoke_single_A_restore,fixture-a.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,normal,normal,true,121.37,pattern=legacy_default_action

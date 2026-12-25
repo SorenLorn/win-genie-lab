@@ -1,0 +1,17 @@
+item,value,status,note
+taskbar_rect,0;1032..1920;1080,verified,GetWindowRect
+taskbar_edge,bottom,verified,taskbar rect vs monitor rect
+taskbar_al_registry,0,verified,0=left;1=center
+app_buttons_count,17,verified,TaskListButtonAutomationPeer / Appid buttons
+app_buttons_block,left=55 right=803 center=429 screen_center=960,verified,
+alignment_detected_from_geometry,left,verified,left-aligned current layout
+button_width,44,verified,UIA BoundingRectangle
+button_spacing,min=44 max=44,verified,adjacent center_x diffs
+taskbar_visible,true,verified,IsWindowVisible(Shell_TrayWnd)
+center_alignment,not tested,BLOCKED,requires changing TaskbarAl + Explorer restart (E2 Explorer restart BLOCKED; system settings not modified)
+taskbar_dock_top_left_right,not tested,BLOCKED,requires changing system taskbar settings
+taskbar_autohide,not tested,BLOCKED,requires changing system taskbar settings
+fullscreen_cover_top_at_taskbar_center,0xC0EA6 (fullscreen=0xC0EA6),verified,taskbar_covered_by_own_fullscreen=true
+fullscreen_cover_taskbar_visible,true,verified,IsWindowVisible(Shell_TrayWnd) while covered
+fullscreen_cover_uia_buttons,total=27 app=17 offscreen=0,verified,UIA enumeration while taskbar covered
+fullscreen_cover_after_close_top_at_taskbar,0x100D8,verified,taskbar uncovered again after closing own fullscreen window

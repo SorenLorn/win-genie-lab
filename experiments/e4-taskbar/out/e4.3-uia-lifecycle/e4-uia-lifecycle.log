@@ -1,0 +1,55 @@
+[1798181513.67266] === P1-E4.1 UIA Lifecycle Experiment Start ===
+[1798181513.6735444] [ENV] taskbar_hwnd=0x100D8 rect=0,1032..1920,1080 (1920,48)
+[1798181513.6738753] [RES] baseline handles=93 ws=7782400 private=1150976
+[1798181513.6741166] --- Plan A1: per-query thread (CoInitializeEx -> CoCreateInstance -> query -> release -> CoUninitialize) ---
+[1798181513.7632356] [A1] seq=1 total=87.175ms create=7.716ms query=77.521ms buttons=21 err=''
+[1798181515.2651875] [A1] seq=30 total=48.513ms create=0.122ms query=48.374ms buttons=21 err=''
+[1798181516.2770298] [A1] done: errors=0/30
+[1798181516.2772818] --- Plan A2: same-thread CoInitializeEx once, CoCreateInstance/release per query ---
+[1798181516.2775035] [A2] main CoInitializeEx(MTA) ok=true
+[1798181519.3051186] [A2] done: errors=0/30
+[1798181519.3054867] --- Plan B: dedicated MTA worker owns one IUIAutomation object ---
+[1798181519.306403] [B] worker init_ms=0.221
+[1798181519.3565204] [B] warm seq=1 res handles=190 ws=17936384 private=2711552
+[1798181520.8266513] [B] warm seq=30 res handles=190 ws=18030592 private=2850816
+[1798181520.826869] --- Plan B long run: 300 queries ---
+[1798181523.416005] [B] longrun 50/300
+[1798181526.0624692] [B] longrun 100/300
+[1798181528.6872694] [B] longrun 150/300
+[1798181531.439837] [B] longrun 200/300
+[1798181534.1018302] [B] longrun 250/300
+[1798181536.8545165] [B] longrun 300/300
+[1798181536.8547132] [B] after longrun handles=190 ws=18087936 private=2908160
+[1798181536.8549428] --- Plan B timeout recovery ---
+[1798181536.8647509] [B] timeout#1: elapsed=9.114ms outcome=err timeout
+[1798181537.3673682] [B] post-timeout query#1: elapsed=51.583ms ok buttons=21 total_ms=51.236 err=''
+[1798181537.3794441] [B] timeout#2: elapsed=11.772ms outcome=err timeout
+[1798181537.8891447] [B] post-timeout query#2: elapsed=58.729ms ok buttons=21 total_ms=58.389 err=''
+[1798181537.89389] [B] timeout#3: elapsed=4.513ms outcome=err timeout
+[1798181538.3956628] [B] post-timeout query#3: elapsed=51.138ms ok buttons=21 total_ms=50.789 err=''
+[1798181538.6894937] [B] post-rapid-timeouts query: elapsed=215.454ms ok buttons=21 total_ms=49.733 err=''
+[1798181538.69009] [B] bogus hwnd: elapsed=0.390ms ok buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+[1798181538.8873549] [B] destroyed hwnd 0x480BD2: elapsed=0.195ms ok buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+[1798181538.9729743] [B] valid query after faults: elapsed=85.314ms ok buttons=21 total_ms=84.891 err=''
+[1798181538.9735703] --- Plan B non-blocking probe: main thread spin while worker queries ---
+[1798181539.0386856] [B] blocking probe#1: max_gap=0.051ms iterations=427228 query=63.964ms buttons=21
+[1798181539.2559266] [B] blocking probe#2: max_gap=0.107ms iterations=399681 query=57.917ms buttons=21
+[1798181539.4778268] [B] blocking probe#3: max_gap=0.114ms iterations=427461 query=62.795ms buttons=21
+[1798181541.1486838] [B] shutdown: pre handles=197 ws=18391040 private=2945024; post handles=194 ws=18358272 private=2875392; 1.5s handles=194 ws=18362368 private=2875392
+[1798181541.149236] --- Element invalidation (fixture close) ---
+[1798181541.2550676] [INV] fixture A element name before close: 'E4.1 Lifecycle Fixture A'
+[1798181541.3047938] [INV] fixture 'E4.1 Lifecycle Fixture A' closed; IsWindow=false
+[1798181541.307968] [INV] stale element after close: name=err:事件无法调用任何订户 (0x80040201) rect=err:事件无法调用任何订户 (0x80040201) (2.915ms)
+[1798181541.3086653] [INV] ElementFromHandle(destroyed) => err 事件无法调用任何订户 (0x80040201) (0.022ms)
+[1798181541.4140193] [INV] fresh fixture element name='E4.1 Lifecycle Fixture B'
+[1798181541.452077] --- HWND destroy & reuse (in-process window host) ---
+[1798181541.550292] [REUSE] host A hwnd=0x3700C6 name='E4.1 InProc Window A' rect=320,320,680,540
+[1798181541.5853357] [REUSE] stale element after close: name=err:事件无法调用任何订户 (0x80040201) rect=err:事件无法调用任何订户 (0x80040201) alive=false
+[1798181541.585876] [REUSE] ElementFromHandle(old) => err:事件无法调用任何订户 (0x80040201)
+[1798181541.6440604] [REUSE] host B hwnd=0x1B0AB8 reused=false name='E4.1 InProc Window B' rect=320,320,680,540
+[1798181541.6612818] --- Cross-thread / cross-apartment IUIAutomation use ---
+[1798181541.7524424] [CROSS] mta_creator_mta_caller (creator=MTA, caller=MTA): ok;buttons=21;caller_co_ok=true;elapsed_ms=88.804
+[1798181541.8395393] [CROSS] mta_creator_sta_caller (creator=MTA, caller=STA): ok;buttons=21;caller_co_ok=true;elapsed_ms=83.199
+[1798181541.9176855] [CROSS] sta_creator_sta_caller (creator=STA, caller=STA): ok;buttons=21;caller_co_ok=true;elapsed_ms=73.418
+[1798181542.0090425] [CROSS] sta_creator_mta_caller (creator=STA, caller=MTA): ok;buttons=21;caller_co_ok=true;elapsed_ms=79.856
+[1798181542.0094643] === P1-E4.1 UIA Lifecycle Experiment Complete ===

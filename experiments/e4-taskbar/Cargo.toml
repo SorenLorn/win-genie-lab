@@ -1,0 +1,62 @@
+[workspace]
+
+[package]
+name = "e4-taskbar"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone experiment project — NOT part of the product workspace.
+
+[[bin]]
+name = "e4-controller"
+path = "src/main.rs"
+
+[[bin]]
+name = "e4-window-fixture"
+path = "src/bin/e4-window-fixture.rs"
+
+[[bin]]
+name = "e4-target-controller"
+path = "src/bin/e4-target-controller.rs"
+
+[[bin]]
+name = "e4-uia-lifecycle"
+path = "src/bin/e4-uia-lifecycle.rs"
+
+[[bin]]
+name = "e4-env-probe"
+path = "src/bin/e4-env-probe.rs"
+
+[[bin]]
+name = "e4-quick-uia"
+path = "src/bin/e4-quick-uia.rs"
+
+[[bin]]
+name = "e4-center-retest"
+path = "src/bin/e4-center-retest.rs"
+
+[[bin]]
+name = "e4-hwnd-reuse"
+path = "src/bin/e4-hwnd-reuse.rs"
+
+[dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_LibraryLoader",
+    "Win32_Devices_Display",
+] }
+windows = { version = "0.61", features = [
+    "Win32_UI_Accessibility",
+    "Win32_System_Com",
+    "Win32_System_Variant",
+    "Win32_System_Ole",
+    "Win32_Foundation",
+] }

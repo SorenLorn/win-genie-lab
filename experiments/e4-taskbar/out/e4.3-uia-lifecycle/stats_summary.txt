@@ -1,0 +1,23 @@
+planA_threaded_total_ms: n=30 min=44.677 p50=50.355 p95=58.856 p99=79.280 max=87.175 mean=52.445
+planA_threaded_create_ms: n=30 min=0.108 p50=0.143 p95=0.190 p99=5.539 max=7.716 mean=0.393
+planA_threaded_query_ms: n=30 min=44.512 p50=50.200 p95=58.708 p99=72.387 max=77.521 mean=51.971
+planA_threaded_find_all_ms: n=30 min=26.751 p50=30.581 p95=34.417 p99=34.756 max=34.848 mean=31.014
+planA_threaded_read_fields_ms: n=30 min=14.873 p50=16.843 p95=21.319 p99=22.516 max=22.873 mean=17.592
+planA_threaded_errors: 0/30
+planA_same_thread_total_ms: n=30 min=43.837 p50=49.498 p95=55.431 p99=60.804 max=62.959 mean=50.182
+planA_same_thread_create_ms: n=30 min=0.097 p50=0.109 p95=0.193 p99=0.236 max=0.251 mean=0.128
+planA_same_thread_query_ms: n=30 min=43.721 p50=49.374 p95=55.248 p99=60.664 max=62.834 mean=50.053
+planA_same_thread_errors: 0/30
+planB_worker_init_ms: 0.221
+planB_warm_total_ms: n=30 min=45.575 p50=49.991 p95=56.029 p99=57.026 max=57.263 mean=50.226
+planB_warm_find_all_ms: n=30 min=27.748 p50=30.114 p95=33.999 p99=35.441 max=35.625 mean=30.312
+planB_warm_read_fields_ms: n=30 min=14.968 p50=17.304 p95=19.657 p99=22.665 max=23.809 mean=17.573
+planB_warm_errors: 0/30
+planB_longrun_total_ms: n=300 min=44.504 p50=51.293 p95=64.889 p99=68.245 max=76.882 mean=52.974
+planB_longrun_errors: 0/300
+blocking_probe_trial_1: max_gap_ms=0.051 iterations=427228 query_ms=63.964
+blocking_probe_trial_2: max_gap_ms=0.107 iterations=399681 query_ms=57.917
+blocking_probe_trial_3: max_gap_ms=0.114 iterations=427461 query_ms=62.795
+planB_shutdown_handles: pre=197 post=194 later=194
+planB_shutdown_ws: pre=18391040 post=18358272 later=18362368
+planB_shutdown_private: pre=2945024 post=2875392 later=2875392

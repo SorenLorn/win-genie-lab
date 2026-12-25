@@ -1,0 +1,4 @@
+step,value,status,note
+set_autohide,ret=1;state=1,verified,SHAppBarMessage(ABM_SETSTATE lParam=ABS_AUTOHIDE)
+reveal_hover,revealed_by_rect=true;elapsed_ms=151.3;rect=0;1032..1920;1080,verified,cursor at (960;1079) bottom trigger strip
+restore_autohide,ret=1;state=0,verified,SHAppBarMessage(ABM_SETSTATE lParam=ABS_ALWAYSONTOP)

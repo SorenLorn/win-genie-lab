@@ -1,0 +1,10 @@
+state,attempt,block_left,block_right,block_center,screen_center_x,offset,button_rect,button_center,set_cursor_ok,set_cursor_lasterr,cursor_x_y,physical_x_y,fast_x,fast_ok,wrong_target,window_from_point_class,window_from_point_root_class,prev_cursor
+baseline_left,1,55,671,363,960,363-960,627;1032..671;1080,649;1056,1,183,649;1031,649;1031,none,false,false,Shell_TrayWnd,Shell_TrayWnd,940;410
+baseline_left,2,55,671,363,960,363-960,627;1032..671;1080,649;1056,1,183,677;1043,677;1043,677,false,true,Shell_TrayWnd,Shell_TrayWnd,940;410
+baseline_left,3,55,671,363,960,363-960,627;1032..671;1080,649;1056,1,183,810;975,810;975,none,false,false,Shell_TrayWnd,Shell_TrayWnd,844;933
+center_bottom,1,675,1291,983,960,983-960,895;1032..939;1080,917;1056,1,183,917;1056,917;1056,917,true,false,MSTaskSwWClass,Shell_TrayWnd,1067;251
+center_bottom,2,675,1291,983,960,983-960,895;1032..939;1080,917;1056,1,183,921;1058,921;1058,921,false,false,MSTaskSwWClass,Shell_TrayWnd,1067;251
+center_bottom,3,675,1291,983,960,983-960,895;1032..939;1080,917;1056,1,183,917;1056,917;1056,917,true,false,MSTaskSwWClass,Shell_TrayWnd,974;1079
+left_restored,1,55,671,363,960,363-960,275;1032..319;1080,297;1056,1,183,297;1056,297;1056,297,true,false,MSTaskSwWClass,Shell_TrayWnd,1117;74
+left_restored,2,55,671,363,960,363-960,275;1032..319;1080,297;1056,1,183,0;1079,0;1079,0,false,true,MSTaskSwWClass,Shell_TrayWnd,243;1079
+left_restored,3,55,671,363,960,363-960,275;1032..319;1080,297;1056,1,183,109;769,109;769,none,false,false,MSTaskSwWClass,Shell_TrayWnd,0;929

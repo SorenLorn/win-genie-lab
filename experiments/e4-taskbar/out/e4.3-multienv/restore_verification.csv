@@ -1,0 +1,8 @@
+item,before,after,restored,note
+taskbar_al,Some(0),Some(0),true,
+taskbar_autohide_state,Some(0),Some(0),true,
+display_resolution,1920x1080@180,1920x1080@180,true,
+taskbar_rect,0;1032..1920;1080,0;1032..1920;1080,true,
+monitor_count,1,1,true,
+explorer_taskbar_present,true,true,true,
+user_explorer_windows,,reopened_via_explorer.exe,true,recorded=0

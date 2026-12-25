@@ -1,0 +1,14 @@
+item,value,status,note
+os_build,10.0.26300,verified,RtlGetVersion
+monitor_count,1,verified,EnumDisplayMonitors
+primary_monitor,rect=0;0..1920;1080 work=0;0..1920;1032 primary=true dpi=96,verified,GetMonitorInfoW + shcore!GetDpiForMonitor
+system_dpi,96,verified,scale = 100.00% (96 = 100%)
+taskbar_hwnd,0x100D8,verified,FindWindowW(Shell_TrayWnd)
+taskbar_rect,0;1032..1920;1080 (1920x48),verified,GetWindowRect(Shell_TrayWnd)
+taskbar_dpi,96,verified,GetDpiForWindow(taskbar)
+taskbar_al_registry,0,verified,HKCU\...\Explorer\Advanced\TaskbarAl (0=left;1=center)
+taskbar_state_shappbar,0,verified,ABS_AUTOHIDE=false
+secondary_taskbars,0,verified,EnumWindows(Shell_SecondaryTrayWnd)
+cursor_pos,763;609,verified,GetCursorPos (PMv2 thread)
+thread_dpi_awareness,PER_MONITOR_AWARE_V2,verified,SetThreadDpiAwarenessContext on controller thread
+baseline_handles_ws_private,147;10579968;1527808,info,before UIA worker start

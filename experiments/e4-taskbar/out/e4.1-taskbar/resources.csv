@@ -1,0 +1,5 @@
+stage,handles,working_set,private_bytes
+baseline_before_uia,117,8609792,1351680
+after_uia_init,167,12369920,1908736
+after_queries,315,25505792,4018176
+after_uia_shutdown,309,25485312,3948544

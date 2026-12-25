@@ -1,0 +1,61 @@
+dump_index,button_index,name,automation_id,class_name,control_type,is_offscreen,left,top,right,bottom,width,height,center_x
+1,0,开始,StartButton,ToggleButton,50000,false,0,1032,55,1080,55,48,27
+1,1,Google Chrome - 1 个运行窗口 已固定,Appid: Chrome,Taskbar.TaskListButtonAutomationPeer,50000,false,55,1032,99,1080,44,48,77
+1,2,Microsoft Edge - 1 个运行窗口 已固定,Appid: MSEdge,Taskbar.TaskListButtonAutomationPeer,50000,false,99,1032,143,1080,44,48,121
+1,3,文件资源管理器 已固定,Appid: Microsoft.Windows.Explorer,Taskbar.TaskListButtonAutomationPeer,50000,false,143,1032,187,1080,44,48,165
+1,4,Clash Verge - 1 个运行窗口,Appid: io.github.clash-verge-rev.clash-verge-rev,Taskbar.TaskListButtonAutomationPeer,50000,false,187,1032,231,1080,44,48,209
+1,5,Magpie - 1 个运行窗口,Appid: G:\迅雷下载\magpie-windows-amd64.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,231,1032,275,1080,44,48,253
+1,6,Antigravity - 1 个运行窗口,Appid: electron.app.Antigravity,Taskbar.TaskListButtonAutomationPeer,50000,false,275,1032,319,1080,44,48,297
+1,7,设置 - 1 个运行窗口,Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel,Taskbar.TaskListButtonAutomationPeer,50000,false,319,1032,363,1080,44,48,341
+1,8,微信 - 1 个运行窗口,Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\Tencent\Weixin\Weixin.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,363,1032,407,1080,44,48,385
+1,9,Muse - 1 个运行窗口,Appid: Facebook.Muse_8xx8rvfyw5nnt!App,Taskbar.TaskListButtonAutomationPeer,50000,false,407,1032,451,1080,44,48,429
+1,10,豆包 - 1 个运行窗口,Appid: Doubao.ChatApp,Taskbar.TaskListButtonAutomationPeer,50000,false,451,1032,495,1080,44,48,473
+1,11,e4-controller.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\e4-controller.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,495,1032,539,1080,44,48,517
+1,12,显示隐藏的图标,SystemTrayIcon,SystemTray.NormalButton,50000,false,1610,1032,1642,1080,32,48,1626
+1,13, OneDrive - 个人  已备份和同步,NotifyItemIcon,SystemTray.NormalButton,50000,false,1642,1032,1674,1080,32,48,1658
+1,14,任务栏输入指示 中文模式  单击右键以查看更多选项,SystemTrayIcon,SystemTray.NormalButton,50000,false,1674,1032,1706,1080,32,48,1690
+1,15,网络 HNKJZYXY Internet 访问  Tailscale 无法访问 Internet,SystemTrayIcon,SystemTray.AccentButton,50000,false,1710,1032,1734,1080,24,48,1722
+1,16,音量 耳机 (EDIFIER MT6 Pro): 已静音,SystemTrayIcon,SystemTray.OmniButtonCenter,50000,false,1738,1032,1762,1080,24,48,1750
+1,17,电源 电池状态: 已充满 100%  节能模式开启,SystemTrayIcon,SystemTray.AccentButton,50000,false,1766,1032,1827,1080,61,48,1796
+1,18,时钟 13:50 ‎2026/‎12/‎25,SystemTrayIcon,SystemTray.OmniButton,50000,false,1835,1032,1904,1080,69,48,1869
+1,19,显示桌面,SystemTrayIcon,SystemTray.ShowDesktopButton,50000,false,1908,1032,1920,1080,12,48,1914
+2,0,开始,StartButton,ToggleButton,50000,false,0,1032,55,1080,55,48,27
+2,1,Google Chrome - 1 个运行窗口 已固定,Appid: Chrome,Taskbar.TaskListButtonAutomationPeer,50000,false,55,1032,99,1080,44,48,77
+2,2,Microsoft Edge - 1 个运行窗口 已固定,Appid: MSEdge,Taskbar.TaskListButtonAutomationPeer,50000,false,99,1032,143,1080,44,48,121
+2,3,文件资源管理器 已固定,Appid: Microsoft.Windows.Explorer,Taskbar.TaskListButtonAutomationPeer,50000,false,143,1032,187,1080,44,48,165
+2,4,Clash Verge - 1 个运行窗口,Appid: io.github.clash-verge-rev.clash-verge-rev,Taskbar.TaskListButtonAutomationPeer,50000,false,187,1032,231,1080,44,48,209
+2,5,Magpie - 1 个运行窗口,Appid: G:\迅雷下载\magpie-windows-amd64.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,231,1032,275,1080,44,48,253
+2,6,Antigravity - 1 个运行窗口,Appid: electron.app.Antigravity,Taskbar.TaskListButtonAutomationPeer,50000,false,275,1032,319,1080,44,48,297
+2,7,设置 - 1 个运行窗口,Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel,Taskbar.TaskListButtonAutomationPeer,50000,false,319,1032,363,1080,44,48,341
+2,8,微信 - 1 个运行窗口,Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\Tencent\Weixin\Weixin.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,363,1032,407,1080,44,48,385
+2,9,Muse - 1 个运行窗口,Appid: Facebook.Muse_8xx8rvfyw5nnt!App,Taskbar.TaskListButtonAutomationPeer,50000,false,407,1032,451,1080,44,48,429
+2,10,豆包 - 1 个运行窗口,Appid: Doubao.ChatApp,Taskbar.TaskListButtonAutomationPeer,50000,false,451,1032,495,1080,44,48,473
+2,11,e4-controller.exe - 2 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\e4-controller.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,495,1032,539,1080,44,48,517
+2,12,显示隐藏的图标,SystemTrayIcon,SystemTray.NormalButton,50000,false,1610,1032,1642,1080,32,48,1626
+2,13, OneDrive - 个人  已备份和同步,NotifyItemIcon,SystemTray.NormalButton,50000,false,1642,1032,1674,1080,32,48,1658
+2,14,任务栏输入指示 中文模式  单击右键以查看更多选项,SystemTrayIcon,SystemTray.NormalButton,50000,false,1674,1032,1706,1080,32,48,1690
+2,15,网络 HNKJZYXY Internet 访问  Tailscale 无法访问 Internet,SystemTrayIcon,SystemTray.AccentButton,50000,false,1710,1032,1734,1080,24,48,1722
+2,16,音量 耳机 (EDIFIER MT6 Pro): 已静音,SystemTrayIcon,SystemTray.OmniButtonCenter,50000,false,1738,1032,1762,1080,24,48,1750
+2,17,电源 电池状态: 已充满 100%  节能模式开启,SystemTrayIcon,SystemTray.AccentButton,50000,false,1766,1032,1827,1080,61,48,1796
+2,18,时钟 13:50 ‎2026/‎12/‎25,SystemTrayIcon,SystemTray.OmniButton,50000,false,1835,1032,1904,1080,69,48,1869
+2,19,显示桌面,SystemTrayIcon,SystemTray.ShowDesktopButton,50000,false,1908,1032,1920,1080,12,48,1914
+3,0,开始,StartButton,ToggleButton,50000,false,0,1032,55,1080,55,48,27
+3,1,Google Chrome - 1 个运行窗口 已固定,Appid: Chrome,Taskbar.TaskListButtonAutomationPeer,50000,false,55,1032,99,1080,44,48,77
+3,2,Microsoft Edge - 1 个运行窗口 已固定,Appid: MSEdge,Taskbar.TaskListButtonAutomationPeer,50000,false,99,1032,143,1080,44,48,121
+3,3,文件资源管理器 已固定,Appid: Microsoft.Windows.Explorer,Taskbar.TaskListButtonAutomationPeer,50000,false,143,1032,187,1080,44,48,165
+3,4,Clash Verge - 1 个运行窗口,Appid: io.github.clash-verge-rev.clash-verge-rev,Taskbar.TaskListButtonAutomationPeer,50000,false,187,1032,231,1080,44,48,209
+3,5,Magpie - 1 个运行窗口,Appid: G:\迅雷下载\magpie-windows-amd64.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,231,1032,275,1080,44,48,253
+3,6,Antigravity - 1 个运行窗口,Appid: electron.app.Antigravity,Taskbar.TaskListButtonAutomationPeer,50000,false,275,1032,319,1080,44,48,297
+3,7,设置 - 1 个运行窗口,Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel,Taskbar.TaskListButtonAutomationPeer,50000,false,319,1032,363,1080,44,48,341
+3,8,微信 - 1 个运行窗口,Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\Tencent\Weixin\Weixin.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,363,1032,407,1080,44,48,385
+3,9,Muse - 1 个运行窗口,Appid: Facebook.Muse_8xx8rvfyw5nnt!App,Taskbar.TaskListButtonAutomationPeer,50000,false,407,1032,451,1080,44,48,429
+3,10,豆包 - 1 个运行窗口,Appid: Doubao.ChatApp,Taskbar.TaskListButtonAutomationPeer,50000,false,451,1032,495,1080,44,48,473
+3,11,e4-controller.exe - 3 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\e4-controller.exe,Taskbar.TaskListButtonAutomationPeer,50000,false,495,1032,539,1080,44,48,517
+3,12,显示隐藏的图标,SystemTrayIcon,SystemTray.NormalButton,50000,false,1610,1032,1642,1080,32,48,1626
+3,13, OneDrive - 个人  已备份和同步,NotifyItemIcon,SystemTray.NormalButton,50000,false,1642,1032,1674,1080,32,48,1658
+3,14,任务栏输入指示 中文模式  单击右键以查看更多选项,SystemTrayIcon,SystemTray.NormalButton,50000,false,1674,1032,1706,1080,32,48,1690
+3,15,网络 HNKJZYXY Internet 访问  Tailscale 无法访问 Internet,SystemTrayIcon,SystemTray.AccentButton,50000,false,1710,1032,1734,1080,24,48,1722
+3,16,音量 耳机 (EDIFIER MT6 Pro): 已静音,SystemTrayIcon,SystemTray.OmniButtonCenter,50000,false,1738,1032,1762,1080,24,48,1750
+3,17,电源 电池状态: 已充满 100%  节能模式开启,SystemTrayIcon,SystemTray.AccentButton,50000,false,1766,1032,1827,1080,61,48,1796
+3,18,时钟 13:50 ‎2026/‎12/‎25,SystemTrayIcon,SystemTray.OmniButton,50000,false,1835,1032,1904,1080,69,48,1869
+3,19,显示桌面,SystemTrayIcon,SystemTray.ShowDesktopButton,50000,false,1908,1032,1920,1080,12,48,1914

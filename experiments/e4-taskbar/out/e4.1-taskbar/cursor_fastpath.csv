@@ -1,0 +1,5 @@
+case,cursor_x,cursor_y,in_taskbar,predicted_x,gt_center_x,error_px,button_width,accurate,route,latency_us
+click_at_button_center,517,1056,true,517,517,0,44,true,cursor_fast_path,0.40
+click_center_minus_20px,497,1056,true,497,517,20,44,true,cursor_fast_path,0.50
+click_center_plus_20px,537,1056,true,537,517,20,44,true,cursor_fast_path,0.20
+cursor_outside_taskbar,400,300,false,517,517,0,44,true,fallback_uia_or_cache,0.10

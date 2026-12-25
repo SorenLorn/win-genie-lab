@@ -1,0 +1,16 @@
+phase,step,elapsed_ms,outcome,note
+timeout,timeout_1ms_1,9.114,err,timeout
+timeout,post_timeout_query_1,51.583,ok,buttons=21 total_ms=51.236 err=''
+timeout,timeout_1ms_2,11.772,err,timeout
+timeout,post_timeout_query_2,58.729,ok,buttons=21 total_ms=58.389 err=''
+timeout,timeout_1ms_3,4.513,err,timeout
+timeout,post_timeout_query_3,51.138,ok,buttons=21 total_ms=50.789 err=''
+timeout,rapid_timeout_1,10.226,err,queued query may still run
+timeout,rapid_timeout_2,15.199,err,queued query may still run
+timeout,rapid_timeout_3,15.098,err,queued query may still run
+timeout,rapid_timeout_4,15.158,err,queued query may still run
+timeout,rapid_timeout_5,15.862,err,queued query may still run
+timeout,post_rapid_timeouts_query,215.454,ok,buttons=21 total_ms=49.733 err=''
+invalid_hwnd,query_bogus_hwnd,0.390,ok,buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+destroyed_hwnd,query_destroyed_fixture_hwnd,0.195,ok,buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+post_fault,query_valid_after_faults,85.314,ok,buttons=21 total_ms=84.891 err=''

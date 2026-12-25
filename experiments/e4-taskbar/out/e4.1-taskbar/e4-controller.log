@@ -1,0 +1,100 @@
+[1798178024.237362] === E4 Taskbar Localization Experiment Start ===
+[1798178024.2376783] Windows build: 10.0.26300
+[1798178024.2400417] [ENV] os_build = 10.0.26300
+[1798178024.2402987] [ENV] monitor_count = 1
+[1798178024.240422] [ENV] primary_monitor_rect_work = 0,0..1920,1080 work=0,0..1920,1032
+[1798178024.2405267] [ENV] taskbar_found = true
+[1798178024.2406282] [ENV] taskbar_hwnd = 0x100D8
+[1798178024.2407312] [ENV] taskbar_rect = 0,1032..1920,1080 (1920x48)
+[1798178024.240833] [ENV] taskbar_dpi = 96
+[1798178024.2409327] [ENV] taskbar_al_taskbarAl = 0
+[1798178024.2410564] [ENV] taskbar_state_shAppBar = 0
+[1798178024.2411563] [ENV] taskbar_autohide = false
+[1798178024.2412558] [ENV] secondary_taskbar_count = 0
+[1798178024.2415102] [ENV] cursor_pos = 1363,609
+[1798178024.2416573] [RES] baseline_before_uia: handles=117 working_set=8609792 private_bytes=1351680
+[1798178024.2521243] [UIA] worker started: init_ms=10.08 (dedicated thread, COINIT_MULTITHREADED)
+[1798178024.252426] [RES] after_uia_init: handles=167 working_set=12369920 private_bytes=1908736
+[1798178025.3070412] [WIN] A: hwnd=0x170EC6 title='E4 Taskbar Alpha' pid=12672 win_pid=12672 proc_base='e4-controller.exe' proc_stem='e4-controller'
+[1798178025.6193316] [UIA] first cold query: total=311.20ms find_all=216.53ms read_fields=54.20ms buttons=20 err=None
+[1798178025.6204226] [DUMP] dump_index=1 buttons=20 app_buttons=["Google Chrome - 1 个运行窗口 已固定(44px,cx=77,autoId='Appid: Chrome')", "Microsoft Edge - 1 个运行窗口 已固定(44px,cx=121,autoId='Appid: MSEdge')", "文件资源管理器 已固定(44px,cx=165,autoId='Appid: Microsoft.Windows.Explorer')", "Clash Verge - 1 个运行窗口(44px,cx=209,autoId='Appid: io.github.clash-verge-rev.clash-verge-rev')", "Magpie - 1 个运行窗口(44px,cx=253,autoId='Appid: G:\\迅雷下载\\magpie-windows-amd64.exe')", "Antigravity - 1 个运行窗口(44px,cx=297,autoId='Appid: electron.app.Antigravity')", "设置 - 1 个运行窗口(44px,cx=341,autoId='Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel')", "微信 - 1 个运行窗口(44px,cx=385,autoId='Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe')", "Muse - 1 个运行窗口(44px,cx=429,autoId='Appid: Facebook.Muse_8xx8rvfyw5nnt!App')", "豆包 - 1 个运行窗口(44px,cx=473,autoId='Appid: Doubao.ChatApp')", "e4-controller.exe - 1 个运行窗口(44px,cx=517,autoId='Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\e4-controller.exe')"]
+[1798178025.814409] [ACC] A_single[baseline]#0: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=193.0ms
+[1798178025.814695] [ACC] A_single[improved]#0: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=193.0ms
+[1798178025.932327] [ACC] A_single[baseline]#1: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=116.8ms
+[1798178025.9392402] [ACC] A_single[improved]#1: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=116.8ms
+[1798178026.2413874] [ACC] A_single[baseline]#2: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=300.9ms
+[1798178026.2418416] [ACC] A_single[improved]#2: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=300.9ms
+[1798178026.4823916] [ACC] A_single[baseline]#3: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=239.4ms
+[1798178026.4828537] [ACC] A_single[improved]#3: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=239.4ms
+[1798178026.5985968] [ACC] A_single[baseline]#4: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=114.7ms
+[1798178026.5990489] [ACC] A_single[improved]#4: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=114.7ms
+[1798178026.7229457] [ACC] A_single[baseline]#5: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=122.6ms
+[1798178026.723552] [ACC] A_single[improved]#5: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=122.6ms
+[1798178026.8473418] [ACC] A_single[baseline]#6: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=122.5ms
+[1798178026.8478029] [ACC] A_single[improved]#6: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=122.5ms
+[1798178026.9714234] [ACC] A_single[baseline]#7: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=122.7ms
+[1798178026.9721053] [ACC] A_single[improved]#7: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=122.7ms
+[1798178027.085491] [ACC] A_single[baseline]#8: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=111.8ms
+[1798178027.0860016] [ACC] A_single[improved]#8: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=111.8ms
+[1798178027.221803] [ACC] A_single[baseline]#9: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=134.7ms
+[1798178027.2224865] [ACC] A_single[improved]#9: pred='e4-controller.exe - 1 个运行窗口' cx=517 gt='e4-controller.exe - 1 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=134.7ms
+[1798178027.2227738] [ACC-SUM] A_single: baseline 10/10 | improved 10/10
+[1798178027.3511162] [UIA] warm#0: total=127.46ms wait=128.09ms iter_gap_max=0.738ms buttons=20
+[1798178031.6255214] [UIA] warm_30 done: n=30 max_iter_gap=0.907ms (busy-spin probe: caller thread stayed responsive)
+[1798178031.6314855] [UIA] timeout path (timeout=1ms): timed_out=true returned in 5.64ms
+[1798178032.2973742] [UIA] after timeout query OK: total=262.72ms buttons=20
+[1798178032.297791] [CURSOR] click_at_button_center: cursor=(517,1056) in_taskbar=true route=cursor_fast_path pred=517 gt_center=517 err=0 width=44 acc=true lat=0.40us
+[1798178032.2980835] [CURSOR] click_center_minus_20px: cursor=(497,1056) in_taskbar=true route=cursor_fast_path pred=497 gt_center=517 err=20 width=44 acc=true lat=0.50us
+[1798178032.2982626] [CURSOR] click_center_plus_20px: cursor=(537,1056) in_taskbar=true route=cursor_fast_path pred=537 gt_center=517 err=20 width=44 acc=true lat=0.20us
+[1798178032.2984912] [CURSOR] cursor_outside_taskbar: cursor=(400,300) in_taskbar=false route=fallback_uia_or_cache pred=517 gt_center=517 err=0 width=44 acc=true lat=0.10us
+[1798178032.2986722] [CURSOR] ground truth button='e4-controller.exe - 1 个运行窗口' (match=process) center_x=517 width=44
+[1798178032.2999518] [CACHE] hit 1000 lookups: ok=true avg=0.73us x=517
+[1798178032.3004704] [CACHE] layout changed -> lookup=None
+[1798178032.312516] [CACHE] ttl=1ms after 5ms sleep -> lookup=None
+[1798178032.3129032] [CACHE] max_entries=2 after 3 inserts -> len=2
+[1798178033.589075] [DUMP] dump_index=2 buttons=20 app_buttons=["Google Chrome - 1 个运行窗口 已固定(44px,cx=77,autoId='Appid: Chrome')", "Microsoft Edge - 1 个运行窗口 已固定(44px,cx=121,autoId='Appid: MSEdge')", "文件资源管理器 已固定(44px,cx=165,autoId='Appid: Microsoft.Windows.Explorer')", "Clash Verge - 1 个运行窗口(44px,cx=209,autoId='Appid: io.github.clash-verge-rev.clash-verge-rev')", "Magpie - 1 个运行窗口(44px,cx=253,autoId='Appid: G:\\迅雷下载\\magpie-windows-amd64.exe')", "Antigravity - 1 个运行窗口(44px,cx=297,autoId='Appid: electron.app.Antigravity')", "设置 - 1 个运行窗口(44px,cx=341,autoId='Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel')", "微信 - 1 个运行窗口(44px,cx=385,autoId='Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe')", "Muse - 1 个运行窗口(44px,cx=429,autoId='Appid: Facebook.Muse_8xx8rvfyw5nnt!App')", "豆包 - 1 个运行窗口(44px,cx=473,autoId='Appid: Doubao.ChatApp')", "e4-controller.exe - 2 个运行窗口(44px,cx=517,autoId='Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\e4-controller.exe')"]
+[1798178033.932916] [ACC] A_with_B_same_process[baseline]#0: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=342.3ms
+[1798178033.9336724] [ACC] A_with_B_same_process[improved]#0: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=342.3ms
+[1798178034.1815236] [ACC] A_with_B_same_process[baseline]#1: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=246.6ms
+[1798178034.182048] [ACC] A_with_B_same_process[improved]#1: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=246.6ms
+[1798178034.595711] [ACC] A_with_B_same_process[baseline]#2: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=412.6ms
+[1798178034.5961816] [ACC] A_with_B_same_process[improved]#2: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=412.6ms
+[1798178034.7723696] [ACC] B_with_B_same_process[baseline]#0: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=174.9ms
+[1798178034.7729127] [ACC] B_with_B_same_process[improved]#0: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=174.9ms
+[1798178034.9320433] [ACC] B_with_B_same_process[baseline]#1: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=157.9ms
+[1798178034.9325135] [ACC] B_with_B_same_process[improved]#1: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=157.9ms
+[1798178035.0586226] [ACC] B_with_B_same_process[baseline]#2: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=125.0ms
+[1798178035.059229] [ACC] B_with_B_same_process[improved]#2: pred='e4-controller.exe - 2 个运行窗口' cx=517 gt='e4-controller.exe - 2 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=125.0ms
+[1798178035.0595405] [ACC-SUM] A_with_B: baseline 3/3 improved 3/3 | B_with_B: baseline 3/3 improved 3/3
+[1798178036.339667] [DUMP] dump_index=3 buttons=20 app_buttons=["Google Chrome - 1 个运行窗口 已固定(44px,cx=77,autoId='Appid: Chrome')", "Microsoft Edge - 1 个运行窗口 已固定(44px,cx=121,autoId='Appid: MSEdge')", "文件资源管理器 已固定(44px,cx=165,autoId='Appid: Microsoft.Windows.Explorer')", "Clash Verge - 1 个运行窗口(44px,cx=209,autoId='Appid: io.github.clash-verge-rev.clash-verge-rev')", "Magpie - 1 个运行窗口(44px,cx=253,autoId='Appid: G:\\迅雷下载\\magpie-windows-amd64.exe')", "Antigravity - 1 个运行窗口(44px,cx=297,autoId='Appid: electron.app.Antigravity')", "设置 - 1 个运行窗口(44px,cx=341,autoId='Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel')", "微信 - 1 个运行窗口(44px,cx=385,autoId='Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe')", "Muse - 1 个运行窗口(44px,cx=429,autoId='Appid: Facebook.Muse_8xx8rvfyw5nnt!App')", "豆包 - 1 个运行窗口(44px,cx=473,autoId='Appid: Doubao.ChatApp')", "e4-controller.exe - 3 个运行窗口(44px,cx=517,autoId='Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\e4-controller.exe')"]
+[1798178036.453638] [ACC] A_with_duplicate_title[baseline]#0: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=112.8ms
+[1798178036.454067] [ACC] A_with_duplicate_title[improved]#0: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=112.8ms
+[1798178036.5463254] [ACC] A_with_duplicate_title[baseline]#1: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=91.4ms
+[1798178036.5466585] [ACC] A_with_duplicate_title[improved]#1: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=91.4ms
+[1798178036.636869] [ACC] C_duplicate_title[baseline]#0: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=89.2ms
+[1798178036.6373627] [ACC] C_duplicate_title[improved]#0: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=89.2ms
+[1798178036.8332837] [ACC] C_duplicate_title[baseline]#1: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=400 second=0 amb=false uia=194.8ms
+[1798178036.8338044] [ACC] C_duplicate_title[improved]#1: pred='e4-controller.exe - 3 个运行窗口' cx=517 gt='e4-controller.exe - 3 个运行窗口'(process) cx=517 err=0 width=44 acc=true score=1000 second=0 amb=false uia=194.8ms
+[1798178036.834128] [ACC-SUM] A_with_duplicate_title: baseline 2/2 improved 2/2 | C_duplicate_title: baseline 2/2 improved 2/2
+[1798178036.8863492] [WIN] close B: confirmed=true
+[1798178036.9364343] [WIN] close C: confirmed=true
+[1798178038.169982] [NOTEPAD] spawned pid=29756 hwnd=0x1D0CD2 class='Notepad' title='记事本' image='Notepad.exe'
+[1798178039.1796079] [NOTEPAD] post-load title='e4_taskbar_localization.txt - Notepad'
+[1798178039.492681] [DUMP] dump_index=4 buttons=21 app_buttons=["Google Chrome - 1 个运行窗口 已固定(44px,cx=77,autoId='Appid: Chrome')", "Microsoft Edge - 1 个运行窗口 已固定(44px,cx=121,autoId='Appid: MSEdge')", "文件资源管理器 已固定(44px,cx=165,autoId='Appid: Microsoft.Windows.Explorer')", "Clash Verge - 1 个运行窗口(44px,cx=209,autoId='Appid: io.github.clash-verge-rev.clash-verge-rev')", "Magpie - 1 个运行窗口(44px,cx=253,autoId='Appid: G:\\迅雷下载\\magpie-windows-amd64.exe')", "Antigravity - 1 个运行窗口(44px,cx=297,autoId='Appid: electron.app.Antigravity')", "设置 - 1 个运行窗口(44px,cx=341,autoId='Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel')", "微信 - 1 个运行窗口(44px,cx=385,autoId='Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe')", "Muse - 1 个运行窗口(44px,cx=429,autoId='Appid: Facebook.Muse_8xx8rvfyw5nnt!App')", "豆包 - 1 个运行窗口(44px,cx=473,autoId='Appid: Doubao.ChatApp')", "e4-controller.exe - 1 个运行窗口(44px,cx=517,autoId='Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\e4-controller.exe')", "记事本 - 1 个运行窗口(44px,cx=561,autoId='Appid: Microsoft.WindowsNotepad_8wekyb3d8bbwe!App')"]
+[1798178039.6549225] [ACC] notepad_file_title[baseline]#0: pred='' cx=0 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=-1 width=44 acc=false score=0 second=0 amb=false uia=160.6ms
+[1798178039.6555047] [ACC] notepad_file_title[improved]#0: pred='记事本 - 1 个运行窗口' cx=561 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=0 width=44 acc=true score=600 second=0 amb=false uia=160.6ms
+[1798178039.8164163] [ACC] notepad_file_title[baseline]#1: pred='' cx=0 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=-1 width=44 acc=false score=0 second=0 amb=false uia=159.7ms
+[1798178039.8169777] [ACC] notepad_file_title[improved]#1: pred='记事本 - 1 个运行窗口' cx=561 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=0 width=44 acc=true score=600 second=0 amb=false uia=159.7ms
+[1798178039.990697] [ACC] notepad_file_title[baseline]#2: pred='' cx=0 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=-1 width=44 acc=false score=0 second=0 amb=false uia=172.3ms
+[1798178039.9911754] [ACC] notepad_file_title[improved]#2: pred='记事本 - 1 个运行窗口' cx=561 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=0 width=44 acc=true score=600 second=0 amb=false uia=172.3ms
+[1798178040.1594276] [ACC] notepad_file_title[baseline]#3: pred='' cx=0 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=-1 width=44 acc=false score=0 second=0 amb=false uia=167.1ms
+[1798178040.1598847] [ACC] notepad_file_title[improved]#3: pred='记事本 - 1 个运行窗口' cx=561 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=0 width=44 acc=true score=600 second=0 amb=false uia=167.1ms
+[1798178040.160056] [ACC-SUM] notepad_file_title (title='e4_taskbar_localization.txt - Notepad' stem='notepad'): baseline 0/4 | improved 4/4
+[1798178040.1603246] [ACC] synthetic_prototype_en_title_notepad[baseline]#0: pred='' cx=0 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=-1 width=44 acc=false score=0 second=0 amb=false uia=0.0ms
+[1798178040.160822] [ACC] synthetic_prototype_en_title_notepad[improved]#0: pred='记事本 - 1 个运行窗口' cx=561 gt='记事本 - 1 个运行窗口'(hint) cx=561 err=0 width=44 acc=true score=600 second=0 amb=false uia=0.0ms
+[1798178040.1610649] [ACC] synthetic_prototype_en_title_notepad: baseline_accurate=false improved_accurate=true
+[1798178040.3438616] [NOTEPAD] closed via WM_CLOSE
+[1798178040.85335] [RES] after_queries: handles=315 working_set=25505792 private_bytes=4018176
+[1798178040.8557935] [RES] after_uia_shutdown: handles=309 working_set=25485312 private_bytes=3948544
+[1798178040.897961] [WIN] close A: confirmed=true
+[1798178040.8985033] === E4 Taskbar Localization Experiment Complete ===

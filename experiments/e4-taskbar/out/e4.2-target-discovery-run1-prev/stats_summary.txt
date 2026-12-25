@@ -1,0 +1,142 @@
+== P1-E4 (e4.2-target-discovery) statistics ==
+out dir: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\out\e4.2-target-discovery
+
+== environment (13 rows) ==
+  os_build = 10.0.26300 [verified]
+  monitor_count = 1 [verified]
+  primary_monitor = rect=0;0..1920;1080 work=0;0..1920;1032 primary=true dpi=96 [verified]
+  system_dpi = 96 [verified]
+  taskbar_hwnd = 0x100D8 [verified]
+  taskbar_rect = 0;1032..1920;1080 (1920x48) [verified]
+  taskbar_dpi = 96 [verified]
+  taskbar_al_registry = 0 [verified]
+  taskbar_state_shappbar = 0 [verified]
+  secondary_taskbars = 0 [verified]
+  cursor_pos = 763;609 [verified]
+  thread_dpi_awareness = PER_MONITOR_AWARE_V2 [verified]
+  baseline_handles_ws_private = 147;10579968;1527808 [info]
+
+== E4-A mapping (9 cases) ==
+  single_window_A                    target=0xB0EA4(pid=15616,state=visible) via=appid result=unique_perfect       group=false pid_only_unique=true  mapped=0xB0EA4 wrong=0 button='fixture-a.exe - 1 个运行窗口'
+  same_process_B1                    target=0x1A06B4(pid=33096,state=visible) via=appid result=unique_group         group=true  pid_only_unique=false mapped=0x1A06B4;0xC0D2C wrong=0 button='fixture-b.exe - 2 个运行窗口'
+  same_process_B2                    target=0xC0D2C(pid=33096,state=visible) via=appid result=unique_group         group=true  pid_only_unique=false mapped=0xC0D2C;0x1A06B4 wrong=0 button='fixture-b.exe - 2 个运行窗口'
+  same_app_separate_process_C1       target=0x130D4C(pid=3080,state=visible) via=appid result=unique_group         group=true  pid_only_unique=true  mapped=0x130D4C;0x80D00 wrong=0 button='fixture-c.exe - 2 个运行窗口'
+  same_app_separate_process_C2       target=0x80D00(pid=35584,state=visible) via=appid result=unique_group         group=true  pid_only_unique=true  mapped=0x80D00;0x130D4C wrong=0 button='fixture-c.exe - 2 个运行窗口'
+  duplicate_title_appid_X1           target=0x40E6C(pid=34596,state=visible) via=appid result=unique_perfect       group=false pid_only_unique=true  mapped=0x40E6C wrong=0 button='fixture-x1.exe - 1 个运行窗口'
+  duplicate_title_titleonly_X1       target=0x40E6C(pid=34596,state=visible) via=none  result=unresolved_safe_fail group=false pid_only_unique=true  mapped=- wrong=0 button=''
+  minimized_A                        target=0xB0EA4(pid=15616,state=minimized) via=appid result=unique_perfect       group=false pid_only_unique=true  mapped=0xB0EA4 wrong=0 button='fixture-a.exe - 1 个运行窗口'
+  occluded_A                         target=0xB0EA4(pid=15616,state=visible) via=appid result=unique_perfect       group=false pid_only_unique=true  mapped=0xB0EA4 wrong=0 button='fixture-a.exe - 1 个运行窗口'
+  result_counts: {'unique_perfect': 4, 'unique_group': 4, 'unresolved_safe_fail': 1}
+  wrong_target_total=0 group_shared_cases=4
+
+== E4-A real taskbar interaction (click_test, 2 rows) ==
+  invoke_single_A_minimize     before=normal after=normal confirmed=false elapsed=133.51ms note=pattern=legacy_default_action
+  invoke_single_A_restore      before=normal after=normal confirmed=true elapsed=121.37ms note=pattern=legacy_default_action
+
+== layout.csv (16 rows: verified=13, BLOCKED=3) ==
+  taskbar_rect                               = 0;1032..1920;1080                                                      [verified]
+  taskbar_edge                               = bottom                                                                 [verified]
+  taskbar_al_registry                        = 0                                                                      [verified]
+  app_buttons_count                          = 17                                                                     [verified]
+  app_buttons_block                          = left=55 right=803 center=429 screen_center=960                         [verified]
+  alignment_detected_from_geometry           = left                                                                   [verified]
+  button_width                               = 44                                                                     [verified]
+  button_spacing                             = min=44 max=44                                                          [verified]
+  taskbar_visible                            = true                                                                   [verified]
+  center_alignment                           = not tested                                                             [BLOCKED]
+  taskbar_dock_top_left_right                = not tested                                                             [BLOCKED]
+  taskbar_autohide                           = not tested                                                             [BLOCKED]
+  fullscreen_cover_top_at_taskbar_center     = 0x23066E (fullscreen=0x23066E)                                         [verified]
+  fullscreen_cover_taskbar_visible           = true                                                                   [verified]
+  fullscreen_cover_uia_buttons               = total=26 app=17 offscreen=0                                            [verified]
+  fullscreen_cover_after_close_top_at_taskbar = 0x100D8                                                                [verified]
+
+== dpi.csv (19 rows: verified=14, BLOCKED=5) ==
+  system_dpi                                 = 96                                                                     [verified]
+  taskbar_dpi                                = 96                                                                     [verified]
+  fixture_a_dpi                              = 96                                                                     [verified]
+  primary_monitor_dpi                        = 96                                                                     [verified]
+  scale_percent                              = 100                                                                    [verified]
+  pmv2_getwindowrect_fixture_a               = 80;100..500;360                                                        [verified]
+  pmv2_uia_button_rect_fixture_a             = 539;1032..583;1080                                                     [verified]
+  pmv2_getcursorpos                          = 763;609                                                                [verified]
+  pmv2_getphysicalcursorpos                  = 763;609                                                                [verified]
+  pmv2_cursor_coords_equal                   = true                                                                   [verified]
+  unaware_getwindowrect_fixture_a            = 80;100..500;360                                                        [verified]
+  unaware_getcursorpos                       = 763;609                                                                [verified]
+  unaware_getphysicalcursorpos               = 763;609                                                                [verified]
+  unaware_vs_pmv2_same_at_100pct             = true                                                                   [verified]
+  scale_125_percent                          = not tested                                                             [BLOCKED]
+  scale_150_percent                          = not tested                                                             [BLOCKED]
+  scale_175_percent                          = not tested                                                             [BLOCKED]
+  scale_200_percent                          = not tested                                                             [BLOCKED]
+  cross_dpi_window_move                      = not tested                                                             [BLOCKED]
+
+== monitor.csv (12 rows: verified=7, BLOCKED=5) ==
+  monitor_count                              = 1                                                                      [verified]
+  monitor_0                                  = rect=0;0..1920;1080 work=0;0..1920;1032 primary=true dpi=96            [verified]
+  monitor_from_window_fixture_a              = monitor_Some(0) (exe_monitor_index=0)                                  [verified]
+  monitor_from_point_window_center           = monitor_Some(0)                                                        [verified]
+  monitor_from_point_neg100_neg100           = monitor_Some(0)                                                        [verified]
+  monitor_from_point_3000_500                = monitor_Some(0)                                                        [verified]
+  taskbar_rect_inside_monitor_0              = true                                                                   [verified]
+  dual_monitor                               = not tested                                                             [BLOCKED]
+  different_resolutions                      = not tested                                                             [BLOCKED]
+  different_dpi_per_monitor                  = not tested                                                             [BLOCKED]
+  primary_secondary_reposition               = not tested                                                             [BLOCKED]
+  negative_coordinate_secondary_monitor      = not tested                                                             [BLOCKED]
+
+== E4-E performance (1112 rows) ==
+  cursor_fast_path       rows=1000 success=0/1000 wrong=1000 | n=1000 min=0.00 p50=0.10 p95=0.10 p99=0.20 max=0.60 mean=0.08 us
+  full_pipeline          rows=20 success=20/20 wrong=0 | n=20 min=194.066 p50=228.152 p95=264.821 p99=266.901 max=266.901 mean=228.972 ms
+  uia_cold               rows=1 success=1/1 wrong=0 | n=1 min=299.015 p50=299.015 p95=299.015 p99=299.015 max=299.015 mean=299.015 ms
+  uia_failure_fallback   rows=10 success=10/10 wrong=0 | n=10 min=4.635 p50=15.504 p95=23.309 p99=23.309 max=23.309 mean=15.873 ms
+  uia_warm               rows=30 success=30/30 wrong=0 | n=30 min=174.547 p50=215.945 p95=298.507 p99=376.635 max=376.635 mean=230.597 ms
+  uia_worker_init        rows=1 success=1/1 wrong=0 | n=1 min=26.237 p50=26.237 p95=26.237 p99=26.237 max=26.237 mean=26.237 ms
+  window_enumeration     rows=50 success=50/50 wrong=0 | n=50 min=2.792 p50=4.128 p95=11.656 p99=12.179 max=12.179 mean=5.383 ms
+
+== E4-F fault recovery (13 rows) ==
+  uia_empty_result                           outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=no_taskbar_button_matches_window
+  uia_timeout_fallback_cursor_in_taskbar     outcome=resolved  resolved=true  target_x=561   wrong=false reason=cursor_fast_path x=561 cursor=(561;1056)
+  uia_timeout_fallback_cache                 outcome=resolved  resolved=true  target_x=561   wrong=false reason=cache_hit x=561
+  uia_timeout_fallback_none                  outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=uia_unavailable;no_cache
+  uia_taskbar_element_invalid                outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=taskbar_element_invalid: ElementFromHandle: 事件无法调用任何订户 (0x80040201)
+  hwnd_destroyed                             outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=target_hwnd_destroyed
+  hwnd_changed_during_query                  outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=target_hwnd_destroyed
+  multiple_candidates_ambiguous              outcome=safe_fail resolved=false target_x=-     wrong=false reason=ambiguous via=appid; candidates=fixture-x1.exe - 1 个运行窗口 [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe] | fixture-x1.exe - 1 个运行窗口 (dup) [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe]
+  duplicate_title_titleonly                  outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=no_title_match
+  group_button_hwnd_ambiguous                outcome=safe_fail resolved=false target_x=-     wrong=false reason=ambiguous via=group_button_1_to_N candidates=["0xC0D2C('E4-B Multi Two')"; "0x1A06B4('E4-B Multi One')"]
+  monitor_layout_signature_change            outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=layout_changed_cache_invalidated
+  invalid_taskbar_rect                       outcome=safe_fail resolved=false target_x=-     wrong=false reason=unresolved reason=uia_unavailable;no_cache
+  safe_fail_no_side_effects                  outcome=-         resolved=true  target_x=-     wrong=false reason=fixtures=0xB0EA4('E4-A Single Window';visible) | 0x80E40('E4-X Duplicate Title';visible) | 0x40E6C('E4-X Duplicate Title';visible) | 0x80D00('E4-C Proc Two';visible) | 0x130D4C('E4-C Proc One';visible) | 0xC0D2C('E4-B Multi Two';visible) | 0x1A06B4('E4-B Multi One';visible)
+
+== snapshots: 61 rows, indexes=1,2,3 ==
+  snapshot 1: total=20 fixtures=7
+    0x80E40 pid=34800 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=520,700..940,960
+    0x40E6C pid=34596 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=80,700..500,960
+    0x80D00 pid=35584 title='E4-C Proc Two' state(iconic=false,visible=true,cloaked=false) rect=980,400..1400,660
+    0x130D4C pid=3080 title='E4-C Proc One' state(iconic=false,visible=true,cloaked=false) rect=980,100..1400,360
+    0xC0D2C pid=33096 title='E4-B Multi Two' state(iconic=false,visible=true,cloaked=false) rect=520,400..940,660
+    0x1A06B4 pid=33096 title='E4-B Multi One' state(iconic=false,visible=true,cloaked=false) rect=80,400..500,660
+    0xB0EA4 pid=15616 title='E4-A Single Window' state(iconic=false,visible=true,cloaked=false) rect=80,100..500,360
+  snapshot 2: total=20 fixtures=7
+    0x80E40 pid=34800 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=520,700..940,960
+    0x40E6C pid=34596 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=80,700..500,960
+    0x80D00 pid=35584 title='E4-C Proc Two' state(iconic=false,visible=true,cloaked=false) rect=980,400..1400,660
+    0x130D4C pid=3080 title='E4-C Proc One' state(iconic=false,visible=true,cloaked=false) rect=980,100..1400,360
+    0xC0D2C pid=33096 title='E4-B Multi Two' state(iconic=false,visible=true,cloaked=false) rect=520,400..940,660
+    0x1A06B4 pid=33096 title='E4-B Multi One' state(iconic=false,visible=true,cloaked=false) rect=80,400..500,660
+    0xB0EA4 pid=15616 title='E4-A Single Window' state(iconic=true,visible=true,cloaked=false) rect=-32000,-32000..-31801,-31966
+  snapshot 3: total=21 fixtures=8
+    0x40EB4 pid=2392 title='E4-A Occluder' state(iconic=false,visible=true,cloaked=false) rect=80,100..500,360
+    0xB0EA4 pid=15616 title='E4-A Single Window' state(iconic=false,visible=true,cloaked=false) rect=80,100..500,360
+    0x80E40 pid=34800 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=520,700..940,960
+    0x40E6C pid=34596 title='E4-X Duplicate Title' state(iconic=false,visible=true,cloaked=false) rect=80,700..500,960
+    0x80D00 pid=35584 title='E4-C Proc Two' state(iconic=false,visible=true,cloaked=false) rect=980,400..1400,660
+    0x130D4C pid=3080 title='E4-C Proc One' state(iconic=false,visible=true,cloaked=false) rect=980,100..1400,360
+    0xC0D2C pid=33096 title='E4-B Multi Two' state(iconic=false,visible=true,cloaked=false) rect=520,400..940,660
+    0x1A06B4 pid=33096 title='E4-B Multi One' state(iconic=false,visible=true,cloaked=false) rect=80,400..500,660
+== taskbar_buttons: 50 rows, dumps=1,2 ==
+  dump 1: total=25
+  dump 2: total=25
+

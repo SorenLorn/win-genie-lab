@@ -1,0 +1,135 @@
+[1798179537.6512122] === P1-E4 Taskbar Target Discovery Experiment Start ===
+[1798179537.651879] Windows build: 10.0.26300
+[1798179537.6573339] [ENV] os_build = 10.0.26300 [verified] RtlGetVersion
+[1798179537.657793] [ENV] monitor_count = 1 [verified] EnumDisplayMonitors
+[1798179537.6582048] [ENV] primary_monitor = rect=0,0..1920,1080 work=0,0..1920,1032 primary=true dpi=96 [verified] GetMonitorInfoW + shcore!GetDpiForMonitor
+[1798179537.658495] [ENV] system_dpi = 96 [verified] scale = 100.00% (96 = 100%)
+[1798179537.6587493] [ENV] taskbar_hwnd = 0x100D8 [verified] FindWindowW(Shell_TrayWnd)
+[1798179537.6589746] [ENV] taskbar_rect = 0,1032..1920,1080 (1920x48) [verified] GetWindowRect(Shell_TrayWnd)
+[1798179537.659482] [ENV] taskbar_dpi = 96 [verified] GetDpiForWindow(taskbar)
+[1798179537.659765] [ENV] taskbar_al_registry = 0 [verified] HKCU\...\Explorer\Advanced\TaskbarAl (0=left,1=center)
+[1798179537.6600554] [ENV] taskbar_state_shappbar = 0 [verified] ABS_AUTOHIDE=false
+[1798179537.6602795] [ENV] secondary_taskbars = 0 [verified] EnumWindows(Shell_SecondaryTrayWnd)
+[1798179537.6607103] [ENV] cursor_pos = 1919,1079 [verified] GetCursorPos (PMv2 thread)
+[1798179537.6610162] [ENV] thread_dpi_awareness = PER_MONITOR_AWARE_V2 [verified] SetThreadDpiAwarenessContext on controller thread
+[1798179537.6612427] --- Creating fixtures ---
+[1798179537.8182678] [FIXTURE] A: pid=33480 titles=["E4-A Single Window"] hwnds=["0x190EBA"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe'
+[1798179538.1274366] [FIXTURE] B: pid=16140 titles=["E4-B Multi One", "E4-B Multi Two"] hwnds=["0x2A066E", "0x1530692"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe'
+[1798179538.3273525] [FIXTURE] C1: pid=34440 titles=["E4-C Proc One"] hwnds=["0x2B0348"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe'
+[1798179538.3919654] [FIXTURE] C2: pid=24836 titles=["E4-C Proc Two"] hwnds=["0xB051C"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe'
+[1798179538.576057] [FIXTURE] X1: pid=13388 titles=["E4-X Duplicate Title"] hwnds=["0x1B06B4"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe'
+[1798179538.7628913] [FIXTURE] X2: pid=32116 titles=["E4-X Duplicate Title"] hwnds=["0xD0EF2"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x2.exe'
+[1798179540.0763888] [ENV] baseline handles=144 ws=10309632 private=1490944
+[1798179540.0912726] [UIA] worker started init_ms=13.90
+[1798179540.2506924] [PERF] uia_cold total=158.43ms find_all=69.18 read_fields=58.09 buttons=25
+[1798179540.258046] [UIA-DUMP] dump=1 total=25 app_buttons=["Google Chrome - 1 个运行窗口 已固定|Appid: Chrome|cx=77", "Microsoft Edge - 1 个运行窗口 已固定|Appid: MSEdge|cx=121", "文件资源管理器 - 1 个运行窗口 已固定|Appid: Microsoft.Windows.Explorer|cx=165", "Magpie - 1 个运行窗口|Appid: G:\\迅雷下载\\magpie-windows-amd64.exe|cx=209", "Antigravity - 1 个运行窗口|Appid: electron.app.Antigravity|cx=253", "设置 - 1 个运行窗口|Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel|cx=297", "微信 - 1 个运行窗口|Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe|cx=341", "Muse - 1 个运行窗口|Appid: Facebook.Muse_8xx8rvfyw5nnt!App|cx=385", "豆包 - 1 个运行窗口|Appid: Doubao.ChatApp|cx=429", "ChatGPT - 1 个运行窗口|Appid: OpenAI.Codex_2p2nqsd0c76g0!App|cx=473", "Clash Verge Rev - 1 个运行窗口|Appid: C:\\Users\\18408\\AppData\\Local\\Temp\\Clash Verge-2.6.0-updater-BHcuer\\Clash Verge-2.6.0-installer.exe|cx=517", "fixture-a.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-a.exe|cx=561", "fixture-b.exe - 2 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-b.exe|cx=605", "fixture-c.exe - 2 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-c.exe|cx=649", "fixture-x1.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-x1.exe|cx=693", "fixture-x2.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-x2.exe|cx=737"]
+[1798179540.2616198] [SNAPSHOT] index=1 windows=20 fixtures=["0xD0EF2('E4-X Duplicate Title',pid=32116,state=visible)", "0x1B06B4('E4-X Duplicate Title',pid=13388,state=visible)", "0xB051C('E4-C Proc Two',pid=24836,state=visible)", "0x2B0348('E4-C Proc One',pid=34440,state=visible)", "0x1530692('E4-B Multi Two',pid=16140,state=visible)", "0x2A066E('E4-B Multi One',pid=16140,state=visible)", "0x190EBA('E4-A Single Window',pid=33480,state=visible)"]
+[1798179540.2618427] --- E4-A: taskbar window mapping ---
+[1798179540.2625341] [MAP] single_window_A: target=0x190EBA('E4-A Single Window',pid=33480,state=visible) via=appid result=unique_perfect button='fixture-a.exe - 1 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe' cx=561 mapped=[0x190EBA] expected_included=true wrong=0 group_shared=false pid_only_unique=true normal visible single-window app
+[1798179540.2632802] [MAP] same_process_B1: target=0x2A066E('E4-B Multi One',pid=16140,state=visible) via=appid result=unique_group button='fixture-b.exe - 2 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe' cx=605 mapped=[0x2A066E;0x1530692] expected_included=true wrong=0 group_shared=true pid_only_unique=false same process 2 windows; target B1
+[1798179540.2637796] [MAP] same_process_B2: target=0x1530692('E4-B Multi Two',pid=16140,state=visible) via=appid result=unique_group button='fixture-b.exe - 2 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe' cx=605 mapped=[0x1530692;0x2A066E] expected_included=true wrong=0 group_shared=true pid_only_unique=false same process 2 windows; target B2
+[1798179540.2642746] [MAP] same_app_separate_process_C1: target=0x2B0348('E4-C Proc One',pid=34440,state=visible) via=appid result=unique_group button='fixture-c.exe - 2 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe' cx=649 mapped=[0x2B0348;0xB051C] expected_included=true wrong=0 group_shared=true pid_only_unique=true same exe in 2 independent processes; target C1
+[1798179540.264745] [MAP] same_app_separate_process_C2: target=0xB051C('E4-C Proc Two',pid=24836,state=visible) via=appid result=unique_group button='fixture-c.exe - 2 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe' cx=649 mapped=[0xB051C;0x2B0348] expected_included=true wrong=0 group_shared=true pid_only_unique=true same exe in 2 independent processes; target C2
+[1798179540.2652643] [MAP] duplicate_title_appid_X1: target=0x1B06B4('E4-X Duplicate Title',pid=13388,state=visible) via=appid result=unique_perfect button='fixture-x1.exe - 1 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe' cx=693 mapped=[0x1B06B4] expected_included=true wrong=0 group_shared=false pid_only_unique=true two different apps share the same title; AppIdFirst must resolve via Appid
+[1798179540.265589] [MAP] duplicate_title_titleonly_X1: target=0x1B06B4('E4-X Duplicate Title',pid=13388,state=visible) via=none result=unresolved_safe_fail button='' autoId='' cx=0 mapped=[-] expected_included=false wrong=0 group_shared=false pid_only_unique=true TitleOnly mode on same-title apps (safe-fail expected / limited) | reason=no_title_match
+[1798179540.2727585] [STATE] minimized A: IsIconic=true
+[1798179540.7702882] [UIA-DUMP] dump=2 total=25 app_buttons=["Google Chrome - 1 个运行窗口 已固定|Appid: Chrome|cx=77", "Microsoft Edge - 1 个运行窗口 已固定|Appid: MSEdge|cx=121", "文件资源管理器 - 1 个运行窗口 已固定|Appid: Microsoft.Windows.Explorer|cx=165", "Magpie - 1 个运行窗口|Appid: G:\\迅雷下载\\magpie-windows-amd64.exe|cx=209", "Antigravity - 1 个运行窗口|Appid: electron.app.Antigravity|cx=253", "设置 - 1 个运行窗口|Appid: windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel|cx=297", "微信 - 1 个运行窗口|Appid: {6D809377-6AF0-444B-8957-A3773F02200E}\\Tencent\\Weixin\\Weixin.exe|cx=341", "Muse - 1 个运行窗口|Appid: Facebook.Muse_8xx8rvfyw5nnt!App|cx=385", "豆包 - 1 个运行窗口|Appid: Doubao.ChatApp|cx=429", "ChatGPT - 1 个运行窗口|Appid: OpenAI.Codex_2p2nqsd0c76g0!App|cx=473", "Clash Verge Rev - 1 个运行窗口|Appid: C:\\Users\\18408\\AppData\\Local\\Temp\\Clash Verge-2.6.0-updater-BHcuer\\Clash Verge-2.6.0-installer.exe|cx=517", "fixture-a.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-a.exe|cx=561", "fixture-b.exe - 2 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-b.exe|cx=605", "fixture-c.exe - 2 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-c.exe|cx=649", "fixture-x1.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-x1.exe|cx=693", "fixture-x2.exe - 1 个运行窗口|Appid: G:\\Github-Warehouse\\Lumen Dock\\experiments\\e4-taskbar\\target\\debug\\fixtures\\fixture-x2.exe|cx=737"]
+[1798179540.7740211] [SNAPSHOT] index=2 windows=20 fixtures=["0xD0EF2('E4-X Duplicate Title',pid=32116,state=visible)", "0x1B06B4('E4-X Duplicate Title',pid=13388,state=visible)", "0xB051C('E4-C Proc Two',pid=24836,state=visible)", "0x2B0348('E4-C Proc One',pid=34440,state=visible)", "0x1530692('E4-B Multi Two',pid=16140,state=visible)", "0x2A066E('E4-B Multi One',pid=16140,state=visible)", "0x190EBA('E4-A Single Window',pid=33480,state=minimized)"]
+[1798179540.7743807] [MAP] minimized_A: target=0x190EBA('E4-A Single Window',pid=33480,state=minimized) via=appid result=unique_perfect button='fixture-a.exe - 1 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe' cx=561 mapped=[0x190EBA] expected_included=true wrong=0 group_shared=false pid_only_unique=true IsIconic=true
+[1798179540.81012] [STATE] restored A: IsIconic=false (restored=true)
+[1798179541.225299] [FIXTURE] O: pid=17068 titles=["E4-A Occluder"] hwnds=["0xB0EA6"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-o.exe'
+[1798179541.6557324] [STATE] occluded A: top_at_center=0xB0EA6 occluder=0xB0EA6 covered_by_occluder=true
+[1798179541.8200624] [SNAPSHOT] index=3 windows=21 fixtures=["0xB0EA6('E4-A Occluder',pid=17068,state=visible)", "0x190EBA('E4-A Single Window',pid=33480,state=visible)", "0xD0EF2('E4-X Duplicate Title',pid=32116,state=visible)", "0x1B06B4('E4-X Duplicate Title',pid=13388,state=visible)", "0xB051C('E4-C Proc Two',pid=24836,state=visible)", "0x2B0348('E4-C Proc One',pid=34440,state=visible)", "0x1530692('E4-B Multi Two',pid=16140,state=visible)", "0x2A066E('E4-B Multi One',pid=16140,state=visible)"]
+[1798179541.8208067] [MAP] occluded_A: target=0x190EBA('E4-A Single Window',pid=33480,state=visible) via=appid result=unique_perfect button='fixture-a.exe - 1 个运行窗口' autoId='Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe' cx=561 mapped=[0x190EBA] expected_included=true wrong=0 group_shared=false pid_only_unique=true covered_by_own_occluder=true
+[1798179541.8873472] [FIXTURE] O: closed cleanly
+[1798179542.1974683] --- E4-A: real taskbar interaction (own fixture-a only) ---
+[1798179542.850127] [CLICK] invoke_single_A [uia_invoke]: before_iconic=false after_iconic=false invoke=137.5ms pattern=legacy_default_action; state_changed=false
+[1798179543.098446] [CLICK] mouse_click_single_A_minimize [mouse_click]: before_iconic=false after_iconic=true confirmed=true elapsed=247.7ms click_point=(561,1056);button_rect=539..1032,583..1080;safety_own_fixture=true
+[1798179543.8124108] [CLICK] mouse_click_single_A_restore [mouse_click]: before_iconic=true after_iconic=false confirmed=true elapsed=249.7ms click_point=(561,1056);button_rect=539..1032,583..1080;safety_own_fixture=true
+[1798179544.277099] --- E4-B: taskbar layout ---
+[1798179544.2775462] [LAYOUT] taskbar_rect = 0,1032..1920,1080 [verified] GetWindowRect
+[1798179544.2777793] [LAYOUT] taskbar_edge = bottom [verified] taskbar rect vs monitor rect
+[1798179544.2779515] [LAYOUT] taskbar_al_registry = 0 [verified] 0=left,1=center
+[1798179544.2781248] [LAYOUT] app_buttons_count = 17 [verified] TaskListButtonAutomationPeer / Appid buttons
+[1798179544.2783852] [LAYOUT] app_buttons_block = left=55 right=803 center=429 screen_center=960 [verified] 
+[1798179544.2786465] [LAYOUT] alignment_detected_from_geometry = left [verified] left-aligned current layout
+[1798179544.278902] [LAYOUT] button_width = 44 [verified] UIA BoundingRectangle
+[1798179544.279188] [LAYOUT] button_spacing = min=44 max=44 [verified] adjacent center_x diffs
+[1798179544.2793536] [LAYOUT] taskbar_visible = true [verified] IsWindowVisible(Shell_TrayWnd)
+[1798179544.2795117] [LAYOUT] center_alignment = not tested [BLOCKED] requires changing TaskbarAl + Explorer restart (E2 Explorer restart BLOCKED; system settings not modified)
+[1798179544.286242] [LAYOUT] taskbar_dock_top_left_right = not tested [BLOCKED] requires changing system taskbar settings
+[1798179544.28652] [LAYOUT] taskbar_autohide = not tested [BLOCKED] requires changing system taskbar settings
+[1798179544.286665] --- E4-B: fullscreen cover observation ---
+[1798179544.4369166] [FIXTURE] F: pid=30700 titles=["E4-F Fullscreen"] hwnds=["0xC0EA6"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-f.exe'
+[1798179545.2312646] [LAYOUT] fullscreen_cover_top_at_taskbar_center = 0xC0EA6 (fullscreen=0xC0EA6) [verified] taskbar_covered_by_own_fullscreen=true
+[1798179545.2315426] [LAYOUT] fullscreen_cover_taskbar_visible = true [verified] IsWindowVisible(Shell_TrayWnd) while covered
+[1798179545.2317262] [LAYOUT] fullscreen_cover_uia_buttons = total=27 app=17 offscreen=0 [verified] UIA enumeration while taskbar covered
+[1798179545.3353465] [FIXTURE] F: closed cleanly
+[1798179545.741821] [LAYOUT] fullscreen_cover_after_close_top_at_taskbar = 0x100D8 [verified] taskbar uncovered again after closing own fullscreen window
+[1798179545.8904214] --- E4-C: DPI ---
+[1798179545.8907294] [DPI] system_dpi = 96 [verified] GetDpiForSystem
+[1798179545.8909292] [DPI] taskbar_dpi = 96 [verified] GetDpiForWindow(Shell_TrayWnd)
+[1798179545.8911762] [DPI] fixture_a_dpi = 96 [verified] GetDpiForWindow(E4-A Single Window)
+[1798179545.8913403] [DPI] primary_monitor_dpi = 96 [verified] shcore!GetDpiForMonitor(MDT_EFFECTIVE_DPI)
+[1798179545.8915064] [DPI] scale_percent = 100 [verified] 96 DPI = 100%
+[1798179545.8916602] [DPI] pmv2_getwindowrect_fixture_a = 80,100..500,360 [verified] thread=PMv2 (controller)
+[1798179545.8918202] [DPI] pmv2_uia_button_rect_fixture_a = 539,1032..583,1080 [verified] UIA BoundingRectangle; inside taskbar rect=true (y 1032..1080)
+[1798179545.891985] [DPI] pmv2_getcursorpos = 1919,1079 [verified] GetCursorPos (PMv2 thread)
+[1798179545.8921757] [DPI] pmv2_getphysicalcursorpos = 1919,1079 [verified] GetPhysicalCursorPos (PMv2 thread)
+[1798179545.8923283] [DPI] pmv2_cursor_coords_equal = true [verified] 
+[1798179545.899552] [DPI] unaware_getwindowrect_fixture_a = 80,100..500,360 [verified] thread=DPI_AWARENESS_CONTEXT_UNAWARE
+[1798179545.8998156] [DPI] unaware_getcursorpos = 1919,1079 [verified] GetCursorPos (Unaware thread)
+[1798179545.8999455] [DPI] unaware_getphysicalcursorpos = 1919,1079 [verified] GetPhysicalCursorPos (Unaware thread)
+[1798179545.9000823] [DPI] unaware_vs_pmv2_same_at_100pct = true [verified] at 100% scaling logical==physical; DPI virtualization not observable -> scaling behavior NOT verified
+[1798179545.9003408] [DPI] scale_125_percent = not tested [BLOCKED] requires changing Windows display scaling (system setting not modified)
+[1798179545.9006386] [DPI] scale_150_percent = not tested [BLOCKED] requires changing Windows display scaling (system setting not modified)
+[1798179545.9008904] [DPI] scale_175_percent = not tested [BLOCKED] requires changing Windows display scaling (system setting not modified)
+[1798179545.90107] [DPI] scale_200_percent = not tested [BLOCKED] requires changing Windows display scaling (system setting not modified)
+[1798179545.9012063] [DPI] cross_dpi_window_move = not tested [BLOCKED] single monitor at 100% scale
+[1798179545.90134] --- E4-D: monitors ---
+[1798179545.9015706] [MON] monitor_count = 1 [verified] EnumDisplayMonitors
+[1798179545.9017854] [MON] monitor_0 = rect=0,0..1920,1080 work=0,0..1920,1032 primary=true dpi=96 [verified] GetMonitorInfoW + shcore!GetDpiForMonitor
+[1798179545.901978] [MON] monitor_from_window_fixture_a = monitor_Some(0) (exe_monitor_index=0) [verified] MonitorFromWindow(MONITOR_DEFAULTTONEAREST)
+[1798179545.9022632] [MON] monitor_from_point_window_center = monitor_Some(0) [verified] MonitorFromPoint(MONITOR_DEFAULTTONEAREST)
+[1798179545.9025753] [MON] monitor_from_point_neg100_neg100 = monitor_Some(0) [verified] off-screen negative point -> nearest monitor
+[1798179545.9027915] [MON] monitor_from_point_3000_500 = monitor_Some(0) [verified] off-screen right point -> nearest monitor
+[1798179545.9029841] [MON] taskbar_rect_inside_monitor_0 = true [verified] taskbar rect vs monitor rcMonitor
+[1798179545.903424] [MON] dual_monitor = not tested [BLOCKED] hardware: only 1 monitor present
+[1798179545.9037757] [MON] different_resolutions = not tested [BLOCKED] hardware: only 1 monitor present
+[1798179545.904034] [MON] different_dpi_per_monitor = not tested [BLOCKED] hardware: only 1 monitor present + 100% scaling
+[1798179545.9043152] [MON] primary_secondary_reposition = not tested [BLOCKED] hardware: only 1 monitor present
+[1798179545.9045205] [MON] negative_coordinate_secondary_monitor = not tested [BLOCKED] hardware: only 1 monitor present
+[1798179545.9046812] --- E4-E: performance ---
+[1798179549.690884] [PERF] uia_warm done: ok=30/30
+[1798179549.6960776] [PERF] cursor_fast_path 1000 iters done (cursor=(561, 1056))
+[1798179549.8213625] [PERF] window_enumeration 50 iters done (last windows=20)
+[1798179554.211662] [PERF] worker alive after fallback loop: total=199.25ms
+[1798179563.1747904] [PERF] full_pipeline done wrong_targets=0
+[1798179563.1750855] --- E4-F: fault recovery ---
+[1798179563.405285] [FAULT] uia_empty_result: setup='buttons=[]' -> safe_fail resolved=false target_x= reason='unresolved reason=no_taskbar_button_matches_window' wrong=false note='unresolved reason=no_taskbar_button_matches_window'
+[1798179563.4056942] [FAULT] uia_timeout_fallback_cursor_in_taskbar: setup='uia=None;cursor inside taskbar' -> resolved resolved=true target_x=561 reason='cursor_fast_path x=561 cursor=(561,1056)' wrong=false note='cursor fast path must win and return cursor X'
+[1798179563.4062314] [FAULT] uia_timeout_fallback_cache: setup='uia=None;cursor outside;cache has A' -> resolved resolved=true target_x=561 reason='cache_hit x=561' wrong=false note='cache hit returns previously resolved X'
+[1798179563.4066474] [FAULT] uia_timeout_fallback_none: setup='uia=None;cursor outside;no cache' -> safe_fail resolved=false target_x= reason='unresolved reason=uia_unavailable;no_cache' wrong=false note='safe fail: no target X emitted'
+[1798179563.880498] [FIXTURE] T: pid=19332 titles=["E4-Temp Stale"] hwnds=["0x260D28"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-t.exe'
+[1798179564.0743837] [FIXTURE] T: closed cleanly
+[1798179564.2780108] [FAULT] uia_taskbar_element_invalid: setup='query with destroyed taskbar hwnd' -> safe_fail resolved=false target_x= reason='unresolved reason=taskbar_element_invalid: ElementFromHandle: 事件无法调用任何订户 (0x80040201)' wrong=false note='ElementFromHandle: 事件无法调用任何订户 (0x80040201)'
+[1798179566.3636281] [FIXTURE] D: pid=35084 titles=["E4-Temp Destroy"] hwnds=["0x1B08D2"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-d.exe'
+[1798179567.1159642] [FIXTURE] D: closed cleanly
+[1798179567.3308842] [FAULT] hwnd_destroyed: setup='target HWND closed before resolve' -> safe_fail resolved=false target_x= reason='unresolved reason=target_hwnd_destroyed' wrong=false note='unresolved reason=target_hwnd_destroyed'
+[1798179568.5583096] [FIXTURE] S: pid=17328 titles=["E4-Temp Stale Snapshot"] hwnds=["0x3E0654"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-s.exe'
+[1798179569.0875416] [FIXTURE] S: closed cleanly
+[1798179569.306155] [FAULT] hwnd_changed_during_query: setup='snapshot taken then window closed before resolve' -> safe_fail resolved=false target_x= reason='unresolved reason=target_hwnd_destroyed' wrong=false note='unresolved reason=target_hwnd_destroyed'
+[1798179569.3069012] [FAULT] multiple_candidates_ambiguous: setup='duplicated fixture-x1 button in UIA list' -> safe_fail resolved=false target_x= reason='ambiguous via=appid; candidates=fixture-x1.exe - 1 个运行窗口 [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe] | fixture-x1.exe - 1 个运行窗口 (dup) [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe]' wrong=false note='ambiguous -> safe fail, no random pick'
+[1798179569.3073914] [FAULT] duplicate_title_titleonly: setup='real UIA buttons; TitleOnly mode' -> safe_fail resolved=false target_x= reason='unresolved reason=no_title_match' wrong=false note='taskbar button names are exe-based; title-only cannot resolve'
+[1798179569.3079956] [FAULT] group_button_hwnd_ambiguous: setup='button fixture-b (2 windows)' -> safe_fail resolved=false target_x= reason='ambiguous via=group_button_1_to_N candidates=["0x1530692('E4-B Multi Two')", "0x2A066E('E4-B Multi One')"]' wrong=false note='button maps to 2 hwnds; single-window identity not derivable from button alone'
+[1798179569.3083858] [FAULT] monitor_layout_signature_change: setup='logic-level: changed monitor signature' -> safe_fail resolved=false target_x= reason='unresolved reason=layout_changed_cache_invalidated' wrong=false note='cache invalidated on layout signature change; real display layout change BLOCKED (single monitor)'
+[1798179569.3137178] [FAULT] invalid_taskbar_rect: setup='taskbar rect = 0,0,0,0' -> safe_fail resolved=false target_x= reason='unresolved reason=uia_unavailable;no_cache' wrong=false note='fast path not taken; no cache -> unresolved safe fail'
+[1798179569.3300812] [FAULT] safe_fail_no_side_effects fixtures=["0x190EBA('E4-A Single Window',visible)", "0xD0EF2('E4-X Duplicate Title',visible)", "0x1B06B4('E4-X Duplicate Title',visible)", "0xB051C('E4-C Proc Two',visible)", "0x2B0348('E4-C Proc One',visible)", "0x1530692('E4-B Multi Two',visible)", "0x2A066E('E4-B Multi One',visible)"]
+[1798179569.3307374] --- cleanup ---
+[1798179569.4781852] [FIXTURE] A: closed cleanly
+[1798179569.5708356] [FIXTURE] B: closed cleanly
+[1798179569.7088304] [FIXTURE] C1: closed cleanly
+[1798179569.8029907] [FIXTURE] C2: closed cleanly
+[1798179569.9375947] [FIXTURE] X1: closed cleanly
+[1798179570.0804] [FIXTURE] X2: closed cleanly
+[1798179570.0810926] === P1-E4 Taskbar Target Discovery Experiment Complete ===

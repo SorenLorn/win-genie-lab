@@ -1,0 +1,14 @@
+case,setup,outcome,resolved,target_x,reason,wrong_target,note
+uia_empty_result,buttons=[],safe_fail,false,,unresolved reason=no_taskbar_button_matches_window,false,unresolved reason=no_taskbar_button_matches_window
+uia_timeout_fallback_cursor_in_taskbar,uia=None;cursor inside taskbar,resolved,true,561,cursor_fast_path x=561 cursor=(561;1056),false,cursor fast path must win and return cursor X
+uia_timeout_fallback_cache,uia=None;cursor outside;cache has A,resolved,true,561,cache_hit x=561,false,cache hit returns previously resolved X
+uia_timeout_fallback_none,uia=None;cursor outside;no cache,safe_fail,false,,unresolved reason=uia_unavailable;no_cache,false,safe fail: no target X emitted
+uia_taskbar_element_invalid,query with destroyed taskbar hwnd,safe_fail,false,,unresolved reason=taskbar_element_invalid: ElementFromHandle: 事件无法调用任何订户 (0x80040201),false,ElementFromHandle: 事件无法调用任何订户 (0x80040201)
+hwnd_destroyed,target HWND closed before resolve,safe_fail,false,,unresolved reason=target_hwnd_destroyed,false,unresolved reason=target_hwnd_destroyed
+hwnd_changed_during_query,snapshot taken then window closed before resolve,safe_fail,false,,unresolved reason=target_hwnd_destroyed,false,unresolved reason=target_hwnd_destroyed
+multiple_candidates_ambiguous,duplicated fixture-x1 button in UIA list,safe_fail,false,,ambiguous via=appid; candidates=fixture-x1.exe - 1 个运行窗口 [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe] | fixture-x1.exe - 1 个运行窗口 (dup) [autoId=Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe],false,ambiguous -> safe fail; no random pick
+duplicate_title_titleonly,real UIA buttons; TitleOnly mode,safe_fail,false,,unresolved reason=no_title_match,false,taskbar button names are exe-based; title-only cannot resolve
+group_button_hwnd_ambiguous,button fixture-b (2 windows),safe_fail,false,,ambiguous via=group_button_1_to_N candidates=["0x1530692('E4-B Multi Two')"; "0x2A066E('E4-B Multi One')"],false,button maps to 2 hwnds; single-window identity not derivable from button alone
+monitor_layout_signature_change,logic-level: changed monitor signature,safe_fail,false,,unresolved reason=layout_changed_cache_invalidated,false,cache invalidated on layout signature change; real display layout change BLOCKED (single monitor)
+invalid_taskbar_rect,taskbar rect = 0;0;0;0,safe_fail,false,,unresolved reason=uia_unavailable;no_cache,false,fast path not taken; no cache -> unresolved safe fail
+safe_fail_no_side_effects,state of fixture windows after all fault cases,-,true,,fixtures=0x190EBA('E4-A Single Window';visible) | 0xD0EF2('E4-X Duplicate Title';visible) | 0x1B06B4('E4-X Duplicate Title';visible) | 0xB051C('E4-C Proc Two';visible) | 0x2B0348('E4-C Proc One';visible) | 0x1530692('E4-B Multi Two';visible) | 0x2A066E('E4-B Multi One';visible),false,"no window operated on during safe-fail cases"

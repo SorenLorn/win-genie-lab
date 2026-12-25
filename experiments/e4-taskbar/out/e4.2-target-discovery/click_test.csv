@@ -1,0 +1,4 @@
+case,method,button_name,button_automation_id,before_state,after_state,confirmed,elapsed_ms,note
+invoke_single_A,uia_invoke,fixture-a.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,normal,normal,false,137.52,pattern=legacy_default_action; state_changed=false
+mouse_click_single_A_minimize,mouse_click,fixture-a.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,normal,minimized,true,247.71,click_point=(561;1056);button_rect=539..1032;583..1080;safety_own_fixture=true
+mouse_click_single_A_restore,mouse_click,fixture-a.exe - 1 个运行窗口,Appid: G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,minimized,normal,true,249.71,click_point=(561;1056);button_rect=539..1032;583..1080;safety_own_fixture=true

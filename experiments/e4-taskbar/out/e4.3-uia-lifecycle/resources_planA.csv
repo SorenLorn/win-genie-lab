@@ -1,0 +1,24 @@
+phase,seq,handles,ws_bytes,private_bytes,note
+planA_threaded_baseline,0,95,7790592,1150976,before A1
+planA_threaded,1,189,17653760,2478080,after query
+planA_threaded,2,189,17666048,2490368,after query
+planA_threaded,3,189,17657856,2490368,after query
+planA_threaded,5,189,17661952,2490368,after query
+planA_threaded,10,189,17776640,2596864,after query
+planA_threaded,15,189,17838080,2666496,after query
+planA_threaded,20,189,17821696,2654208,after query
+planA_threaded,25,189,17838080,2666496,after query
+planA_threaded,30,189,17838080,2674688,after query
+planA_threaded_after_1s,30,187,17805312,2605056,1s after A1
+planA_same_thread_baseline,0,187,17813504,2613248,before A2
+planA_same_thread,1,187,17838080,2629632,after query
+planA_same_thread,2,187,17838080,2629632,after query
+planA_same_thread,3,187,17788928,2592768,after query
+planA_same_thread,5,187,17788928,2576384,after query
+planA_same_thread,10,187,17833984,2629632,after query
+planA_same_thread,15,187,17850368,2641920,after query
+planA_same_thread,20,187,17842176,2641920,after query
+planA_same_thread,25,187,17797120,2584576,after query
+planA_same_thread,30,187,17842176,2641920,after query
+planA_same_thread_after_1s,30,187,17842176,2641920,1s after A2
+planA_all_after_1s,0,187,17842176,2641920,1s after A2 CoUninitialize

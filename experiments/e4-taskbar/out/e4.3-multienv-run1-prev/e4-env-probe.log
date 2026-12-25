@@ -1,0 +1,50 @@
+[1798181554.3791015] === P1-E4.1 Multi-Environment Probe Start ===
+[1798181554.3805082] [BASE] taskbar_al=Some(0) state=Some(0) mode=1920x1080@180Hz
+[1798181554.381567] [SNAP] baseline: taskbar=0x100D8 rect=0,1032..1920,1080 visible=true state=0 al=0 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=1692 note=left-aligned bottom taskbar, 100% DPI
+[1798181554.4892118] [FIXTURE] pid=24952 hwnd=0x210AB2 exe=G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-e41.exe
+[1798181554.5005975] [UIA] worker init_ms=10.642
+[1798181554.7518747] [LAYOUT] baseline_left: tb_rect=0,1032..1920,1080 app_btns=13 block=55..627 center=341 screen_cx=960 offset=-619 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=605 fast_ok=true wrong=false err=''
+[1798181554.7587314] --- Taskbar auto-hide test ---
+[1798181556.1028202] [AUTOHIDE] ABM_SETSTATE(ABS_AUTOHIDE) returned 1; ABM_GETSTATE now 1
+[1798181556.1038332] [SNAP] autohide_set: taskbar=0x100D8 rect=0,1078..1920,1126 visible=true state=1 al=0 monitor=0,0..1920,1080 work=0,0..1920,1080 sys_dpi=96 explorer_pid=1692 note=ABM_SETSTATE ret=1 state=1
+[1798181556.913] [SNAP] autohide_hidden: taskbar=0x100D8 rect=0,1078..1920,1126 visible=true state=1 al=0 monitor=0,0..1920,1080 work=0,0..1920,1080 sys_dpi=96 explorer_pid=1692 note=cursor moved away from taskbar; waiting 800ms
+[1798181556.9430773] [LAYOUT] autohide_hidden: tb_rect=0,1078..1920,1126 app_btns=0 block=0..0 center=0 screen_cx=960 offset=-960 match=unresolved btn='' fast= fast_ok=false wrong=false err='no_taskbar_button_matches_window'
+[1798181557.8448038] [SNAP] autohide_revealed: taskbar=0x100D8 rect=0,1078..1920,1126 visible=true state=1 al=0 monitor=0,0..1920,1080 work=0,0..1920,1080 sys_dpi=96 explorer_pid=1692 note=cursor at bottom edge; waiting 900ms
+[1798181557.8701365] [LAYOUT] autohide_revealed: tb_rect=0,1078..1920,1126 app_btns=0 block=0..0 center=0 screen_cx=960 offset=-960 match=unresolved btn='' fast= fast_ok=false wrong=false err='no_taskbar_button_matches_window'
+[1798181559.057419] [AUTOHIDE] restore ABM_SETSTATE(ABS_ALWAYSONTOP) returned 1; ABM_GETSTATE now 0
+[1798181559.0645652] [SNAP] autohide_restored: taskbar=0x100D8 rect=0,1032..1920,1080 visible=true state=0 al=0 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=1692 note=ABM_SETSTATE ret=1 state=0
+[1798181559.064734] --- Display resolution change test ---
+[1798181561.3873901] [SNAP] res_1600x900: taskbar=0x100D8 rect=0,852..1600,900 visible=true state=0 al=0 monitor=0,0..1600,900 work=0,0..1600,852 sys_dpi=96 explorer_pid=1692 note=test=0 apply=0 actual=1600x900@60
+[1798181561.5898287] [RES] 1600x900: test=0 apply=0 actual=1600x900@60 tb_rect=0,852..1600,900 mon=0,0..1600,900 match=appid fast_ok=true
+[1798181563.9374511] [SNAP] res_1280x720: taskbar=0x100D8 rect=0,672..1280,720 visible=true state=0 al=0 monitor=0,0..1280,720 work=0,0..1280,672 sys_dpi=96 explorer_pid=1692 note=test=0 apply=0 actual=1280x720@60
+[1798181564.1486075] [RES] 1280x720: test=0 apply=0 actual=1280x720@60 tb_rect=0,672..1280,720 mon=0,0..1280,720 match=appid fast_ok=true
+[1798181566.2649572] [SNAP] resolution_restored: taskbar=0x100D8 rect=0,1032..1920,1080 visible=true state=0 al=0 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=1692 note=apply=0 actual=1920x1080@180
+[1798181566.265167] [RES] restore 1920x1080@180: apply=0 actual=1920x1080@180 tb_rect=0,1032..1920,1080
+[1798181566.2652676] --- Taskbar center alignment (TaskbarAl=1 + Explorer restart) ---
+[1798181566.7750938] [CENTER] recorded user Explorer windows before restart: ["G:\\deepseek-harness\\dsh-mari-skin-dev"]
+[1798181566.8826768] [CENTER] pre-restart: old_tb=0x100D8 worker_btns=22 cached_root='Some("任务栏")' cached_btn='Some("开始")'
+[1798181566.8835182] [CENTER] set TaskbarAl=1: Ok(())
+[1798181571.6936233] [CENTER] after restart: new_tb=0x20496 old_alive=false al=Some(1) rect=0,1032..1920,1080 explorer_pid=28644
+[1798181571.7006009] [SNAP] center_aligned: taskbar=0x20496 rect=0,1032..1920,1080 visible=true state=0 al=1 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=28644 note=TaskbarAl=1 after Explorer restart
+[1798181571.7022269] [CENTER] worker query old taskbar hwnd: ok buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)' (1.106ms)
+[1798181571.9313345] [CENTER] worker query new taskbar hwnd: ok buttons=0 total_ms=228.218 err='' (228.506ms)
+[1798181571.9334605] [CENTER] cached root after restart: err:事件无法调用任何订户 (0x80040201); cached button: err:事件无法调用任何订户 (0x80040201)
+[1798181571.9920182] [CENTER] held IUIAutomation across restart: old_hwnd=err:事件无法调用任何订户 (0x80040201); new_hwnd=ok;buttons=0
+[1798181572.1260123] [CENTER] fresh automation after restart: ok;buttons=0
+[1798181572.3724544] [LAYOUT] center_bottom: tb_rect=0,1032..1920,1080 app_btns=0 block=0..0 center=0 screen_cx=960 offset=-960 match=unresolved btn='' fast= fast_ok=false wrong=false err='no_taskbar_button_matches_window'
+[1798181572.3727937] [CENTER] centered layout probe ok=false
+[1798181572.37368] [CENTER] restore TaskbarAl=0: Ok(())
+[1798181577.722339] [CENTER] restored: tb=0xB069E al=Some(0) rect=0,1032..1920,1080
+[1798181577.7354386] [SNAP] center_restored: taskbar=0xB069E rect=0,1032..1920,1080 visible=true state=0 al=0 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=34720 note=TaskbarAl=0 after Explorer restart
+[1798181579.7992704] [LAYOUT] left_restored: tb_rect=0,1032..1920,1080 app_btns=0 block=0..0 center=0 screen_cx=960 offset=-960 match=unresolved btn='' fast= fast_ok=false wrong=false err='no_taskbar_button_matches_window'
+[1798181579.7995021] [CENTER] left-restored layout probe ok=false
+[1798181579.8066297] [CENTER] reopen user Explorer window 'G:\deepseek-harness\dsh-mari-skin-dev' spawn_ok=true
+[1798181580.3195753] --- DPI matrix ---
+[1798181580.7757475] [DPI] 125%: BLOCKED (requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session)
+[1798181580.7762144] [DPI] 150%: BLOCKED (same as 125%: not achievable without sign-out/interactive Settings; BLOCKED)
+[1798181580.7764232] [DPI] 200%: BLOCKED (same as 125%: not achievable without sign-out/interactive Settings; BLOCKED)
+[1798181580.7765744] --- Monitor matrix ---
+[1798181580.7799525] --- Restore verification ---
+[1798181580.782053] [SNAP] final_restored: taskbar=0xB069E rect=0,1032..1920,1080 visible=true state=0 al=0 monitor=0,0..1920,1080 work=0,0..1920,1032 sys_dpi=96 explorer_pid=34720 note=end of probe; all settings restored
+[1798181580.7823083] [RESTORE] al=Some(0) state=Some(0) mode=1920x1080@180Hz rect=0,1032..1920,1080 tb_present=true
+[1798181580.8275425] === P1-E4.1 Multi-Environment Probe Complete ===

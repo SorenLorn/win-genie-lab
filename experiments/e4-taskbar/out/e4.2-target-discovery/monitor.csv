@@ -1,0 +1,13 @@
+item,value,status,note
+monitor_count,1,verified,EnumDisplayMonitors
+monitor_0,rect=0;0..1920;1080 work=0;0..1920;1032 primary=true dpi=96,verified,GetMonitorInfoW + shcore!GetDpiForMonitor
+monitor_from_window_fixture_a,monitor_Some(0) (exe_monitor_index=0),verified,MonitorFromWindow(MONITOR_DEFAULTTONEAREST)
+monitor_from_point_window_center,monitor_Some(0),verified,MonitorFromPoint(MONITOR_DEFAULTTONEAREST)
+monitor_from_point_neg100_neg100,monitor_Some(0),verified,off-screen negative point -> nearest monitor
+monitor_from_point_3000_500,monitor_Some(0),verified,off-screen right point -> nearest monitor
+taskbar_rect_inside_monitor_0,true,verified,taskbar rect vs monitor rcMonitor
+dual_monitor,not tested,BLOCKED,hardware: only 1 monitor present
+different_resolutions,not tested,BLOCKED,hardware: only 1 monitor present
+different_dpi_per_monitor,not tested,BLOCKED,hardware: only 1 monitor present + 100% scaling
+primary_secondary_reposition,not tested,BLOCKED,hardware: only 1 monitor present
+negative_coordinate_secondary_monitor,not tested,BLOCKED,hardware: only 1 monitor present

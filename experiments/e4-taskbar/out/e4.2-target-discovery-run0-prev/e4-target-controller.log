@@ -1,0 +1,18 @@
+[1798179147.669904] === P1-E4 Taskbar Target Discovery Experiment Start ===
+[1798179147.6735878] Windows build: 10.0.26300
+[1798179147.7058542] [ENV] os_build = 10.0.26300 [verified] RtlGetVersion
+[1798179147.706195] [ENV] monitor_count = 1 [verified] EnumDisplayMonitors
+[1798179147.706535] [ENV] primary_monitor = rect=0,0..1920,1080 work=0,0..1920,1032 primary=true dpi=96 [verified] GetMonitorInfoW + shcore!GetDpiForMonitor
+[1798179147.706813] [ENV] system_dpi = 96 [verified] scale = 100.00% (96 = 100%)
+[1798179147.7071009] [ENV] taskbar_hwnd = 0x100D8 [verified] FindWindowW(Shell_TrayWnd)
+[1798179147.707343] [ENV] taskbar_rect = 0,1032..1920,1080 (1920x48) [verified] GetWindowRect(Shell_TrayWnd)
+[1798179147.7128994] [ENV] taskbar_dpi = 96 [verified] GetDpiForWindow(taskbar)
+[1798179147.713405] [ENV] taskbar_al_registry = 0 [verified] HKCU\...\Explorer\Advanced\TaskbarAl (0=left,1=center)
+[1798179147.713689] [ENV] taskbar_state_shappbar = 0 [verified] ABS_AUTOHIDE=false
+[1798179147.7139301] [ENV] secondary_taskbars = 0 [verified] EnumWindows(Shell_SecondaryTrayWnd)
+[1798179147.714434] [ENV] cursor_pos = 1187,840 [verified] GetCursorPos (PMv2 thread)
+[1798179147.717017] [ENV] thread_dpi_awareness = PER_MONITOR_AWARE_V2 [verified] SetThreadDpiAwarenessContext on controller thread
+[1798179147.7173634] --- Creating fixtures ---
+[1798179148.3243647] [FIXTURE] A: pid=24060 titles=["E4-A Single Window"] hwnds=["0x10108DC"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe'
+[1798179148.8237374] [FIXTURE] B: pid=18052 titles=["E4-B Multi One", "E4-B Multi Two"] hwnds=["0x150528", "0x410ADC"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe'
+[1798179149.4253576] [FIXTURE] C1: pid=31536 titles=["E4-C Proc One"] hwnds=["0x90D96"] exe='G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe'

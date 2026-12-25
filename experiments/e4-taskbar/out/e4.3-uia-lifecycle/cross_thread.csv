@@ -1,0 +1,9 @@
+test,phase,creator_apartment,caller_apartment,result,note
+mta_creator_mta_caller,attempt_started,creator_apartment=MTA,caller_apartment=MTA,,
+mta_creator_mta_caller,result,creator_apartment=MTA,caller_apartment=MTA,ok;buttons=21;caller_co_ok=true;elapsed_ms=88.804,
+mta_creator_sta_caller,attempt_started,creator_apartment=MTA,caller_apartment=STA,,
+mta_creator_sta_caller,result,creator_apartment=MTA,caller_apartment=STA,ok;buttons=21;caller_co_ok=true;elapsed_ms=83.199,
+sta_creator_sta_caller,attempt_started,creator_apartment=STA,caller_apartment=STA,,
+sta_creator_sta_caller,result,creator_apartment=STA,caller_apartment=STA,ok;buttons=21;caller_co_ok=true;elapsed_ms=73.418,
+sta_creator_mta_caller,attempt_started,creator_apartment=STA,caller_apartment=MTA,,
+sta_creator_mta_caller,result,creator_apartment=STA,caller_apartment=MTA,ok;buttons=21;caller_co_ok=true;elapsed_ms=79.856,

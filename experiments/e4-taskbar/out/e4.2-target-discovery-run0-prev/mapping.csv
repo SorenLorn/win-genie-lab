@@ -1,0 +1,1 @@
+case,target_hwnd,target_pid,target_title,target_state,target_exe,via,button_name,button_automation_id,button_left,button_top,button_right,button_bottom,button_center_x,mapped_hwnds,mapped_count,expected_hwnd_included,wrong_hwnd_count,group_shared,pid_only_unique,result,note

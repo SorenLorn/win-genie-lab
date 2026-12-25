@@ -1,0 +1,5 @@
+step,old_hwnd,new_hwnd,reused,result
+before_close,0x3700C6,,n/a,name='E4.1 InProc Window A';rect=320,320,680,540
+after_close_stale_element,0x3700C6,,n/a,alive=false;name=err:事件无法调用任何订户 (0x80040201);rect=err:事件无法调用任何订户 (0x80040201)
+after_close_element_from_old_hwnd,0x3700C6,,n/a,alive=false;err:事件无法调用任何订户 (0x80040201)
+new_window_after_close,0x3700C6,0x1B0AB8,false,name='E4.1 InProc Window B';rect=320,320,680,540

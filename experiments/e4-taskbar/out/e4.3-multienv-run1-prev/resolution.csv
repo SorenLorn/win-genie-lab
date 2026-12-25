@@ -1,0 +1,4 @@
+step,target_mode,found,test_result,apply_result,actual_after,taskbar_rect,monitor_rect,block_left,block_right,block_center_x,fixture_match,fast_path_ok,note
+apply,1600x900,true,0,0,1600x900@60,0,852..1600,900,0,0..1600,900,55,627,341,appid,true,mode change applied; layout probed
+apply,1280x720,true,0,0,1280x720@60,0,672..1280,720,0,0..1280,720,55,627,341,appid,true,mode change applied; layout probed
+restore,1920x1080@180,true,0,0,1920x1080@180,0,1032..1920,1080,,,,,,,

@@ -1,0 +1,24 @@
+[1798182312204] === P1-E4.1 Center Alignment Re-test Start ===
+[1798182312265] [FIX] hwnd=0x8078C
+[1798182312289] [UIA] init_ms=22.644
+[1798182312679] [BASE] ready=true 390.1ms attempts=1 buttons=23
+[1798182312911] [baseline_left] resolved via=appid button_index=14
+[1798182313105] [baseline_left] attempt#1: btn_rect=627;1032..671;1080 center=(649;1056) SetCursorPos_ok=1 last_err=183 cursor=(649;1031) physical=(649;1031) fast=None fast_ok=false WindowFromPoint=(Shell_TrayWnd root=Shell_TrayWnd) prev=(940;410)
+[1798182313509] [baseline_left] attempt#2: btn_rect=627;1032..671;1080 center=(649;1056) SetCursorPos_ok=1 last_err=183 cursor=(677;1043) physical=(677;1043) fast=Some(677) fast_ok=false WindowFromPoint=(Shell_TrayWnd root=Shell_TrayWnd) prev=(940;410)
+[1798182313907] [baseline_left] attempt#3: btn_rect=627;1032..671;1080 center=(649;1056) SetCursorPos_ok=1 last_err=183 cursor=(810;975) physical=(810;975) fast=None fast_ok=false WindowFromPoint=(Shell_TrayWnd root=Shell_TrayWnd) prev=(844;933)
+[1798182314123] --- set TaskbarAl=1 + restart Explorer ---
+[1798182314126] [CENTER] set TaskbarAl=1 ok=true
+[1798182322495] [CENTER] new_tb=0x90450 al=Some(1) ready=true 5019.7ms attempts=4 buttons=23
+[1798182322496] [CENTER] rect=0;1032..1920;1080
+[1798182322606] [center_bottom] resolved via=appid button_index=6
+[1798182322805] [center_bottom] attempt#1: btn_rect=895;1032..939;1080 center=(917;1056) SetCursorPos_ok=1 last_err=183 cursor=(917;1056) physical=(917;1056) fast=Some(917) fast_ok=true WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(1067;251)
+[1798182323204] [center_bottom] attempt#2: btn_rect=895;1032..939;1080 center=(917;1056) SetCursorPos_ok=1 last_err=183 cursor=(921;1058) physical=(921;1058) fast=Some(921) fast_ok=false WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(1067;251)
+[1798182323605] [center_bottom] attempt#3: btn_rect=895;1032..939;1080 center=(917;1056) SetCursorPos_ok=1 last_err=183 cursor=(917;1056) physical=(917;1056) fast=Some(917) fast_ok=true WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(974;1079)
+[1798182323823] --- set TaskbarAl=0 + restart Explorer ---
+[1798182323825] [RESTORE] set TaskbarAl=0 ok=true
+[1798182331647] [RESTORE] tb=0xA0658 al=Some(0) ready=true 5110.4ms attempts=5 buttons=23
+[1798182333190] [left_restored] resolved via=appid button_index=6
+[1798182333381] [left_restored] attempt#1: btn_rect=275;1032..319;1080 center=(297;1056) SetCursorPos_ok=1 last_err=183 cursor=(297;1056) physical=(297;1056) fast=Some(297) fast_ok=true WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(1117;74)
+[1798182333779] [left_restored] attempt#2: btn_rect=275;1032..319;1080 center=(297;1056) SetCursorPos_ok=1 last_err=183 cursor=(0;1079) physical=(0;1079) fast=Some(0) fast_ok=false WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(243;1079)
+[1798182334201] [left_restored] attempt#3: btn_rect=275;1032..319;1080 center=(297;1056) SetCursorPos_ok=1 last_err=183 cursor=(109;769) physical=(109;769) fast=None fast_ok=false WindowFromPoint=(MSTaskSwWClass root=Shell_TrayWnd) prev=(0;929)
+[1798182334501] === P1-E4.1 Center Alignment Re-test Complete ===

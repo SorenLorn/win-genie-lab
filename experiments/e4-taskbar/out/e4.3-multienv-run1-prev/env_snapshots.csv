@@ -1,0 +1,12 @@
+tag,taskbar_hwnd,taskbar_rect,taskbar_visible,taskbar_state_flags,taskbar_dpi,taskbar_al,monitor_count,primary_rect,primary_work,monitor_dpi,system_dpi,explorer_pid,note
+baseline,0x100D8,0,1032..1920,1080,true,0,96,0,1,0,0..1920,1080,0,0..1920,1032,96,96,1692,left-aligned bottom taskbar; 100% DPI
+autohide_set,0x100D8,0,1078..1920,1126,true,1,96,0,1,0,0..1920,1080,0,0..1920,1080,96,96,1692,ABM_SETSTATE ret=1 state=1
+autohide_hidden,0x100D8,0,1078..1920,1126,true,1,96,0,1,0,0..1920,1080,0,0..1920,1080,96,96,1692,cursor moved away from taskbar; waiting 800ms
+autohide_revealed,0x100D8,0,1078..1920,1126,true,1,96,0,1,0,0..1920,1080,0,0..1920,1080,96,96,1692,cursor at bottom edge; waiting 900ms
+autohide_restored,0x100D8,0,1032..1920,1080,true,0,96,0,1,0,0..1920,1080,0,0..1920,1032,96,96,1692,ABM_SETSTATE ret=1 state=0
+res_1600x900,0x100D8,0,852..1600,900,true,0,96,0,1,0,0..1600,900,0,0..1600,852,96,96,1692,test=0 apply=0 actual=1600x900@60
+res_1280x720,0x100D8,0,672..1280,720,true,0,96,0,1,0,0..1280,720,0,0..1280,672,96,96,1692,test=0 apply=0 actual=1280x720@60
+resolution_restored,0x100D8,0,1032..1920,1080,true,0,96,0,1,0,0..1920,1080,0,0..1920,1032,96,96,1692,apply=0 actual=1920x1080@180
+center_aligned,0x20496,0,1032..1920,1080,true,0,96,1,1,0,0..1920,1080,0,0..1920,1032,96,96,28644,TaskbarAl=1 after Explorer restart
+center_restored,0xB069E,0,1032..1920,1080,true,0,96,0,1,0,0..1920,1080,0,0..1920,1032,96,96,34720,TaskbarAl=0 after Explorer restart
+final_restored,0xB069E,0,1032..1920,1080,true,0,96,0,1,0,0..1920,1080,0,0..1920,1032,96,96,34720,end of probe; all settings restored

@@ -1,0 +1,59 @@
+[1798182180.581566] === P1-E4.1 Multi-Environment Probe Start ===
+[1798182180.5835166] [BASE] taskbar_al=Some(0) state=Some(0) mode=1920x1080@180Hz
+[1798182180.5845313] [SNAP] baseline: taskbar=0x5009E rect=0;1032..1920;1080 visible=true state=0 al=0 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=9784 note=left-aligned bottom taskbar, 100% DPI
+[1798182180.696892] [FIXTURE] pid=32076 hwnd=0x280C66 exe=G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-e41.exe
+[1798182180.7132897] [UIA] worker init_ms=15.717
+[1798182181.0045147] [LAYOUT] baseline_left: tb_rect=0;1032..1920;1080 total_btns=23 app_btns=14 offscreen=0 block=55..671 center=363 screen_cx=960 offset=-597 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=649 fast_ok=true wrong=false err=''
+[1798182181.0051146] [BASE] baseline layout probe ok=true
+[1798182181.0052984] --- Taskbar auto-hide test ---
+[1798182182.354976] [AUTOHIDE] ABM_SETSTATE(ABS_AUTOHIDE) returned 1; ABM_GETSTATE now 1
+[1798182182.355772] [SNAP] autohide_set: taskbar=0x5009E rect=0;1078..1920;1126 visible=true state=1 al=0 monitor=0;0..1920;1080 work=0;0..1920;1080 sys_dpi=96 explorer_pid=9784 note=ABM_SETSTATE ret=1 state=1
+[1798182183.270808] [SNAP] autohide_hidden: taskbar=0x5009E rect=0;1078..1920;1126 visible=true state=1 al=0 monitor=0;0..1920;1080 work=0;0..1920;1080 sys_dpi=96 explorer_pid=9784 note=cursor away from taskbar; waiting 900ms
+[1798182183.3040006] [LAYOUT] autohide_hidden: tb_rect=0;1078..1920;1126 total_btns=0 app_btns=0 offscreen=0 block=0..0 center=0 screen_cx=960 offset=-960 match=unresolved btn='' fast= fast_ok=false wrong=false err='no_taskbar_button_matches_window'
+[1798182183.3043034] [AUTOHIDE] hidden probe ok=false
+[1798182183.9687252] [AUTOHIDE] cursor->(960;1079): revealed_by_rect=true in 151.3ms; rect=0;1032..1920;1080
+[1798182183.9693255] [SNAP] autohide_revealed: taskbar=0x5009E rect=0;1032..1920;1080 visible=true state=1 al=0 monitor=0;0..1920;1080 work=0;0..1920;1080 sys_dpi=96 explorer_pid=9784 note=cursor at (960;1079); revealed_by_rect=true in 151.3ms
+[1798182184.1711485] [LAYOUT] autohide_revealed: tb_rect=0;1032..1920;1080 total_btns=23 app_btns=14 offscreen=0 block=55..671 center=363 screen_cx=960 offset=-597 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=649 fast_ok=true wrong=false err=''
+[1798182184.1714084] [AUTOHIDE] revealed probe ok=true
+[1798182185.3926916] [AUTOHIDE] restore ABM_SETSTATE(ABS_ALWAYSONTOP) returned 1; ABM_GETSTATE now 0
+[1798182185.3944669] [SNAP] autohide_restored: taskbar=0x5009E rect=0;1032..1920;1080 visible=true state=0 al=0 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=9784 note=ABM_SETSTATE ret=1 state=0
+[1798182185.6573894] [LAYOUT] autohide_restored: tb_rect=0;1032..1920;1080 total_btns=23 app_btns=14 offscreen=0 block=55..671 center=363 screen_cx=960 offset=-597 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=649 fast_ok=true wrong=false err=''
+[1798182185.6579196] [AUTOHIDE] restored probe ok=true
+[1798182185.6581624] --- Display resolution change test ---
+[1798182188.0594532] [SNAP] res_1600x900: taskbar=0x5009E rect=0;852..1600;900 visible=true state=0 al=0 monitor=0;0..1600;900 work=0;0..1600;852 sys_dpi=96 explorer_pid=9784 note=test=0 apply=0 actual=1600x900@60
+[1798182188.1554825] [RES] 1600x900: buttons_ready=true in 95.7ms attempts=1
+[1798182188.5484118] [RES] 1600x900: test=0 apply=0 actual=1600x900@60 tb_rect=0;852..1600;900 mon=0;0..1600;900 match=appid fast_ok=true
+[1798182190.9901733] [SNAP] res_1280x720: taskbar=0x5009E rect=0;672..1280;720 visible=true state=0 al=0 monitor=0;0..1280;720 work=0;0..1280;672 sys_dpi=96 explorer_pid=9784 note=test=0 apply=0 actual=1280x720@60
+[1798182191.114173] [RES] 1280x720: buttons_ready=true in 123.8ms attempts=1
+[1798182191.425203] [RES] 1280x720: test=0 apply=0 actual=1280x720@60 tb_rect=0;672..1280;720 mon=0;0..1280;720 match=appid fast_ok=true
+[1798182193.6824865] [SNAP] resolution_restored: taskbar=0x5009E rect=0;1032..1920;1080 visible=true state=0 al=0 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=9784 note=apply=0 actual=1920x1080@180
+[1798182193.6830378] [RES] restore 1920x1080@180: apply=0 actual=1920x1080@180 tb_rect=0;1032..1920;1080
+[1798182193.6833167] --- Taskbar center alignment (TaskbarAl=1 + Explorer restart) ---
+[1798182194.3891342] [CENTER] recorded user Explorer windows before restart: []
+[1798182194.6193922] [CENTER] pre-restart: old_tb=0x5009E worker_btns=23 cached_root='Some("任务栏")' cached_btn='Some("开始")'
+[1798182194.6209645] [CENTER] set TaskbarAl=1: Ok(())
+[1798182198.5345821] [CENTER] after restart: new_tb=0x1A028E old_alive=false al=Some(1) rect=0;1032..1920;1080 explorer_pid=11100
+[1798182198.5429828] [SNAP] center_aligned: taskbar=0x1A028E rect=0;1032..1920;1080 visible=true state=0 al=1 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=11100 note=TaskbarAl=1 after Explorer restart
+[1798182198.5442512] [CENTER] worker query old taskbar hwnd: ok buttons=0 err='ElementFromHandle: 事件无法调用任何订户 (0x80040201)' (0.938ms)
+[1798182198.7780368] [CENTER] first worker query new taskbar hwnd: ok buttons=0 total_ms=232.581 err='' (233.274ms)
+[1798182205.266685] [CENTER] post-restart UIA ready=true after 6488.1ms attempts=5 total_btns=23 app_btns=14
+[1798182205.2677412] [CENTER] cached root after restart: err:事件无法调用任何订户 (0x80040201); cached button: err:事件无法调用任何订户 (0x80040201)
+[1798182205.7846339] [CENTER] held IUIAutomation across restart: old_hwnd=err:事件无法调用任何订户 (0x80040201); new_hwnd=ok;buttons=23
+[1798182206.045059] [CENTER] fresh automation after restart: ok;buttons=23
+[1798182206.420601] [LAYOUT] center_bottom: tb_rect=0;1032..1920;1080 total_btns=23 app_btns=14 offscreen=0 block=675..1291 center=983 screen_cx=960 offset=23 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=none fast_ok=false wrong=false err='fast_path_mismatch(cursor_x=1272,btn_cx=873)'
+[1798182206.4209218] [CENTER] centered layout probe ok=false
+[1798182206.4215863] [CENTER] restore TaskbarAl=0: Ok(())
+[1798182209.6815126] [CENTER] restored: tb=0x80446 al=Some(0) rect=0;1032..1920;1080
+[1798182213.7256145] [CENTER] post-restore UIA ready=true after 4043.4ms attempts=5 total_btns=23 app_btns=14
+[1798182213.7265186] [SNAP] center_restored: taskbar=0x80446 rect=0;1032..1920;1080 visible=true state=0 al=0 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=29108 note=TaskbarAl=0 after Explorer restart
+[1798182213.9895508] [LAYOUT] left_restored: tb_rect=0;1032..1920;1080 total_btns=23 app_btns=14 offscreen=0 block=55..671 center=363 screen_cx=960 offset=-597 match=appid btn='fixture-e41.exe - 1 个运行窗口' fast=297 fast_ok=true wrong=false err=''
+[1798182213.9899673] [CENTER] left-restored layout probe ok=true
+[1798182213.9906685] --- DPI matrix ---
+[1798182214.5039103] [DPI] 125%: BLOCKED (requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session)
+[1798182214.5042434] [DPI] 150%: BLOCKED (requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session)
+[1798182214.50473] [DPI] 200%: BLOCKED (requires interactive Settings/Apply + sign-out to change system scaling; no documented Win32 API (DISPLAYCONFIG_DEVICE_INFO_* in SDK 26100 has no GET/SET_DPI_SCALE; PerMonitorSettings key absent); not modified to avoid terminating the desktop session)
+[1798182214.5051734] --- Monitor matrix ---
+[1798182214.5106285] --- Restore verification ---
+[1798182214.51323] [SNAP] final_restored: taskbar=0x80446 rect=0;1032..1920;1080 visible=true state=0 al=0 monitor=0;0..1920;1080 work=0;0..1920;1032 sys_dpi=96 explorer_pid=29108 note=end of probe; all settings restored
+[1798182214.513505] [RESTORE] al=Some(0) state=Some(0) mode=1920x1080@180Hz rect=0;1032..1920;1080 (start rect=0;1032..1920;1080) tb_present=true
+[1798182214.555955] === P1-E4.1 Multi-Environment Probe Complete ===

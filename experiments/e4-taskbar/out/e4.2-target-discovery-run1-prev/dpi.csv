@@ -1,0 +1,20 @@
+item,value,status,note
+system_dpi,96,verified,GetDpiForSystem
+taskbar_dpi,96,verified,GetDpiForWindow(Shell_TrayWnd)
+fixture_a_dpi,96,verified,GetDpiForWindow(E4-A Single Window)
+primary_monitor_dpi,96,verified,shcore!GetDpiForMonitor(MDT_EFFECTIVE_DPI)
+scale_percent,100,verified,96 DPI = 100%
+pmv2_getwindowrect_fixture_a,80;100..500;360,verified,thread=PMv2 (controller)
+pmv2_uia_button_rect_fixture_a,539;1032..583;1080,verified,UIA BoundingRectangle; inside taskbar rect=true (y 1032..1080)
+pmv2_getcursorpos,763;609,verified,GetCursorPos (PMv2 thread)
+pmv2_getphysicalcursorpos,763;609,verified,GetPhysicalCursorPos (PMv2 thread)
+pmv2_cursor_coords_equal,true,verified,
+unaware_getwindowrect_fixture_a,80;100..500;360,verified,thread=DPI_AWARENESS_CONTEXT_UNAWARE
+unaware_getcursorpos,763;609,verified,GetCursorPos (Unaware thread)
+unaware_getphysicalcursorpos,763;609,verified,GetPhysicalCursorPos (Unaware thread)
+unaware_vs_pmv2_same_at_100pct,true,verified,at 100% scaling logical==physical; DPI virtualization not observable -> scaling behavior NOT verified
+scale_125_percent,not tested,BLOCKED,requires changing Windows display scaling (system setting not modified)
+scale_150_percent,not tested,BLOCKED,requires changing Windows display scaling (system setting not modified)
+scale_175_percent,not tested,BLOCKED,requires changing Windows display scaling (system setting not modified)
+scale_200_percent,not tested,BLOCKED,requires changing Windows display scaling (system setting not modified)
+cross_dpi_window_move,not tested,BLOCKED,single monitor at 100% scale

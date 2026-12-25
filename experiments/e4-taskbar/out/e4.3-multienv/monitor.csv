@@ -1,0 +1,9 @@
+item,value,status,note
+single_monitor,1 monitor; primary=0;0..1920;1080; work=0;0..1920;1032,verified,EnumDisplayMonitors
+display_config_active_paths,1,verified,QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS): src=\\.\DISPLAY1;target=H24F8
+secondary_taskbars,0,verified,EnumWindows Shell_SecondaryTrayWnd
+dual_monitor,1 active display path(s),BLOCKED,only 1 physical monitor (QueryDisplayConfig active paths=1; EnumDisplayMonitors=1; secondary taskbars=0); no virtual display adapter; hardware not added
+dual_monitor_different_resolution,not_executed,BLOCKED,requires a second monitor; single-monitor resolution change was verified separately in resolution.csv
+dual_monitor_mixed_dpi,not_executed,BLOCKED,requires a second monitor and system DPI scaling change (sign-out)
+negative_coordinates,not_executed,BLOCKED,single monitor origin is (0;0); negative virtual-desktop coordinates require a monitor placed left of or above the primary display
+single_monitor_resolution_change,1600x900 and 1280x720,verified,ChangeDisplaySettingsExW temporary (dwFlags=0) then restored; see resolution.csv

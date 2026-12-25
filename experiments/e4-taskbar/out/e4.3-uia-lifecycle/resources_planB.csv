@@ -1,0 +1,38 @@
+phase,seq,handles,ws_bytes,private_bytes,note
+planB_before_start,0,187,17846272,2641920,before worker start
+planB_after_start,0,188,17891328,2691072,worker started
+planB_warm,1,190,17936384,2711552,after warm query
+planB_warm,30,190,18030592,2850816,after warm query
+planB_longrun,1,190,18038784,2854912,queries_done=1
+planB_longrun,10,190,18042880,2859008,queries_done=10
+planB_longrun,20,190,18055168,2895872,queries_done=20
+planB_longrun,30,190,18042880,2875392,queries_done=30
+planB_longrun,40,190,18075648,2895872,queries_done=40
+planB_longrun,50,190,18075648,2895872,queries_done=50
+planB_longrun,60,190,18075648,2895872,queries_done=60
+planB_longrun,70,190,18075648,2895872,queries_done=70
+planB_longrun,80,190,18075648,2895872,queries_done=80
+planB_longrun,90,190,18075648,2895872,queries_done=90
+planB_longrun,100,190,18022400,2838528,queries_done=100
+planB_longrun,110,190,18071552,2895872,queries_done=110
+planB_longrun,120,190,18071552,2895872,queries_done=120
+planB_longrun,130,190,18071552,2887680,queries_done=130
+planB_longrun,140,190,18067456,2883584,queries_done=140
+planB_longrun,150,190,18071552,2887680,queries_done=150
+planB_longrun,160,190,18071552,2887680,queries_done=160
+planB_longrun,170,190,18071552,2887680,queries_done=170
+planB_longrun,180,190,18071552,2895872,queries_done=180
+planB_longrun,190,190,18075648,2895872,queries_done=190
+planB_longrun,200,190,18079744,2895872,queries_done=200
+planB_longrun,210,190,18079744,2895872,queries_done=210
+planB_longrun,220,190,18079744,2895872,queries_done=220
+planB_longrun,230,190,18079744,2895872,queries_done=230
+planB_longrun,240,190,18087936,2908160,queries_done=240
+planB_longrun,250,190,18087936,2908160,queries_done=250
+planB_longrun,260,190,18087936,2908160,queries_done=260
+planB_longrun,270,190,18087936,2908160,queries_done=270
+planB_longrun,280,190,18087936,2908160,queries_done=280
+planB_longrun,290,190,18087936,2908160,queries_done=290
+planB_longrun,300,190,18087936,2908160,queries_done=300
+planB_after_shutdown,0,194,18358272,2875392,worker joined
+planB_after_shutdown_1_5s,0,194,18362368,2875392,1.5s later

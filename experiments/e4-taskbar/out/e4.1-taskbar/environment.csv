@@ -1,0 +1,13 @@
+item,value
+os_build,10.0.26300
+monitor_count,1
+primary_monitor_rect_work,0;0..1920;1080 work=0;0..1920;1032
+taskbar_found,true
+taskbar_hwnd,0x100D8
+taskbar_rect,0;1032..1920;1080 (1920x48)
+taskbar_dpi,96
+taskbar_al_taskbarAl,0
+taskbar_state_shAppBar,0
+taskbar_autohide,false
+secondary_taskbar_count,0
+cursor_pos,1363;609

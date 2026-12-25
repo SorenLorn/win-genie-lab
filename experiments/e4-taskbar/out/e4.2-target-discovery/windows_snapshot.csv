@@ -1,0 +1,62 @@
+snapshot_index,hwnd,pid,title,class_name,exe_path,exe_stem,left,top,right,bottom,width,height,iconic,visible,cloaked,monitor_index,dpi
+1,0xD0EF2,32116,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x2.exe,fixture-x2,520,700,940,960,420,260,false,true,false,0,96
+1,0x1B06B4,13388,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe,fixture-x1,80,700,500,960,420,260,false,true,false,0,96
+1,0xB051C,24836,E4-C Proc Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,400,1400,660,420,260,false,true,false,0,96
+1,0x2B0348,34440,E4-C Proc One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,100,1400,360,420,260,false,true,false,0,96
+1,0x1530692,16140,E4-B Multi Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,520,400,940,660,420,260,false,true,false,0,96
+1,0x2A066E,16140,E4-B Multi One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,80,400,500,660,420,260,false,true,false,0,96
+1,0x190EBA,33480,E4-A Single Window,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,fixture-a,80,100,500,360,420,260,false,true,false,0,96
+1,0x4058C,1692,dsh-mari-skin-dev - 文件资源管理器,CabinetWClass,C:\Windows\explorer.exe,explorer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x30D7E,1924,设置,Windows.UI.Core.CoreWindow,C:\Windows\ImmersiveControlPanel\SystemSettings.exe,systemsettings,0,8,1920,1040,1920,1032,false,true,true,0,96
+1,0x200BA,15940,Windows 输入体验,Windows.UI.Core.CoreWindow,C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe,textinputhost,0,0,1920,1080,1920,1080,false,true,true,0,120
+1,0x250C70,1108,设置,ApplicationFrameWindow,C:\Windows\System32\ApplicationFrameHost.exe,applicationframehost,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x805A4,27388,127.0.0.1:64785/auth/callback?code=ac_9ZmOigwTbxw46Wd8o_r9Cj-wG5tysxtQJKo-ozanUTA&state=9c352c177471be682c8b73c094155ec0a5dca5eb30655fc1a68f38d5b9465938 和另外 3 个页面 - 个人 - Microsoft​ Edge,Chrome_WidgetWin_1,C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe,msedge,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0xC06C4,15540,magpie,WailsWebviewWindow,G:\迅雷下载\magpie-windows-amd64.exe,magpie-windows-amd64,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x309BE,13616,Muse,WinUIDesktopWin32WindowClass,C:\Program Files\WindowsApps\Facebook.Muse_7.16.0.0_x64__8xx8rvfyw5nnt\Muse.Root.exe,muse.root,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0xC0D3C,8364,微信,Qt51514QWindowIcon,C:\Program Files\Tencent\Weixin\Weixin.exe,weixin,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x50364,20608,SorenLorn/dsh-eva-mari-skin: EVA 真希波主题皮肤插件 for DeepSeek Harness（DSH），带开场动画、毛玻璃UI - Google Chrome,Chrome_WidgetWin_1,C:\Program Files\Google\Chrome\Application\chrome.exe,chrome,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x910F70,20356,普通人去朝鲜的方法 - 豆包,Chrome_WidgetWin_1,D:\DouBao\app\Doubao.exe,doubao,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x1202E2,23252,Daozai - Pull requests - ...,Chrome_WidgetWin_1,C:\Users\18408\AppData\Local\Programs\antigravity\Antigravity.exe,antigravity,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x206F6,3636,Clash Verge 安装,#32770,C:\Users\18408\AppData\Local\Temp\Clash Verge-2.6.0-updater-BHcuer\Clash Verge-2.6.0-installer.exe,clash verge-2.6.0-installer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+1,0x2A04B2,16724,ChatGPT,Chrome_WidgetWin_1,C:\Program Files\WindowsApps\OpenAI.Codex_26.1215.8310.0_x64__2p2nqsd0c76g0\app\ChatGPT.exe,chatgpt,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0xD0EF2,32116,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x2.exe,fixture-x2,520,700,940,960,420,260,false,true,false,0,96
+2,0x1B06B4,13388,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe,fixture-x1,80,700,500,960,420,260,false,true,false,0,96
+2,0xB051C,24836,E4-C Proc Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,400,1400,660,420,260,false,true,false,0,96
+2,0x2B0348,34440,E4-C Proc One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,100,1400,360,420,260,false,true,false,0,96
+2,0x1530692,16140,E4-B Multi Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,520,400,940,660,420,260,false,true,false,0,96
+2,0x2A066E,16140,E4-B Multi One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,80,400,500,660,420,260,false,true,false,0,96
+2,0x4058C,1692,dsh-mari-skin-dev - 文件资源管理器,CabinetWClass,C:\Windows\explorer.exe,explorer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x30D7E,1924,设置,Windows.UI.Core.CoreWindow,C:\Windows\ImmersiveControlPanel\SystemSettings.exe,systemsettings,0,8,1920,1040,1920,1032,false,true,true,0,96
+2,0x200BA,15940,Windows 输入体验,Windows.UI.Core.CoreWindow,C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe,textinputhost,0,0,1920,1080,1920,1080,false,true,true,0,120
+2,0x250C70,1108,设置,ApplicationFrameWindow,C:\Windows\System32\ApplicationFrameHost.exe,applicationframehost,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x805A4,27388,127.0.0.1:64785/auth/callback?code=ac_9ZmOigwTbxw46Wd8o_r9Cj-wG5tysxtQJKo-ozanUTA&state=9c352c177471be682c8b73c094155ec0a5dca5eb30655fc1a68f38d5b9465938 和另外 3 个页面 - 个人 - Microsoft​ Edge,Chrome_WidgetWin_1,C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe,msedge,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0xC06C4,15540,magpie,WailsWebviewWindow,G:\迅雷下载\magpie-windows-amd64.exe,magpie-windows-amd64,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x309BE,13616,Muse,WinUIDesktopWin32WindowClass,C:\Program Files\WindowsApps\Facebook.Muse_7.16.0.0_x64__8xx8rvfyw5nnt\Muse.Root.exe,muse.root,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0xC0D3C,8364,微信,Qt51514QWindowIcon,C:\Program Files\Tencent\Weixin\Weixin.exe,weixin,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x50364,20608,SorenLorn/dsh-eva-mari-skin: EVA 真希波主题皮肤插件 for DeepSeek Harness（DSH），带开场动画、毛玻璃UI - Google Chrome,Chrome_WidgetWin_1,C:\Program Files\Google\Chrome\Application\chrome.exe,chrome,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x910F70,20356,普通人去朝鲜的方法 - 豆包,Chrome_WidgetWin_1,D:\DouBao\app\Doubao.exe,doubao,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x1202E2,23252,Daozai - Pull requests - ...,Chrome_WidgetWin_1,C:\Users\18408\AppData\Local\Programs\antigravity\Antigravity.exe,antigravity,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x206F6,3636,Clash Verge 安装,#32770,C:\Users\18408\AppData\Local\Temp\Clash Verge-2.6.0-updater-BHcuer\Clash Verge-2.6.0-installer.exe,clash verge-2.6.0-installer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x2A04B2,16724,ChatGPT,Chrome_WidgetWin_1,C:\Program Files\WindowsApps\OpenAI.Codex_26.1215.8310.0_x64__2p2nqsd0c76g0\app\ChatGPT.exe,chatgpt,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+2,0x190EBA,33480,E4-A Single Window,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,fixture-a,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0xB0EA6,17068,E4-A Occluder,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-o.exe,fixture-o,80,100,500,360,420,260,false,true,false,0,96
+3,0x190EBA,33480,E4-A Single Window,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-a.exe,fixture-a,80,100,500,360,420,260,false,true,false,0,96
+3,0xD0EF2,32116,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x2.exe,fixture-x2,520,700,940,960,420,260,false,true,false,0,96
+3,0x1B06B4,13388,E4-X Duplicate Title,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-x1.exe,fixture-x1,80,700,500,960,420,260,false,true,false,0,96
+3,0xB051C,24836,E4-C Proc Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,400,1400,660,420,260,false,true,false,0,96
+3,0x2B0348,34440,E4-C Proc One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-c.exe,fixture-c,980,100,1400,360,420,260,false,true,false,0,96
+3,0x1530692,16140,E4-B Multi Two,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,520,400,940,660,420,260,false,true,false,0,96
+3,0x2A066E,16140,E4-B Multi One,E4FixtureWindowClass,G:\Github-Warehouse\Lumen Dock\experiments\e4-taskbar\target\debug\fixtures\fixture-b.exe,fixture-b,80,400,500,660,420,260,false,true,false,0,96
+3,0x4058C,1692,dsh-mari-skin-dev - 文件资源管理器,CabinetWClass,C:\Windows\explorer.exe,explorer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x30D7E,1924,设置,Windows.UI.Core.CoreWindow,C:\Windows\ImmersiveControlPanel\SystemSettings.exe,systemsettings,0,8,1920,1040,1920,1032,false,true,true,0,96
+3,0x200BA,15940,Windows 输入体验,Windows.UI.Core.CoreWindow,C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe,textinputhost,0,0,1920,1080,1920,1080,false,true,true,0,120
+3,0x250C70,1108,设置,ApplicationFrameWindow,C:\Windows\System32\ApplicationFrameHost.exe,applicationframehost,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x805A4,27388,127.0.0.1:64785/auth/callback?code=ac_9ZmOigwTbxw46Wd8o_r9Cj-wG5tysxtQJKo-ozanUTA&state=9c352c177471be682c8b73c094155ec0a5dca5eb30655fc1a68f38d5b9465938 和另外 3 个页面 - 个人 - Microsoft​ Edge,Chrome_WidgetWin_1,C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe,msedge,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0xC06C4,15540,magpie,WailsWebviewWindow,G:\迅雷下载\magpie-windows-amd64.exe,magpie-windows-amd64,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x309BE,13616,Muse,WinUIDesktopWin32WindowClass,C:\Program Files\WindowsApps\Facebook.Muse_7.16.0.0_x64__8xx8rvfyw5nnt\Muse.Root.exe,muse.root,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0xC0D3C,8364,微信,Qt51514QWindowIcon,C:\Program Files\Tencent\Weixin\Weixin.exe,weixin,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x50364,20608,SorenLorn/dsh-eva-mari-skin: EVA 真希波主题皮肤插件 for DeepSeek Harness（DSH），带开场动画、毛玻璃UI - Google Chrome,Chrome_WidgetWin_1,C:\Program Files\Google\Chrome\Application\chrome.exe,chrome,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x910F70,20356,普通人去朝鲜的方法 - 豆包,Chrome_WidgetWin_1,D:\DouBao\app\Doubao.exe,doubao,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x1202E2,23252,Daozai - Pull requests - ...,Chrome_WidgetWin_1,C:\Users\18408\AppData\Local\Programs\antigravity\Antigravity.exe,antigravity,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x206F6,3636,Clash Verge 安装,#32770,C:\Users\18408\AppData\Local\Temp\Clash Verge-2.6.0-updater-BHcuer\Clash Verge-2.6.0-installer.exe,clash verge-2.6.0-installer,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
+3,0x2A04B2,16724,ChatGPT,Chrome_WidgetWin_1,C:\Program Files\WindowsApps\OpenAI.Codex_26.1215.8310.0_x64__2p2nqsd0c76g0\app\ChatGPT.exe,chatgpt,-32000,-32000,-31801,-31966,199,34,true,true,false,0,96
