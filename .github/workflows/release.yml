@@ -1,0 +1,112 @@
+# Lumen Dock — Windows x64 Release 工作流
+#
+# 触发条件：推送 v* 标签（例如 v0.1.0）。
+# 仅构建 Windows x64 Release，不构建 Linux / macOS。
+#
+# 发布产物（取自 target/release）：
+#   - lumendockd.exe        守护进程
+#   - lumen-uia-helper.exe  独立 UIA Helper 进程
+#   - lumen_hook.dll        注入目标窗口的 Hook DLL（运行必需资源）
+#   - lumen-test-app.exe    测试窗口（随包附带，便于验证）
+# 上述文件与 README.md、LICENSE 一并打包为 zip，并生成 SHA256 校验文件，
+# 通过 softprops/action-gh-release 上传到对应标签的 GitHub Release。
+
+name: Windows x64 Release
+
+on:
+  push:
+    tags:
+      - "v*"   # 仅在推送 v* 标签时触发
+
+# softprops/action-gh-release 需要写权限来创建 / 更新 Release
+permissions:
+  contents: write
+
+jobs:
+  build-windows-x64:
+    name: Build Windows x64 Release
+    # 只使用 Windows runner，不构建 Linux / macOS
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      # 1) 拉取仓库源码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2) 安装 Rust stable 工具链
+      #    windows-latest 的默认 host 目标为 x86_64-pc-windows-msvc（即 Windows x64）
+      - name: Setup Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      # 3) 确认当前工具链为 Windows x64，保证产物来自 target/release
+      - name: Verify Windows x64 host target
+        shell: pwsh
+        run: |
+          rustc -vV
+          $hostLine = (rustc -vV | Select-String -Pattern '^host:').Line
+          if ($hostLine -notmatch 'x86_64-pc-windows-msvc') {
+            throw "期望 host 为 x86_64-pc-windows-msvc，实际：$hostLine"
+          }
+
+      # 4) 执行 Release 构建（workspace 全部成员，产物位于 target/release）
+      - name: Build release
+        run: cargo build --release
+
+      # 5) 校验产物存在，并打包为 zip + 生成 SHA256 校验文件
+      - name: Package release artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $tag = "${{ github.ref_name }}"
+          $productName = "LumenDock-$tag-windows-x64"
+          $stageDir = Join-Path "package" $productName
+
+          # 需要发布的 .exe 与运行必需资源（Hook DLL）
+          $artifacts = @(
+            'target/release/lumendockd.exe',
+            'target/release/lumen-uia-helper.exe',
+            'target/release/lumen_hook.dll',
+            'target/release/lumen-test-app.exe'
+          )
+
+          foreach ($artifact in $artifacts) {
+            if (-not (Test-Path $artifact)) {
+              throw "缺少构建产物：$artifact"
+            }
+          }
+
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          foreach ($artifact in $artifacts) {
+            Copy-Item -Path $artifact -Destination $stageDir -Force
+          }
+          Copy-Item -Path 'README.md', 'LICENSE' -Destination $stageDir -Force
+
+          # 打包为 zip（放入 target/，不会进入 Git 仓库）
+          $zipPath = Join-Path "target" "$productName.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path (Join-Path $stageDir '*') -DestinationPath $zipPath -Force
+
+          # 生成 zip 的 SHA256 校验文件
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zipPath -Leaf)" | Out-File -FilePath "$zipPath.sha256" -Encoding ascii
+
+          Write-Host "已生成："
+          Get-ChildItem $zipPath, "$zipPath.sha256" | ForEach-Object {
+            Write-Host "  $($_.FullName) ($($_.Length) bytes)"
+          }
+
+      # 6) 发布到对应标签的 GitHub Release
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Lumen Dock ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            target/LumenDock-${{ github.ref_name }}-windows-x64.zip
+            target/LumenDock-${{ github.ref_name }}-windows-x64.zip.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
