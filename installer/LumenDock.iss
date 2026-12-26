@@ -55,6 +55,7 @@ Name: "autostart"; Description: "Start Lumen Dock when Windows starts"; GroupDes
 
 [Files]
 Source: "{#ProjectRoot}\target\release\lumendockd.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ProjectRoot}\target\release\lumen-launch.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ProjectRoot}\target\release\lumen-uia-helper.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ProjectRoot}\target\release\lumen_hook.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ProjectRoot}\target\release\lumen-test-app.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -62,13 +63,13 @@ Source: "{#ProjectRoot}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ProjectRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\lumendockd.exe"; Parameters: "daemon --inject-explorer"; WorkingDir: "{app}"; IconFilename: "{app}\lumendockd.exe"; Comment: "Start the Lumen Dock daemon (system tray icon; right-click to exit)"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\lumen-launch.exe"; WorkingDir: "{app}"; IconFilename: "{app}\lumendockd.exe"; Comment: "Start the Lumen Dock daemon in the background (system tray icon; right-click to exit)"
 Name: "{autoprograms}\Lumen Test App"; Filename: "{app}\lumen-test-app.exe"; WorkingDir: "{app}"; IconFilename: "{app}\lumendockd.exe"; Comment: "Open the Lumen Dock test window"
 Name: "{autoprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"; IconFilename: "{app}\lumendockd.exe"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\lumendockd.exe"; Parameters: "daemon --inject-explorer"; WorkingDir: "{app}"; IconFilename: "{app}\lumendockd.exe"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\lumen-launch.exe"; WorkingDir: "{app}"; IconFilename: "{app}\lumendockd.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lumen Dock"; ValueData: """{app}\lumendockd.exe"" daemon --inject-explorer"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Lumen Dock"; ValueData: """{app}\lumen-launch.exe"""; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-Filename: "{app}\lumendockd.exe"; Parameters: "daemon --inject-explorer"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\lumen-launch.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent runasoriginaluser

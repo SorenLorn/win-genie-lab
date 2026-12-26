@@ -1,0 +1,11 @@
+[package]
+name = "lumen-launch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "lumen-launch"
+path = "src/main.rs"
+
+[dependencies]

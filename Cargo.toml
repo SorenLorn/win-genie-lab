@@ -8,6 +8,7 @@ members = [
     "crates/test-app",
     "crates/uia-helper-protocol",
     "crates/uia-helper",
+    "crates/launcher",
 ]
 
 [workspace.package]

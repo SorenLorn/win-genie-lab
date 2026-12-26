@@ -41,6 +41,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumen-launch"
+version = "0.1.0"
+
+[[package]]
 name = "lumen-protocol"
 version = "0.1.0"
 

@@ -55,7 +55,7 @@
 - **隔离的 UIA 任务栏定位**：`lumen-uia-helper.exe` 一次性进程 + 裸管道 LDUH v1 帧协议，AppId → 标题 → 进程 stem 三层唯一性匹配，失败安全（`Ambiguous` / `Unresolved` 不产生 `target_x`）。
 - **资源预算控制**：空闲稳态句柄、线程、Private Bytes、Private Working Set、CPU 均满足 P0 预算（见[性能与资源](#性能与资源)）。
 - **安全与回收**：每请求独立 Job Object（`KILL_ON_JOB_CLOSE` + `ActiveProcessLimit=1`）、2s 硬超时、PID + 创建时间身份校验、失败回滚与 cloak 恢复。
-- **系统托盘图标**：以嵌入的 `genie.ico` 显示系统托盘图标，右键菜单支持「退出 Lumen Dock」；Explorer 重启（`TaskbarCreated`）后自动恢复。
+- **系统托盘图标**：以嵌入的 `genie.ico` 显示系统托盘图标，右键菜单支持「退出 Lumen Dock」；Explorer 重启（`TaskbarCreated`）后自动恢复。安装器、快捷方式与开机自启通过无控制台的 `lumen-launch.exe` 在后台启动，不弹出命令行窗口。
 
 ## 系统架构
 
@@ -79,6 +79,7 @@ flowchart LR
 | `lumendockd.exe` | 守护进程：消息循环、快照管理、CPU 光栅渲染、任务栏目标缓存与调度、回滚与退出清理。 |
 | `lumen_hook.dll` | 注入目标进程的 Hook DLL：挂钩窗口显示/位置/关闭/消息函数，cloak/uncloak 握手与共享内存快照写入。 |
 | `lumen-uia-helper.exe` | 独立一次性 UIA Helper：短生命周期 COM/UIA 查询，只读定位任务栏按钮，不调用 InvokePattern，不执行点击/窗口操作。 |
+| `lumen-launch.exe` | GUI 子系统隐藏启动器：以 `CREATE_NO_WINDOW` 在后台启动同目录 `lumendockd.exe daemon --inject-explorer`（stdio 重定向到 NUL），供快捷方式与开机自启使用。 |
 | `lumen-test-app.exe` | 测试用标准 Win32 窗口，用于 E2E 与资源验证。 |
 
 ## 仓库结构
@@ -95,6 +96,7 @@ flowchart LR
 │   ├── geometry/                  # lumen-geometry：Genie 网格几何
 │   ├── uia-helper/                # lumen-uia-helper：隔离的 UIA 查询进程
 │   ├── uia-helper-protocol/       # LDUH v1 帧协议与校验
+│   ├── launcher/                  # lumen-launch：无控制台隐藏启动器
 │   └── test-app/                  # lumen-test-app：测试窗口
 ├── docs/                          # 各阶段设计、预算、实验与验收报告
 ├── experiments/                   # 历史 Spike 实验（DComp、UIA Helper 等）
@@ -125,6 +127,7 @@ cargo build --release --workspace
 | `lumendockd.exe` | `crates/daemon` |
 | `lumen_hook.dll` | `crates/hook` |
 | `lumen-uia-helper.exe` | `crates/uia-helper` |
+| `lumen-launch.exe` | `crates/launcher` |
 | `lumen-test-app.exe` | `crates/test-app` |
 
 ### 制作安装程序
@@ -137,7 +140,7 @@ ISCC.exe installer\LumenDock.iss
 # 输出：target\installer\output\LumenDock-Setup-0.1.0-x64.exe
 ```
 
-安装程序默认按当前用户安装（无需管理员），可选所有用户、桌面快捷方式与开机自启；包含系统托盘图标、`Lumen Test App` 快捷方式与卸载程序。
+安装程序默认按当前用户安装（无需管理员），可选所有用户、桌面快捷方式与开机自启；快捷方式、安装后启动与开机自启均通过 `lumen-launch.exe` 在后台启动守护进程（不弹出控制台窗口，仅显示托盘图标），并包含 `Lumen Test App` 快捷方式与卸载程序。
 
 ## 使用
 
@@ -171,6 +174,8 @@ daemon       [--inject-explorer] [--inject-pid <pid>]... [--hook-dll <path>]
 `lumen-uia-helper.exe` 通常由守护进程通过管道调度：无参数时进入协议模式，读取一个 56 字节请求、输出一个 136 字节响应后退出；也提供 `uia-test` 手动诊断子命令。
 
 守护进程启动后会在系统托盘显示 Genie 图标（悬停提示 `Lumen Dock`）；右键可选择「退出 Lumen Dock」，`WM_CLOSE` 或进程退出时会移除托盘图标。
+
+如需在后台隐藏启动（不弹出控制台窗口），可运行同目录的 `lumen-launch.exe`（无参数即 `daemon --inject-explorer`，也可转发参数，如 `lumen-launch.exe probe`）；直接运行 `lumendockd.exe` 仍适合在终端中查看 CLI 输出与测试。
 
 ## 测试与验证
 

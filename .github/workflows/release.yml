@@ -5,6 +5,7 @@
 #
 # 发布产物（取自 target/release）：
 #   - lumendockd.exe        守护进程
+#   - lumen-launch.exe      无控制台隐藏启动器
 #   - lumen-uia-helper.exe  独立 UIA Helper 进程
 #   - lumen_hook.dll        注入目标窗口的 Hook DLL（运行必需资源）
 #   - lumen-test-app.exe    测试窗口（随包附带，便于验证）
@@ -66,6 +67,7 @@ jobs:
           # 需要发布的 .exe 与运行必需资源（Hook DLL）
           $artifacts = @(
             'target/release/lumendockd.exe',
+            'target/release/lumen-launch.exe',
             'target/release/lumen-uia-helper.exe',
             'target/release/lumen_hook.dll',
             'target/release/lumen-test-app.exe'
