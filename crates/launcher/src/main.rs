@@ -4,7 +4,8 @@
 //! post-install step and the autostart entry never show a console window.
 //! It spawns `lumendockd.exe` next to this executable with `CREATE_NO_WINDOW`
 //! and stdio redirected to NUL. With no arguments it starts
-//! `daemon --inject-explorer`; any arguments are forwarded to `lumendockd.exe`.
+//! `daemon --inject-explorer --auto-inject`; any arguments are forwarded to
+//! `lumendockd.exe`.
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -29,7 +30,9 @@ fn main() {
     let mut cmd = Command::new(&daemon);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        cmd.arg("daemon").arg("--inject-explorer");
+        cmd.arg("daemon")
+            .arg("--inject-explorer")
+            .arg("--auto-inject");
     } else {
         cmd.args(args);
     }

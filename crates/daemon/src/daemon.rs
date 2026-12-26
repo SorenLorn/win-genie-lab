@@ -16,7 +16,7 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{mpsc, Arc, Mutex, OnceLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::Memory::{
     MapViewOfFile, OpenFileMappingW, UnmapViewOfFile, FILE_MAP_READ,
@@ -24,6 +24,7 @@ use windows_sys::Win32::System::Memory::{
 use windows_sys::Win32::System::Threading::{
     OpenEventW, SetEvent, WaitForSingleObject, EVENT_MODIFY_STATE,
 };
+use windows_sys::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows_sys::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
     NOTIFYICONDATAW,
@@ -32,8 +33,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
     FindWindowW, GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage,
     RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage,
-    MF_STRING, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_NULL,
-    WM_RBUTTONUP, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    EVENT_SYSTEM_FOREGROUND, MF_STRING, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WINEVENT_OUTOFCONTEXT,
+    WINEVENT_SKIPOWNPROCESS, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_NULL, WM_RBUTTONUP,
+    WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 const DAEMON_CLASS: &str = "LumenDockDaemonWnd";
@@ -147,6 +149,143 @@ unsafe fn tray_show_menu(hwnd: HWND) {
     }
 }
 
+struct AutoInjectTask {
+    hwnd: isize,
+    prewarm: bool,
+}
+
+static AUTO_INJECT_TX: OnceLock<Mutex<Option<mpsc::Sender<AutoInjectTask>>>> = OnceLock::new();
+
+fn is_shell_surface_class(class: &str) -> bool {
+    matches!(
+        class,
+        "Progman"
+            | "WorkerW"
+            | "Shell_TrayWnd"
+            | "Shell_SecondaryTrayWnd"
+            | "Windows.UI.Core.CoreWindow"
+            | "ApplicationManager_DesktopShellWindow"
+    )
+}
+
+fn send_auto_task(hwnd: isize, prewarm: bool) {
+    if hwnd == 0 {
+        return;
+    }
+    if let Some(lock) = AUTO_INJECT_TX.get() {
+        if let Ok(guard) = lock.lock() {
+            if let Some(tx) = guard.as_ref() {
+                let _ = tx.send(AutoInjectTask { hwnd, prewarm });
+            }
+        }
+    }
+}
+
+/// # Safety
+///
+/// Called by the WinEvent dispatcher for foreground-window changes. `hwnd` is
+/// supplied by the OS and only forwarded to the auto-inject worker.
+unsafe extern "system" fn foreground_event_proc(
+    _hook: HWINEVENTHOOK,
+    event: u32,
+    hwnd: HWND,
+    _id_object: i32,
+    _id_child: i32,
+    _event_thread: u32,
+    _event_time: u32,
+) {
+    if event == EVENT_SYSTEM_FOREGROUND && !hwnd.is_null() {
+        send_auto_task(hwnd as isize, true);
+    }
+}
+
+/// Best-effort pre-warm of the UIA taskbar target cache for `hwnd`, so the first
+/// minimize/restore after a foreground change can animate without a cold-miss skip.
+fn prewarm_target(hwnd: isize) {
+    let hw = hwnd as usize as HWND;
+    if !win::is_window(hw)
+        || !win::is_window_visible(hw)
+        || win::is_window_iconic(hw)
+        || win::is_tool_window(hw)
+    {
+        return;
+    }
+    let pid = win::get_window_pid(hw);
+    if pid == 0 {
+        return;
+    }
+    let create_time = win::get_process_creation_time(pid).unwrap_or(0);
+    if create_time == 0 {
+        return;
+    }
+    let Some(rect) = win::get_extended_frame_rect(hw).or_else(|| win::get_window_rect(hw)) else {
+        return;
+    };
+    if !rect.is_valid() {
+        return;
+    }
+    let Some(tb) = win::find_taskbar_for_rect(rect) else {
+        return;
+    };
+    let Some(tb_rect) = win::get_window_rect(tb) else {
+        return;
+    };
+    if cache_get(hwnd, pid, create_time, tb as isize, tb_rect, now_ms()).is_some() {
+        return;
+    }
+    crate::uia_scheduler::request_lookup(
+        hwnd as usize as u64,
+        tb as usize as u64,
+        tb_rect,
+        rect,
+        pid,
+        create_time,
+    );
+}
+
+fn spawn_auto_inject_worker(dll: String) -> Option<mpsc::Sender<AutoInjectTask>> {
+    let (tx, rx) = mpsc::channel::<AutoInjectTask>();
+    std::thread::Builder::new()
+        .name("lumen-auto-inject".into())
+        .spawn(move || {
+            let mut injected: HashMap<u32, u64> = HashMap::new();
+            let mut failed_until: HashMap<u32, Instant> = HashMap::new();
+            while let Ok(task) = rx.recv() {
+                let hw = task.hwnd as usize as HWND;
+                if !win::is_window(hw) || is_shell_surface_class(&win::get_window_class(hw)) {
+                    continue;
+                }
+                let pid = win::get_window_pid(hw);
+                if pid == 0 || pid == std::process::id() {
+                    continue;
+                }
+                let create_time = win::get_process_creation_time(pid).unwrap_or(0);
+                if injected.get(&pid).copied() != Some(create_time) {
+                    let now = Instant::now();
+                    let cooling = failed_until.get(&pid).is_some_and(|until| *until > now);
+                    if !cooling {
+                        match win::inject_dll(pid, &dll) {
+                            Ok(()) => {
+                                injected.insert(pid, create_time);
+                                println!("AUTO_INJECTED pid={pid} hwnd=0x{:X}", hw as usize);
+                                let _ = std::io::stdout().flush();
+                            }
+                            Err(e) => {
+                                failed_until.insert(pid, now + Duration::from_secs(15));
+                                eprintln!("AUTO_INJECT_FAIL pid={pid}: {e}");
+                            }
+                        }
+                    }
+                }
+                if task.prewarm {
+                    prewarm_target(task.hwnd);
+                }
+            }
+        })
+        .ok()?;
+    Some(tx)
+}
+
 /// # Safety
 ///
 /// Called by the Windows message dispatcher for the daemon's hidden window.
@@ -205,6 +344,7 @@ unsafe extern "system" fn daemon_wndproc(
 pub struct DaemonConfig {
     pub inject_explorer: bool,
     pub inject_pids: Vec<u32>,
+    pub auto_inject: bool,
     pub hook_dll: Option<String>,
     pub duration_ms: f64,
     pub tiles: usize,
@@ -906,12 +1046,45 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
                 Err(e) => eprintln!("INJECT_FAIL pid={pid}: {e}"),
             }
         }
+
+        // Optional automatic injection: inject the Hook DLL into the foreground
+        // app (and every app that becomes foreground) plus pre-warm its UIA
+        // taskbar target cache. Event-driven via WinEvent; no polling.
+        let mut auto_inject_hook: HWINEVENTHOOK = std::ptr::null_mut();
+        if cfg_arc.auto_inject {
+            if let Some(tx) = spawn_auto_inject_worker(dll.clone()) {
+                let _ = AUTO_INJECT_TX.set(Mutex::new(Some(tx)));
+                auto_inject_hook = SetWinEventHook(
+                    EVENT_SYSTEM_FOREGROUND,
+                    EVENT_SYSTEM_FOREGROUND,
+                    std::ptr::null_mut(),
+                    Some(foreground_event_proc),
+                    0,
+                    0,
+                    WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+                );
+                if auto_inject_hook.is_null() {
+                    eprintln!("AUTO_INJECT_HOOK_FAIL");
+                } else {
+                    println!("AUTO_INJECT_READY");
+                    let fg = win::get_foreground_window();
+                    if !fg.is_null() {
+                        send_auto_task(fg as isize, true);
+                    }
+                }
+            } else {
+                eprintln!("AUTO_INJECT_WORKER_FAIL");
+            }
+        }
         let _ = std::io::stdout().flush();
 
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
+        }
+        if !auto_inject_hook.is_null() {
+            UnhookWinEvent(auto_inject_hook);
         }
         tray_remove(hwnd);
     }

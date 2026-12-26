@@ -15,7 +15,7 @@ fn usage() {
            capture-test --hwnd 0x... | --title <title> | --class <class> [--iters N] [--out file.bmp]\n\
            uia-test --hwnd 0x... | --title <title> | --class <class>\n\
            inject --pid <pid> | --explorer | --foreground --dll <path>\n\
-           daemon [--inject-explorer] [--inject-pid <pid>]... [--hook-dll <path>] [--duration-ms N] [--tiles N] [--metrics <csv>] [--g2]\n"
+           daemon [--inject-explorer] [--inject-pid <pid>]... [--auto-inject] [--hook-dll <path>] [--duration-ms N] [--tiles N] [--metrics <csv>] [--g2]\n"
     );
 }
 
@@ -129,6 +129,7 @@ fn main() {
             let mut cfg = DaemonConfig {
                 inject_explorer: false,
                 inject_pids: Vec::new(),
+                auto_inject: false,
                 hook_dll: None,
                 duration_ms: 350.0,
                 tiles: 28,
@@ -147,6 +148,10 @@ fn main() {
                             cfg.inject_pids.push(p);
                         }
                         i += 2;
+                    }
+                    "--auto-inject" => {
+                        cfg.auto_inject = true;
+                        i += 1;
                     }
                     "--hook-dll" if i + 1 < args.len() => {
                         cfg.hook_dll = Some(args[i + 1].clone());
