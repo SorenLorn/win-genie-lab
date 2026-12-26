@@ -55,7 +55,7 @@
 - **隔离的 UIA 任务栏定位**：`lumen-uia-helper.exe` 一次性进程 + 裸管道 LDUH v1 帧协议，AppId → 标题 → 进程 stem 三层唯一性匹配，失败安全（`Ambiguous` / `Unresolved` 不产生 `target_x`）。
 - **资源预算控制**：空闲稳态句柄、线程、Private Bytes、Private Working Set、CPU 均满足 P0 预算（见[性能与资源](#性能与资源)）。
 - **安全与回收**：每请求独立 Job Object（`KILL_ON_JOB_CLOSE` + `ActiveProcessLimit=1`）、2s 硬超时、PID + 创建时间身份校验、失败回滚与 cloak 恢复。
-- **系统托盘图标**：以嵌入的 `genie.ico` 显示系统托盘图标，右键菜单支持「退出 Lumen Dock」；Explorer 重启（`TaskbarCreated`）后自动恢复。安装器、快捷方式与开机自启通过无控制台的 `lumen-launch.exe` 在后台启动（`daemon --inject-explorer --auto-inject`），不弹出命令行窗口。
+- **系统托盘图标**：以嵌入的 `genie.ico` 显示系统托盘图标，右键菜单按系统 UI 语言显示「退出 Lumen Dock」/「Exit Lumen Dock」；Explorer 重启（`TaskbarCreated`）后自动恢复。安装器、快捷方式与开机自启通过无控制台的 `lumen-launch.exe` 在后台启动（`daemon --inject-explorer --auto-inject`），不弹出命令行窗口。
 - **自动注入应用**：`--auto-inject` 通过前台窗口事件（`SetWinEventHook`）自动将 `lumen_hook.dll` 注入到前台应用进程并预热 UIA 目标缓存，普通窗口最小化/恢复也能自动播放 Genie 动画。
 
 ## 系统架构
@@ -141,7 +141,7 @@ ISCC.exe installer\LumenDock.iss
 # 输出：target\installer\output\LumenDock-Setup-0.1.0-x64.exe
 ```
 
-安装程序默认按当前用户安装（无需管理员），可选所有用户、桌面快捷方式与开机自启；快捷方式、安装后启动与开机自启均通过 `lumen-launch.exe` 在后台启动守护进程（不弹出控制台窗口，仅显示托盘图标），并包含 `Lumen Test App` 快捷方式与卸载程序。
+安装程序默认按当前用户安装（无需管理员），可选所有用户、桌面快捷方式与开机自启；快捷方式、安装后启动与开机自启均通过 `lumen-launch.exe` 在后台启动守护进程（不弹出控制台窗口，仅显示托盘图标），并包含 `Lumen Test App` 快捷方式与卸载程序。安装向导支持简体中文 / English，自动识别系统 UI 语言（中文系统默认简体中文，其他默认 English）。
 
 ## 使用
 

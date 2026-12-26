@@ -14,6 +14,7 @@ lumen-geometry = { path = "../geometry" }
 uia-helper-protocol = { path = "../uia-helper-protocol" }
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
+    "Win32_Globalization",
     "Win32_UI_Accessibility",
     "Win32_UI_WindowsAndMessaging",
     "Win32_Graphics_Dwm",

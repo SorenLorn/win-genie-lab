@@ -38,6 +38,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
+ShowLanguageDialog=auto
+LanguageDetectionMethod=uilanguage
 OutputDir={#ProjectRoot}\target\installer\output
 OutputBaseFilename=LumenDock-Setup-{#AppVersion}-x64
 SetupIconFile={#ProjectRoot}\assets\logo\genie.ico
@@ -48,6 +50,7 @@ LicenseFile={#ProjectRoot}\LICENSE
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

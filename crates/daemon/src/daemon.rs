@@ -69,6 +69,12 @@ fn app_icon_resource_name() -> *const u16 {
     APP_ICON_RESOURCE_ID as *const u16
 }
 
+/// True when the Windows user UI language is Chinese (Simplified or Traditional).
+fn system_ui_is_chinese() -> bool {
+    let lang = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() };
+    (lang & 0x03FF) == 0x04
+}
+
 /// Builds the `NOTIFYICONDATAW` for the tray icon (embedded `genie.ico`).
 ///
 /// # Safety
@@ -128,7 +134,11 @@ unsafe fn tray_show_menu(hwnd: HWND) {
     if hmenu.is_null() {
         return;
     }
-    let label = wide("退出 Lumen Dock");
+    let label = wide(if system_ui_is_chinese() {
+        "退出 Lumen Dock"
+    } else {
+        "Exit Lumen Dock"
+    });
     let _ = AppendMenuW(hmenu, MF_STRING, TRAY_CMD_EXIT, label.as_ptr());
     let mut pt = POINT { x: 0, y: 0 };
     let _ = GetCursorPos(&mut pt);
