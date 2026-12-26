@@ -4,7 +4,7 @@
 
 use lumen_protocol::RectI32;
 
-const PI: f32 = 3.14159265;
+const PI: f32 = std::f32::consts::PI;
 const SPLIT: f32 = 0.3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -14,7 +14,9 @@ pub struct PointF {
 }
 
 impl PointF {
-    pub const fn new(x: f32, y: f32) -> Self { Self { x, y } }
+    pub const fn new(x: f32, y: f32) -> Self {
+        Self { x, y }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -27,25 +29,33 @@ pub struct GeometryF {
 
 impl GeometryF {
     pub const fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
     pub fn from_rect(r: RectI32) -> Self {
-        Self::new(r.left as f32, r.top as f32, r.width() as f32, r.height() as f32)
+        Self::new(
+            r.left as f32,
+            r.top as f32,
+            r.width() as f32,
+            r.height() as f32,
+        )
     }
 }
 
 /// Maps mesh vertex (tx,ty in 0..=1) at progress p (0 = window identity, 1 = dock target)
 /// to screen coordinates. Assumes target is BELOW the window.
-pub fn lamp_vertex_macos(
-    tx: f32,
-    ty: f32,
-    p: f32,
-    w: GeometryF,
-    i: GeometryF,
-) -> PointF {
+pub fn lamp_vertex_macos(tx: f32, ty: f32, p: f32, w: GeometryF, i: GeometryF) -> PointF {
     let p = p.clamp(0.0, 1.0);
     let k = if p <= SPLIT { p / SPLIT } else { 1.0 };
-    let j = if p > SPLIT { (p - SPLIT) / (1.0 - SPLIT) } else { 0.0 };
+    let j = if p > SPLIT {
+        (p - SPLIT) / (1.0 - SPLIT)
+    } else {
+        0.0
+    };
 
     let expand_height = i.y - w.y - w.height;
     let full_height = (i.y - w.y) - (expand_height * (1.0 - k));
@@ -114,8 +124,18 @@ pub fn warp_grid(
 
 /// Generates a rounded-rectangle outline in canvas-local coordinates, using cubic Beziers.
 /// Returned as a polyline approximation for CPU-side hit/AA checks (not used for D2D mask here).
-pub fn rounded_rect_polyline(left: f32, top: f32, right: f32, bottom: f32, radius: f32, steps: usize) -> Vec<PointF> {
-    let r = radius.min((right - left) / 2.0).min((bottom - top) / 2.0).max(0.0);
+pub fn rounded_rect_polyline(
+    left: f32,
+    top: f32,
+    right: f32,
+    bottom: f32,
+    radius: f32,
+    steps: usize,
+) -> Vec<PointF> {
+    let r = radius
+        .min((right - left) / 2.0)
+        .min((bottom - top) / 2.0)
+        .max(0.0);
     let steps = steps.max(2);
     let mut pts = Vec::new();
     let corners = [
@@ -159,7 +179,11 @@ pub fn canvas_bounds(
     let mut top = win.top.min(iy.floor() as i32);
     let mut bottom = win.bottom.max((iy + target_h).ceil() as i32);
     if side_dock {
-        let pad_y = (((w.y - i.y).abs().max((w.y + w.height - i.y - i.height).abs())) / 7.0).ceil() as i32;
+        let pad_y = (((w.y - i.y)
+            .abs()
+            .max((w.y + w.height - i.y - i.height).abs()))
+            / 7.0)
+            .ceil() as i32;
         top -= pad_y;
         bottom += pad_y;
     }
@@ -190,7 +214,9 @@ pub fn canvas_bounds(
 mod tests {
     use super::*;
 
-    fn approx(a: f32, b: f32) -> bool { (a - b).abs() < 0.02 }
+    fn approx(a: f32, b: f32) -> bool {
+        (a - b).abs() < 0.02
+    }
 
     #[test]
     fn p0_is_identity_for_bottom_target() {

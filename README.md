@@ -1,0 +1,217 @@
+# Lumen Dock
+
+> Windows 桌面窗口最小化 / 恢复 Genie 动画引擎 —— 纯 Rust 原生实现，不依赖 WebView2、不常驻 GPU 设备，按需捕获、按需渲染、动画结束后立即释放临时资源。
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?logo=windows&logoColor=white)](#环境要求)
+[![Rust](https://img.shields.io/badge/Rust-2021%20edition-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Status](https://img.shields.io/badge/status-P2--C%20CONDITIONAL%20PASS-yellow)](#项目状态)
+
+**仓库：** [SorenLorn/Genie](https://github.com/SorenLorn/Genie)
+
+---
+
+## 目录
+
+- [项目简介](#项目简介)
+- [核心特性](#核心特性)
+- [系统架构](#系统架构)
+- [仓库结构](#仓库结构)
+- [环境要求](#环境要求)
+- [构建](#构建)
+- [使用](#使用)
+- [测试与验证](#测试与验证)
+- [性能与资源](#性能与资源)
+- [文档](#文档)
+- [项目状态](#项目状态)
+- [贡献](#贡献)
+- [许可证](#许可证)
+
+---
+
+## 项目简介
+
+**Lumen Dock** 为 Windows 桌面带来类似 macOS 的「Genie」最小化 / 恢复动画：
+
+- 通过注入目标进程的 Hook DLL，在窗口最小化/恢复时捕获窗口画面并同步交接给守护进程；
+- 守护进程以 CPU 光栅器将窗口画面按 Genie 网格变形绘制到分层幽灵窗口（`UpdateLayeredWindow`），并驱动 60Hz 动画；
+- 任务栏图标位置由独立的短生命周期 **UIA Helper** 进程解析（AppId 优先的唯一性匹配），守护进程本身**不直接依赖 UIA / COM Runtime**。
+
+设计目标：严格的行为安全边界、可预测的资源生命周期，以及稳定的空闲资源占用。
+
+## 核心特性
+
+- **最小化 / 恢复 Genie 动画**：Hook 在应用最小化时直接写入共享内存快照，恢复时由守护进程 `PrintWindow` 重捕获，默认动画时长 350ms。
+- **纯 CPU 渲染（R0 路线）**：无 D3D11 / DirectComposition 常驻设备，无 WebView2；稳态动画期间 CPU 光栅占主导，提交通过 `UpdateLayeredWindow` 完成。
+- **字节级一致的渲染器**：CPU-1 光栅优化（边方程精确预计算、对齐 `u32` 像素搬运、bbox 局部清屏）与原参考实现逐字节一致。
+- **隔离的 UIA 任务栏定位**：`lumen-uia-helper.exe` 一次性进程 + 裸管道 LDUH v1 帧协议，AppId → 标题 → 进程 stem 三层唯一性匹配，失败安全（`Ambiguous` / `Unresolved` 不产生 `target_x`）。
+- **资源预算控制**：空闲稳态句柄、线程、Private Bytes、Private Working Set、CPU 均满足 P0 预算（见[性能与资源](#性能与资源)）。
+- **安全与回收**：每请求独立 Job Object（`KILL_ON_JOB_CLOSE` + `ActiveProcessLimit=1`）、2s 硬超时、PID + 创建时间身份校验、失败回滚与 cloak 恢复。
+
+## 系统架构
+
+```mermaid
+flowchart LR
+    App[目标应用窗口] -- "ShowWindow / SetWindowPlacement / CloseWindow<br/>Hook (lumen_hook.dll)" --> Hook
+    Hook -- "共享内存快照 + 事件" --> Daemon[lumendockd.exe]
+    Daemon -- "capture / 重捕获" --> App
+    Daemon -- "UIA 查询请求 (LDUH v1)" --> Scheduler[uia_scheduler]
+    Scheduler -- "Job Object + 管道 IPC" --> Helper[lumen-uia-helper.exe]
+    Helper -- "AppId 优先唯一性解析" --> Taskbar[Shell_TrayWnd]
+    Helper -- "target_x / button_rect" --> Scheduler
+    Daemon -- "CPU 光栅 + UpdateLayeredWindow" --> Ghost[分层幽灵窗口]
+    Daemon -- "uncloak / 恢复 transitions / done" --> Hook
+```
+
+**进程与职责：**
+
+| 进程 / 模块 | 说明 |
+| :--- | :--- |
+| `lumendockd.exe` | 守护进程：消息循环、快照管理、CPU 光栅渲染、任务栏目标缓存与调度、回滚与退出清理。 |
+| `lumen_hook.dll` | 注入目标进程的 Hook DLL：挂钩窗口显示/位置/关闭/消息函数，cloak/uncloak 握手与共享内存快照写入。 |
+| `lumen-uia-helper.exe` | 独立一次性 UIA Helper：短生命周期 COM/UIA 查询，只读定位任务栏按钮，不调用 InvokePattern，不执行点击/窗口操作。 |
+| `lumen-test-app.exe` | 测试用标准 Win32 窗口，用于 E2E 与资源验证。 |
+
+## 仓库结构
+
+```text
+.
+├── Cargo.toml                     # Rust workspace
+├── crates/
+│   ├── daemon/                    # lumendockd：守护进程 + 渲染器 + 快照调度
+│   ├── hook/                      # lumen-hook：注入 DLL
+│   ├── protocol/                  # lumen-protocol：快照头 / IPC 基础类型
+│   ├── geometry/                  # lumen-geometry：Genie 网格几何
+│   ├── uia-helper/                # lumen-uia-helper：隔离的 UIA 查询进程
+│   ├── uia-helper-protocol/       # LDUH v1 帧协议与校验
+│   └── test-app/                  # lumen-test-app：测试窗口
+├── docs/                          # 各阶段设计、预算、实验与验收报告
+├── experiments/                   # 历史 Spike 实验（DComp、UIA Helper 等）
+├── scripts/                       # E2E、资源、捕获、崩溃等自动化脚本
+└── README.md
+```
+
+## 环境要求
+
+- **操作系统**：Windows 10 / 11 x64（当前验收环境为 Windows 11，单屏 1920×1080 @ 96 DPI）
+- **Rust 工具链**：稳定版 Rust，edition 2021，Windows MSVC 目标
+- **脚本运行**：Python 3.10+（仅用于 `scripts/` 下的自动化测试与采样）
+- 无需 WebView2、无需 GPU 设备
+
+## 构建
+
+```powershell
+# 构建全部 Release 产物
+cargo build --release --workspace
+```
+
+产物位于 `target/release/`：
+
+| 产物 | 对应 crate |
+| :--- | :--- |
+| `lumendockd.exe` | `crates/daemon` |
+| `lumen_hook.dll` | `crates/hook` |
+| `lumen-uia-helper.exe` | `crates/uia-helper` |
+| `lumen-test-app.exe` | `crates/test-app` |
+
+## 使用
+
+`lumendockd.exe` 提供以下子命令（`--help` 查看完整用法）：
+
+```text
+probe
+capture-test --hwnd 0x... | --title <title> | --class <class> [--iters N] [--out file.bmp]
+uia-test     --hwnd 0x... | --title <title> | --class <class>
+inject       --pid <pid> | --explorer | --foreground --dll <path>
+daemon       [--inject-explorer] [--inject-pid <pid>]... [--hook-dll <path>]
+             [--duration-ms N] [--tiles N] [--metrics <csv>] [--g2]
+```
+
+**示例：**
+
+```powershell
+# 查看当前环境诊断信息
+.\target\release\lumendockd.exe probe
+
+# 直接测试真实任务栏目标定位（经独立 UIA Helper）
+.\target\release\lumendockd.exe uia-test --class Shell_TrayWnd
+
+# 启动守护进程并注入指定测试窗口
+.\target\release\lumendockd.exe daemon --inject-pid <PID> --hook-dll .\target\release\lumen_hook.dll
+
+# 注入 Explorer 以跟踪任务栏窗口
+.\target\release\lumendockd.exe daemon --inject-explorer --hook-dll .\target\release\lumen_hook.dll
+```
+
+`lumen-uia-helper.exe` 通常由守护进程通过管道调度：无参数时进入协议模式，读取一个 56 字节请求、输出一个 136 字节响应后退出；也提供 `uia-test` 手动诊断子命令。
+
+## 测试与验证
+
+**静态检查与单元测试：**
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
+```
+
+**真实 Windows E2E 与采样（需在交互式桌面会话运行）：**
+
+```powershell
+# 动画 E2E 与性能指标（输出 e2_metrics.csv / e2_results.json）
+python -X utf8 .\scripts\e2e_test.py --cycles 10 --dwell 0.8 --tiles 24 --duration-ms 350 --out .\target\p2c_final_delivery_evidence\perf_e2e
+
+# 真实任务栏 UIA 定位
+.\target\release\lumendockd.exe uia-test --class Shell_TrayWnd
+
+# Helper 布局与协议边界检查
+python .\scripts\check_uia_helper_layout.py
+```
+
+## 性能与资源
+
+P2-C 终局验收（2026-12-26）在最终 Release 二进制上的资源采样（600s 空闲等待 + 60s×1s 正式采样）：
+
+| 指标（正式 60s×1s 稳态） | 实测 | P0 预算 |
+| :--- | :---: | :---: |
+| 句柄（Handles） | 109 | ≤ 120 |
+| 线程（Threads） | 4 | ≤ 6 |
+| Private Bytes | 1.402 MB | ≤ 20 MB |
+| Private Working Set（PDH） | 0.449 MB | ≤ 15 MB |
+| 单核 CPU 平均 | 0.0% | ≤ 0.1% |
+| GDI / USER 对象 | 0 / 4 | 稳定 |
+| WebView2 子进程 | 无 | 无 |
+
+- 动画期间稳态光栅（`steady_raster`）p50 约 6.0–6.4ms；`steady_frame` p50 约 7.1ms；帧间隔 p50 约 17.0ms（≈59fps）。
+- 完整数据与判定见 [P2-C 终局验收与交付报告](docs/P2_C_FINAL_ACCEPTANCE_AND_DELIVERY_REPORT.md)。
+
+## 文档
+
+完整文档见 [docs/README.md](docs/README.md)（按 P0 / P1 / P2 阶段整理）。
+
+重点文档：
+
+- [P2-C 全项目终局验收与一次性交付报告](docs/P2_C_FINAL_ACCEPTANCE_AND_DELIVERY_REPORT.md)
+- [P0 性能预算与测量方案](docs/P0_PERFORMANCE_BUDGET.md)
+- [P2-C CPU 终局性能与验收报告](docs/P2_C_CPU_FINAL_PERFORMANCE_AND_ACCEPTANCE_REPORT.md)
+- [P2-B 任务栏定位报告](docs/P2_B_TASKBAR_TARGETING_REPORT.md)
+- [P2-A 最小化延迟报告](docs/P2_A_MINIMIZE_LATENCY_REPORT.md)
+- [P1-E4.1 UIA 生命周期架构 ADR](docs/P1_E4_1_UIA_LIFECYCLE_ARCHITECTURE_ADR.md)
+
+## 项目状态
+
+- **当前阶段**：P2-C 全项目终局验收 —— **CONDITIONAL PASS**（核心功能、安全边界、构建与真实 E2E 全部通过；空闲资源预算达标）。
+- **已终止路线**：GPU（D3D11 + DirectComposition）集成正式 **NO-GO**；Minimize 零拷贝正式 **NO-GO**。保留当前纯 CPU 渲染路线与现有所有权模型。
+- **已披露限制**：CPU R0 稳态单帧 p95 未达 P0 写作的 R1/R2 目标（需产品口径决策）；10,000 次动画 / 8 小时空闲 / Explorer 重启等长稳与环境矩阵项为 **NOT VERIFIED**。详见 [终局验收报告](docs/P2_C_FINAL_ACCEPTANCE_AND_DELIVERY_REPORT.md)。
+
+## 贡献
+
+欢迎通过 Issues / Pull Requests 参与改进。提交前请确保：
+
+1. `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --all-features -- -D warnings`、`cargo test --workspace` 全部通过；
+2. 不破坏协议、`SnapshotHeader`、Hook cloak 握手、渲染器逐字节一致等受保护边界；
+3. 不重新引入常驻 GPU 设备或 WebView2 依赖。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。

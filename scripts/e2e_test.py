@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P1 E2/E1 smoke harness: start test-app + daemon (hook injected into test-app),
 trigger minimize/restore via test-app messages, verify state and collect logs."""
-import argparse, ctypes, os, subprocess, sys, threading, time, json
+import argparse, ctypes, os, subprocess, sys, threading, time, json, re, csv
 from ctypes import wintypes
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -18,6 +18,8 @@ DWMWA_TRANSITIONS_FORCEDISABLED = 3
 
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 user32.PostMessageW.restype = wintypes.BOOL
+user32.SetCursorPos.argtypes = [ctypes.c_int, ctypes.c_int]
+user32.SetCursorPos.restype = wintypes.BOOL
 user32.IsIconic.argtypes = [wintypes.HWND]
 user32.IsIconic.restype = wintypes.BOOL
 user32.IsWindowVisible.argtypes = [wintypes.HWND]
@@ -104,6 +106,11 @@ def main():
     time.sleep(0.8)  # hook init thread + MinHook install
     print("daemon lines:", [l for l in list(reader.lines)][:5])
 
+    # Ensure the first non-taskbar trigger exercises the cache-miss/UIA-helper path
+    # rather than the cursor fast path.
+    user32.SetCursorPos(400, 300)
+    time.sleep(0.15)
+
     results = []
     def send_min():
         if args.trigger == "syscommand":
@@ -156,16 +163,82 @@ def main():
     except Exception: app.kill()
     reader.join(timeout=1)
 
-    summary = dict(cycles=len(results), all_iconic_min=all(r["iconic_min"] for r in results),
-                   all_not_iconic_rest=all(not r["iconic_rest"] for r in results),
-                   all_visible_rest=all(r["vis_rest"] for r in results),
-                   all_uncloaked_rest=all(r["cloak_rest"] == 0 for r in results),
-                   app_alive=all(r["app_alive"] for r in results),
-                   daemon_alive=all(r["daemon_alive"] for r in results))
+    # Parse daemon log/metrics so 10/10 is a real assertion, not just state printing.
+    log_lines = []
+    if os.path.exists(daemon_log):
+        log_lines = open(daemon_log, encoding="utf-8", errors="replace").read().splitlines()
+    resolved = [l for l in log_lines if l.startswith("UIA_RESOLVED ")]
+    anims = [l for l in log_lines if l.startswith("ANIM ")]
+    target_fails = [l for l in log_lines if "target_for failed: target_unresolved" in l]
+    helper_fails = [l for l in log_lines if "UIA_HELPER_FAIL" in l]
+
+    def tx(line):
+        m = re.search(r"\btarget_x=(-?\d+)", line)
+        return int(m.group(1)) if m else None
+
+    resolved_targets = [tx(l) for l in resolved]
+    anim_targets = [tx(l) for l in anims]
+    resolved_target = resolved_targets[-1] if resolved_targets else None
+    metrics_rows = []
+    if os.path.exists(metrics):
+        with open(metrics, encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                metrics_rows.append(row)
+    metrics_ok = sum(1 for r in metrics_rows if r.get("ok") == "1")
+    metrics_target_fail = sum(1 for r in metrics_rows if "target_fail:target_unresolved" in (r.get("note") or ""))
+
+    all_iconic_min = all(r["iconic_min"] for r in results)
+    all_not_iconic_rest = all(not r["iconic_rest"] for r in results)
+    all_visible_rest = all(r["vis_rest"] for r in results)
+    all_uncloaked_rest = all(r["cloak_rest"] == 0 for r in results)
+    app_alive = all(r["app_alive"] for r in results)
+    daemon_alive = all(r["daemon_alive"] for r in results)
+    all_anim_targets_match = resolved_target is not None and all(t == resolved_target for t in anim_targets)
+    expected_anim_min = max(0, 2 * len(results) - 2)
+    assertions_ok = (
+        len(results) == args.cycles
+        and all_iconic_min
+        and all_not_iconic_rest
+        and all_visible_rest
+        and all_uncloaked_rest
+        and app_alive
+        and daemon_alive
+        and len(resolved) >= 1
+        and len(set(resolved_targets)) <= 1
+        and resolved_target is not None
+        and all_anim_targets_match
+        and len(anim_targets) >= expected_anim_min
+        and len(helper_fails) == 0
+        and len(target_fails) <= 2
+        and (resolved_target == 960 or all(t != 960 for t in anim_targets))
+    )
+    summary = dict(
+        cycles=len(results),
+        all_iconic_min=all_iconic_min,
+        all_not_iconic_rest=all_not_iconic_rest,
+        all_visible_rest=all_visible_rest,
+        all_uncloaked_rest=all_uncloaked_rest,
+        app_alive=app_alive,
+        daemon_alive=daemon_alive,
+        uia_resolved_count=len(resolved),
+        resolved_target_x=resolved_target,
+        anim_count=len(anim_targets),
+        expected_anim_min=expected_anim_min,
+        all_anim_targets_match=all_anim_targets_match,
+        any_anim_960=any(t == 960 for t in anim_targets),
+        target_fail_count=len(target_fails),
+        helper_fail_count=len(helper_fails),
+        metrics_lines=len(metrics_rows),
+        metrics_ok_count=metrics_ok,
+        metrics_target_fail_count=metrics_target_fail,
+        assertions_ok=assertions_ok,
+    )
     print("SUMMARY", json.dumps(summary, ensure_ascii=False))
     open(os.path.join(args.out, "e2_results.json"), "w", encoding="utf-8").write(json.dumps(dict(results=results, summary=summary), indent=2, ensure_ascii=False))
-    if os.path.exists(metrics):
-        print("METRICS_LINES", sum(1 for _ in open(metrics, encoding="utf-8")))
+    if not assertions_ok:
+        print("E2E_ASSERTIONS_FAILED")
+        sys.exit(1)
+    print("E2E_ASSERTIONS_OK")
 
 if __name__ == "__main__":
     main()

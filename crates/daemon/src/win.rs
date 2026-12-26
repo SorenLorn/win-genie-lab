@@ -2,26 +2,28 @@
 #![allow(dead_code)]
 
 use lumen_protocol::RectI32;
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, RECT};
+use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, HWND, RECT};
 use windows_sys::Win32::Graphics::Dwm::{
     DwmFlush, DwmGetCompositionTimingInfo, DwmGetWindowAttribute, DwmSetWindowAttribute,
-    DWM_TIMING_INFO, DWMWA_CLOAK, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS,
-    DWMWA_TRANSITIONS_FORCEDISABLED,
+    DWMWA_CLOAK, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_TRANSITIONS_FORCEDISABLED,
+    DWM_TIMING_INFO,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    EnumDisplayMonitors, GetMonitorInfoW, MonitorFromRect, MonitorFromWindow, HMONITOR,
-    MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    GetMonitorInfoW, MonitorFromRect, MonitorFromWindow, HMONITOR, MONITORINFO,
+    MONITOR_DEFAULTTONEAREST,
 };
-use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
+use windows_sys::Win32::System::Diagnostics::Debug::WriteProcessMemory;
+use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows_sys::Win32::System::Memory::{
     VirtualAllocEx, VirtualFreeEx, MEM_COMMIT, MEM_RELEASE, PAGE_READWRITE,
 };
 use windows_sys::Win32::System::Threading::{
-    CreateRemoteThread, GetCurrentProcess, GetCurrentProcessId, OpenProcess, QueryFullProcessImageNameW,
-    WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION,
+    CreateRemoteThread, GetCurrentProcess, GetCurrentProcessId, GetProcessTimes, OpenProcess,
+    QueryFullProcessImageNameW, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION,
 };
-use windows_sys::Win32::System::Diagnostics::Debug::WriteProcessMemory;
-use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+use windows_sys::Win32::UI::HiDpi::{
+    GetDpiForWindow, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, FindWindowW, GetClassNameW, GetSystemMetrics, GetWindowLongPtrW, GetWindowRect,
     GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, GWL_EXSTYLE,
@@ -46,7 +48,12 @@ pub fn rect_from_win(rc: RECT) -> RectI32 {
 }
 
 pub fn win_from_rect(r: RectI32) -> RECT {
-    RECT { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+    RECT {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+    }
 }
 
 pub fn get_window_rect(hwnd: HWND) -> Option<RectI32> {
@@ -125,9 +132,38 @@ pub fn get_window_pid(hwnd: HWND) -> u32 {
     get_window_pid_tid(hwnd).0
 }
 
+/// Process creation time as a non-zero 64-bit FILETIME value. Used to bind a
+/// window's PID to one process instance so PID reuse cannot impersonate a target.
+pub fn get_process_creation_time(pid: u32) -> Option<u64> {
+    if pid == 0 {
+        return None;
+    }
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let mut creation: FILETIME = std::mem::zeroed();
+        let mut exit: FILETIME = std::mem::zeroed();
+        let mut kernel: FILETIME = std::mem::zeroed();
+        let mut user: FILETIME = std::mem::zeroed();
+        let ok = GetProcessTimes(h, &mut creation, &mut exit, &mut kernel, &mut user);
+        CloseHandle(h);
+        if ok == 0 {
+            return None;
+        }
+        let t = ((creation.dwHighDateTime as u64) << 32) | creation.dwLowDateTime as u64;
+        (t != 0).then_some(t)
+    }
+}
+
 pub fn get_window_dpi(hwnd: HWND) -> u32 {
     let dpi = unsafe { GetDpiForWindow(hwnd) };
-    if dpi == 0 { 96 } else { dpi }
+    if dpi == 0 {
+        96
+    } else {
+        dpi
+    }
 }
 
 pub fn virtual_screen_rect() -> RectI32 {
@@ -177,7 +213,11 @@ pub fn monitor_union_for_rect(rect: RectI32) -> RectI32 {
 pub fn find_taskbar() -> Option<HWND> {
     let class = to_wide("Shell_TrayWnd");
     let h = unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) };
-    if h.is_null() { None } else { Some(h) }
+    if h.is_null() {
+        None
+    } else {
+        Some(h)
+    }
 }
 
 pub fn find_secondary_taskbars() -> Vec<HWND> {
@@ -185,7 +225,8 @@ pub fn find_secondary_taskbars() -> Vec<HWND> {
     let class = to_wide("Shell_SecondaryTrayWnd");
     let mut cur = std::ptr::null_mut();
     loop {
-        let h = unsafe { FindWindowExW(std::ptr::null_mut(), cur, class.as_ptr(), std::ptr::null()) };
+        let h =
+            unsafe { FindWindowExW(std::ptr::null_mut(), cur, class.as_ptr(), std::ptr::null()) };
         if h.is_null() {
             break;
         }
@@ -251,7 +292,11 @@ pub fn get_cloaked(hwnd: HWND) -> Option<u32> {
             std::mem::size_of::<u32>() as u32,
         )
     };
-    if hr == 0 { Some(v) } else { None }
+    if hr == 0 {
+        Some(v)
+    } else {
+        None
+    }
 }
 
 pub fn dwm_flush() {
@@ -304,7 +349,7 @@ pub fn process_image_path(pid: u32) -> Option<String> {
 }
 
 pub fn find_explorer_pid() -> Option<u32> {
-    find_taskbar().map(|h| get_window_pid(h)).filter(|p| *p != 0)
+    find_taskbar().map(get_window_pid).filter(|p| *p != 0)
 }
 
 pub fn inject_dll(pid: u32, dll_path: &str) -> Result<(), String> {
@@ -313,6 +358,9 @@ pub fn inject_dll(pid: u32, dll_path: &str) -> Result<(), String> {
     }
     let wide = to_wide(dll_path);
     let dll_bytes = wide.len() * 2;
+    // Safety: `pid` is validated above; every handle returned by OpenProcess,
+    // VirtualAllocEx and CreateRemoteThread is null-checked and closed on the
+    // failure paths; the remote buffer holds the DLL path written by WriteProcessMemory.
     unsafe {
         let hproc = OpenProcess(
             windows_sys::Win32::System::Threading::PROCESS_CREATE_THREAD
@@ -324,32 +372,66 @@ pub fn inject_dll(pid: u32, dll_path: &str) -> Result<(), String> {
             pid,
         );
         if hproc.is_null() {
-            return Err(format!("OpenProcess({pid}) failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "OpenProcess({pid}) failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
-        let remote = VirtualAllocEx(hproc, std::ptr::null(), dll_bytes, MEM_COMMIT, PAGE_READWRITE);
+        let remote = VirtualAllocEx(
+            hproc,
+            std::ptr::null(),
+            dll_bytes,
+            MEM_COMMIT,
+            PAGE_READWRITE,
+        );
         if remote.is_null() {
             CloseHandle(hproc);
-            return Err(format!("VirtualAllocEx failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "VirtualAllocEx failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         let mut written = 0usize;
-        let ok = WriteProcessMemory(hproc, remote, wide.as_ptr() as *const core::ffi::c_void, dll_bytes, &mut written);
+        let ok = WriteProcessMemory(
+            hproc,
+            remote,
+            wide.as_ptr() as *const core::ffi::c_void,
+            dll_bytes,
+            &mut written,
+        );
         if ok == 0 {
             VirtualFreeEx(hproc, remote, 0, MEM_RELEASE);
             CloseHandle(hproc);
-            return Err(format!("WriteProcessMemory failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "WriteProcessMemory failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         let k32 = GetModuleHandleW(to_wide("kernel32.dll").as_ptr());
-        let load_lib = GetProcAddress(k32, b"LoadLibraryW\0".as_ptr() as *const u8);
+        let load_lib = GetProcAddress(k32, c"LoadLibraryW".as_ptr() as *const u8);
         let Some(load_lib) = load_lib else {
             VirtualFreeEx(hproc, remote, 0, MEM_RELEASE);
             CloseHandle(hproc);
             return Err("GetProcAddress(LoadLibraryW) failed".into());
         };
-        let thread = CreateRemoteThread(hproc, std::ptr::null(), 0, Some(std::mem::transmute(load_lib)), remote, 0, std::ptr::null_mut());
+        let start: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 =
+            std::mem::transmute(load_lib);
+        let thread = CreateRemoteThread(
+            hproc,
+            std::ptr::null(),
+            0,
+            Some(start),
+            remote,
+            0,
+            std::ptr::null_mut(),
+        );
         if thread.is_null() {
             VirtualFreeEx(hproc, remote, 0, MEM_RELEASE);
             CloseHandle(hproc);
-            return Err(format!("CreateRemoteThread failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "CreateRemoteThread failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         WaitForSingleObject(thread, 5000);
         CloseHandle(thread);

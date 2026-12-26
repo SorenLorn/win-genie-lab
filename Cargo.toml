@@ -6,6 +6,8 @@ members = [
     "crates/daemon",
     "crates/hook",
     "crates/test-app",
+    "crates/uia-helper-protocol",
+    "crates/uia-helper",
 ]
 
 [workspace.package]

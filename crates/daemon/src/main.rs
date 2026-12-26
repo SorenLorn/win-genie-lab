@@ -2,10 +2,10 @@
 mod capture;
 mod daemon;
 mod render;
-mod uia;
+mod uia_scheduler;
 mod win;
 
-use daemon::{DaemonConfig, cmd_capture_test, cmd_inject, cmd_probe, cmd_uia_invoke, cmd_uia_test, run_daemon};
+use daemon::{cmd_capture_test, cmd_inject, cmd_probe, cmd_uia_test, run_daemon, DaemonConfig};
 
 fn usage() {
     eprintln!(
@@ -14,7 +14,6 @@ fn usage() {
            probe\n\
            capture-test --hwnd 0x... | --title <title> | --class <class> [--iters N] [--out file.bmp]\n\
            uia-test --hwnd 0x... | --title <title> | --class <class>\n\
-           uia-invoke --hwnd 0x... | --title <title> | --class <class>\n\
            inject --pid <pid> | --explorer | --foreground --dll <path>\n\
            daemon [--inject-explorer] [--inject-pid <pid>]... [--hook-dll <path>] [--duration-ms N] [--tiles N] [--metrics <csv>] [--g2]\n"
     );
@@ -71,15 +70,36 @@ fn main() {
             let mut i = 1;
             while i < args.len() {
                 match args[i].as_str() {
-                    "--hwnd" if i + 1 < args.len() => { hwnd = Some(args[i + 1].clone()); i += 2; }
-                    "--title" if i + 1 < args.len() => { title = Some(args[i + 1].clone()); i += 2; }
-                    "--class" if i + 1 < args.len() => { class = Some(args[i + 1].clone()); i += 2; }
-                    "--iters" if i + 1 < args.len() => { iters = args[i + 1].parse().unwrap_or(1); i += 2; }
-                    "--out" if i + 1 < args.len() => { out = Some(args[i + 1].clone()); i += 2; }
+                    "--hwnd" if i + 1 < args.len() => {
+                        hwnd = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--title" if i + 1 < args.len() => {
+                        title = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--class" if i + 1 < args.len() => {
+                        class = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--iters" if i + 1 < args.len() => {
+                        iters = args[i + 1].parse().unwrap_or(1);
+                        i += 2;
+                    }
+                    "--out" if i + 1 < args.len() => {
+                        out = Some(args[i + 1].clone());
+                        i += 2;
+                    }
                     _ => i += 1,
                 }
             }
-            cmd_capture_test(hwnd.as_deref(), title.as_deref(), class.as_deref(), iters, out.as_deref())
+            cmd_capture_test(
+                hwnd.as_deref(),
+                title.as_deref(),
+                class.as_deref(),
+                iters,
+                out.as_deref(),
+            )
         }
         "uia-test" => {
             let mut hwnd = None;
@@ -88,28 +108,22 @@ fn main() {
             let mut i = 1;
             while i < args.len() {
                 match args[i].as_str() {
-                    "--hwnd" if i + 1 < args.len() => { hwnd = Some(args[i + 1].clone()); i += 2; }
-                    "--title" if i + 1 < args.len() => { title = Some(args[i + 1].clone()); i += 2; }
-                    "--class" if i + 1 < args.len() => { class = Some(args[i + 1].clone()); i += 2; }
+                    "--hwnd" if i + 1 < args.len() => {
+                        hwnd = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--title" if i + 1 < args.len() => {
+                        title = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--class" if i + 1 < args.len() => {
+                        class = Some(args[i + 1].clone());
+                        i += 2;
+                    }
                     _ => i += 1,
                 }
             }
             cmd_uia_test(hwnd.as_deref(), title.as_deref(), class.as_deref())
-        }
-        "uia-invoke" => {
-            let mut hwnd = None;
-            let mut title = None;
-            let mut class = None;
-            let mut i = 1;
-            while i < args.len() {
-                match args[i].as_str() {
-                    "--hwnd" if i + 1 < args.len() => { hwnd = Some(args[i + 1].clone()); i += 2; }
-                    "--title" if i + 1 < args.len() => { title = Some(args[i + 1].clone()); i += 2; }
-                    "--class" if i + 1 < args.len() => { class = Some(args[i + 1].clone()); i += 2; }
-                    _ => i += 1,
-                }
-            }
-            cmd_uia_invoke(hwnd.as_deref(), title.as_deref(), class.as_deref())
         }
         "daemon" | "run" => {
             let mut cfg = DaemonConfig {
@@ -124,16 +138,36 @@ fn main() {
             let mut i = 1;
             while i < args.len() {
                 match args[i].as_str() {
-                    "--inject-explorer" => { cfg.inject_explorer = true; i += 1; }
+                    "--inject-explorer" => {
+                        cfg.inject_explorer = true;
+                        i += 1;
+                    }
                     "--inject-pid" if i + 1 < args.len() => {
-                        if let Ok(p) = parse_u32(&args[i + 1]) { cfg.inject_pids.push(p); }
+                        if let Ok(p) = parse_u32(&args[i + 1]) {
+                            cfg.inject_pids.push(p);
+                        }
                         i += 2;
                     }
-                    "--hook-dll" if i + 1 < args.len() => { cfg.hook_dll = Some(args[i + 1].clone()); i += 2; }
-                    "--duration-ms" if i + 1 < args.len() => { cfg.duration_ms = args[i + 1].parse().unwrap_or(350.0); i += 2; }
-                    "--tiles" if i + 1 < args.len() => { cfg.tiles = args[i + 1].parse().unwrap_or(28); i += 2; }
-                    "--metrics" if i + 1 < args.len() => { cfg.metrics_path = Some(args[i + 1].clone()); i += 2; }
-                    "--g2" => { cfg.g1_gate = false; i += 1; }
+                    "--hook-dll" if i + 1 < args.len() => {
+                        cfg.hook_dll = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--duration-ms" if i + 1 < args.len() => {
+                        cfg.duration_ms = args[i + 1].parse().unwrap_or(350.0);
+                        i += 2;
+                    }
+                    "--tiles" if i + 1 < args.len() => {
+                        cfg.tiles = args[i + 1].parse().unwrap_or(28);
+                        i += 2;
+                    }
+                    "--metrics" if i + 1 < args.len() => {
+                        cfg.metrics_path = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--g2" => {
+                        cfg.g1_gate = false;
+                        i += 1;
+                    }
                     _ => i += 1,
                 }
             }

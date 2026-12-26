@@ -57,7 +57,7 @@ version = "0.1.0"
 dependencies = [
  "lumen-geometry",
  "lumen-protocol",
- "windows",
+ "uia-helper-protocol",
  "windows-sys",
 ]
 
@@ -151,6 +151,23 @@ name = "tracing-core"
 version = "0.1.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
+
+[[package]]
+name = "uia-helper"
+version = "0.1.0"
+dependencies = [
+ "lumen-protocol",
+ "uia-helper-protocol",
+ "windows",
+ "windows-sys",
+]
+
+[[package]]
+name = "uia-helper-protocol"
+version = "0.1.0"
+dependencies = [
+ "lumen-protocol",
+]
 
 [[package]]
 name = "unicode-ident"

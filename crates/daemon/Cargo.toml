@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 lumen-protocol = { path = "../protocol" }
 lumen-geometry = { path = "../geometry" }
+uia-helper-protocol = { path = "../uia-helper-protocol" }
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_UI_WindowsAndMessaging",
@@ -23,20 +24,14 @@ windows-sys = { version = "0.101", features = [
     "Win32_System_LibraryLoader",
     "Win32_System_SystemInformation",
     "Win32_System_Diagnostics_ToolHelp",
-    "Win32_Security",
-    "Win32_System_Memory",
-    "Win32_System_Performance",
     "Win32_System_Diagnostics_Debug",
+    "Win32_System_Performance",
+    "Win32_System_Memory",
+    "Win32_System_JobObjects",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_Security",
     "Win32_Storage_Xps",
+    "Win32_Storage_FileSystem",
     "Win32_UI_HiDpi",
-] }
-windows = { version = "0.101", features = [
-    "Win32_Foundation",
-    "Win32_Graphics_Direct2D",
-    "Win32_Graphics_Direct2D_Common",
-    "Win32_Graphics_Dxgi_Common",
-    "Win32_System_Com",
-    "Win32_UI_Accessibility",
-    "Win32_System_Variant",
-    "Win32_System_Ole",
 ] }

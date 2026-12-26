@@ -1,0 +1,40 @@
+[workspace]
+
+[package]
+name = "p2c1-dcomp-spike"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Standalone experiment project — NOT part of the product workspace.
+
+[[bin]]
+name = "p2c1-spike"
+path = "src/main.rs"
+
+[dependencies]
+lumen-geometry = { path = "../../crates/geometry" }
+lumen-protocol = { path = "../../crates/protocol" }
+windows = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_DirectComposition",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_System_ProcessStatus",
+] }
+
+[profile.release]
+opt-level = 2
+panic = "abort"

@@ -25,25 +25,56 @@ pub struct Snapshot {
     pub success: bool,
 }
 
-fn create_dib(hdc: HDC, w: i32, h: i32) -> Result<(windows_sys::Win32::Graphics::Gdi::HBITMAP, *mut core::ffi::c_void), String> {
+fn create_dib(
+    hdc: HDC,
+    w: i32,
+    h: i32,
+) -> Result<
+    (
+        windows_sys::Win32::Graphics::Gdi::HBITMAP,
+        *mut core::ffi::c_void,
+    ),
+    String,
+> {
     let mut bmi: BITMAPINFO = unsafe { std::mem::zeroed() };
-    bmi.bmiHeader.biSize = std::mem::size_of::<windows_sys::Win32::Graphics::Gdi::BITMAPINFOHEADER>() as u32;
+    bmi.bmiHeader.biSize =
+        std::mem::size_of::<windows_sys::Win32::Graphics::Gdi::BITMAPINFOHEADER>() as u32;
     bmi.bmiHeader.biWidth = w;
     bmi.bmiHeader.biHeight = -h; // top-down
     bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biBitCount = 32;
     bmi.bmiHeader.biCompression = BI_RGB;
     let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
-    let hbmp = unsafe { CreateDIBSection(hdc, &bmi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0) };
+    // Safety: `hdc` must be a valid DC handle; `bmi` is fully initialized before
+    // the call and `bits` is null-checked afterwards.
+    let hbmp = unsafe {
+        CreateDIBSection(
+            hdc,
+            &bmi,
+            DIB_RGB_COLORS,
+            &mut bits,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
     if hbmp.is_null() || bits.is_null() {
-        return Err(format!("CreateDIBSection({}x{}) failed: {}", w, h, std::io::Error::last_os_error()));
+        return Err(format!(
+            "CreateDIBSection({}x{}) failed: {}",
+            w,
+            h,
+            std::io::Error::last_os_error()
+        ));
     }
     Ok((hbmp, bits))
 }
 
 /// Captures a window using PrintWindow(PW_RENDERFULLCONTENT) into a snapshot aligned to
 /// the DWM extended-frame rect (same behavioral model as the MIT reference mod).
-pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Result<Snapshot, String> {
+pub fn capture_window(
+    hwnd: HWND,
+    ext_rect: RectI32,
+    raw_rect: RectI32,
+) -> Result<Snapshot, String> {
     let t0 = std::time::Instant::now();
     let w = ext_rect.width();
     let h = ext_rect.height();
@@ -53,10 +84,14 @@ pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Resul
         return Err(format!("invalid rects ext={ext_rect:?} raw={raw_rect:?}"));
     }
     let pixels = (w as i64) * (h as i64);
-    if pixels > MAX_SNAPSHOT_PIXELS as i64 || (raw_w as i64) * (raw_h as i64) > MAX_SNAPSHOT_PIXELS as i64 {
+    if pixels > MAX_SNAPSHOT_PIXELS as i64
+        || (raw_w as i64) * (raw_h as i64) > MAX_SNAPSHOT_PIXELS as i64
+    {
         return Err(format!("snapshot too large: {w}x{h} raw {raw_w}x{raw_h}"));
     }
 
+    // Safety: `hwnd` is validated by the caller; all DC/bitmap handles are
+    // null-checked and released on every exit path below.
     unsafe {
         let screen_dc = GetDC(std::ptr::null_mut());
         if screen_dc.is_null() {
@@ -79,7 +114,8 @@ pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Resul
         let pw_ok = PrintWindow(hwnd, mem_dc, PW_RENDERFULLCONTENT as _);
         GdiFlush();
         let ok = pw_ok != 0;
-        let raw_src = std::slice::from_raw_parts(bits as *const u8, (raw_w as usize) * (raw_h as usize) * 4);
+        let raw_src =
+            std::slice::from_raw_parts(bits as *const u8, (raw_w as usize) * (raw_h as usize) * 4);
         // Copy rawW x rawH into ext-rect snapshot, preserving premultiplied alpha as in reference.
         let offset_x = ext_rect.left - raw_rect.left;
         let offset_y = ext_rect.top - raw_rect.top;
@@ -98,7 +134,12 @@ pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Resul
                 }
                 let si = ((sy as usize) * (raw_w as usize) + sx as usize) * 4;
                 let di = ((y as usize) * (w as usize) + x as usize) * 4;
-                let p = u32::from_le_bytes([raw_src[si], raw_src[si + 1], raw_src[si + 2], raw_src[si + 3]]);
+                let p = u32::from_le_bytes([
+                    raw_src[si],
+                    raw_src[si + 1],
+                    raw_src[si + 2],
+                    raw_src[si + 3],
+                ]);
                 let a = (p >> 24) & 0xff;
                 in_bounds += 1;
                 if a == 0 {
@@ -124,7 +165,12 @@ pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Resul
                     }
                     let si = ((sy as usize) * (raw_w as usize) + sx as usize) * 4;
                     let di = ((y as usize) * (w as usize) + x as usize) * 4;
-                    let p = u32::from_le_bytes([raw_src[si], raw_src[si + 1], raw_src[si + 2], raw_src[si + 3]]);
+                    let p = u32::from_le_bytes([
+                        raw_src[si],
+                        raw_src[si + 1],
+                        raw_src[si + 2],
+                        raw_src[si + 3],
+                    ]);
                     if ((p >> 24) & 0xff) == 0 {
                         let opaque = 0xFF00_0000u32 | (p & 0x00FF_FFFF);
                         out[di..di + 4].copy_from_slice(&opaque.to_le_bytes());
@@ -153,7 +199,8 @@ pub fn capture_window(hwnd: HWND, ext_rect: RectI32, raw_rect: RectI32) -> Resul
 
 /// Captures whatever a PrintWindow call produces for a window, deriving rects from Win32/DWM.
 pub fn capture_window_auto(hwnd: HWND) -> Result<Snapshot, String> {
-    let raw = crate::win::get_window_rect(hwnd).ok_or_else(|| "GetWindowRect failed".to_string())?;
+    let raw =
+        crate::win::get_window_rect(hwnd).ok_or_else(|| "GetWindowRect failed".to_string())?;
     let ext = crate::win::get_extended_frame_rect(hwnd).unwrap_or(raw);
     capture_window(hwnd, ext, raw)
 }

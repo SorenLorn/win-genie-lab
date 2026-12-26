@@ -5,10 +5,9 @@
 
 use lumen_protocol::{
     done_event_name, first_frame_event_name, mapped_event_name, snapshot_section_name,
-    uncloak_event_name, uncloaked_event_name,
-    RectI32, SnapshotHeader, EVENT_KIND_MINIMIZE_BEGIN, EVENT_KIND_RESTORE_BEGIN,
-    FLAG_GATE_FIRST_FRAME, FLAG_WE_CLOAKED, MAX_SNAPSHOT_PIXELS, PROTOCOL_VERSION,
-    SNAPSHOT_HEADER_SIZE, SNAPSHOT_MAGIC,
+    uncloak_event_name, uncloaked_event_name, RectI32, SnapshotHeader, EVENT_KIND_MINIMIZE_BEGIN,
+    EVENT_KIND_RESTORE_BEGIN, FLAG_GATE_FIRST_FRAME, FLAG_WE_CLOAKED, MAX_SNAPSHOT_PIXELS,
+    PROTOCOL_VERSION, SNAPSHOT_HEADER_SIZE, SNAPSHOT_MAGIC,
 };
 use std::cell::Cell;
 use std::collections::HashSet;
@@ -16,19 +15,14 @@ use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicPtr, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use windows_sys::Win32::Foundation::{
-    CloseHandle, HANDLE, HWND, LPARAM, LRESULT, RECT, WPARAM,
-};
-
-#[allow(non_camel_case_types)]
-type BOOL = i32;
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{
     DwmGetWindowAttribute, DwmSetWindowAttribute, DWMWA_CLOAK, DWMWA_CLOAKED,
     DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_TRANSITIONS_FORCEDISABLED,
 };
 use windows_sys::Win32::Graphics::Gdi::{
     CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GdiFlush, GetDC, ReleaseDC,
-    SelectObject, BITMAPINFO, BI_RGB, DIB_RGB_COLORS, HDC,
+    SelectObject, BITMAPINFO, BI_RGB, DIB_RGB_COLORS,
 };
 use windows_sys::Win32::Storage::Xps::PrintWindow;
 use windows_sys::Win32::System::LibraryLoader::{
@@ -47,25 +41,31 @@ use windows_sys::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CloseWindow, DefWindowProcW, FindWindowW, GetAncestor, GetClassNameW, GetCursorPos,
-    GetWindowLongPtrW, GetWindowPlacement, GetWindowRect, GetWindowThreadProcessId, IsIconic,
-    IsWindow, IsWindowVisible, PostMessageW, RegisterWindowMessageW, SetWindowPlacement,
-    SetWindowPos, ShowWindow, ShowWindowAsync, GA_ROOT, GWL_EXSTYLE, GWL_STYLE, PW_RENDERFULLCONTENT,
-    SC_MINIMIZE, SC_RESTORE, SW_MINIMIZE, SW_RESTORE, SW_SHOWMINIMIZED, SW_SHOWMINNOACTIVE,
-    SW_SHOWNORMAL, WM_SYSCOMMAND, WINDOWPLACEMENT, WS_CHILD, WS_EX_TOOLWINDOW,
+    FindWindowW, GetAncestor, GetClassNameW, GetCursorPos, GetWindowLongPtrW, GetWindowPlacement,
+    GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, PostMessageW,
+    RegisterWindowMessageW, GA_ROOT, GWL_EXSTYLE, GWL_STYLE, PW_RENDERFULLCONTENT, SC_MINIMIZE,
+    SC_RESTORE, SW_MINIMIZE, SW_RESTORE, SW_SHOWMINIMIZED, SW_SHOWMINNOACTIVE, SW_SHOWNORMAL,
+    WINDOWPLACEMENT, WM_SYSCOMMAND, WS_CHILD, WS_EX_TOOLWINDOW,
 };
+
+/// Win32 `BOOL` return type (`i32`), used by hook callbacks and `DllMain`.
+type Bool = i32;
 
 const SYNCHRONIZE: u32 = 0x0010_0000;
 const EVENT_MODIFY_STATE: u32 = 0x0002;
 const DLL_PROCESS_ATTACH: u32 = 1;
-const GATE_MS: u32 = 80;
-const MAPPED_WAIT_MS: u32 = 120;
+// No first-frame gate on the hook thread any more: `first_frame` is still created and signalled
+// by the daemon, but the hook neither produces nor waits for it before `orig()`.
+// How long the cleanup thread keeps the section alive waiting for the daemon's `mapped`
+// acknowledgement. A timeout is not proof that the daemon never opened the section; it only
+// ends our own wait (see `cleanup_impl`).
+const MAPPED_WAIT_MS: u32 = 2000;
 const DONE_WAIT_MS: u32 = 5000;
 
-type ShowWindowFn = unsafe extern "system" fn(HWND, i32) -> BOOL;
-type SetWindowPlacementFn = unsafe extern "system" fn(HWND, *const WINDOWPLACEMENT) -> BOOL;
+type ShowWindowFn = unsafe extern "system" fn(HWND, i32) -> Bool;
+type SetWindowPlacementFn = unsafe extern "system" fn(HWND, *const WINDOWPLACEMENT) -> Bool;
 type DefWindowProcWFn = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT;
-type CloseWindowFn = unsafe extern "system" fn(HWND) -> BOOL;
+type CloseWindowFn = unsafe extern "system" fn(HWND) -> Bool;
 
 static SHOW_WINDOW_ORIG: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
 static SHOW_WINDOW_ASYNC_ORIG: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
@@ -98,6 +98,10 @@ fn wide(s: &str) -> Vec<u16> {
 /// not match the daemon's physical-pixel canvas on scaled displays (e.g. 125%).
 struct DpiAwareGuard(DPI_AWARENESS_CONTEXT);
 impl DpiAwareGuard {
+    /// # Safety
+    ///
+    /// No caller preconditions. The returned guard must be dropped to restore the
+    /// previous DPI awareness context for the calling thread.
     unsafe fn enter() -> Self {
         let prev = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         Self(prev)
@@ -113,6 +117,10 @@ impl Drop for DpiAwareGuard {
     }
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle; `attr` must be a valid `DWMWA_*` window
+/// attribute constant accepted by `DwmSetWindowAttribute`.
 unsafe fn set_attr_u32(hwnd: HWND, attr: i32, value: u32) {
     let v = value;
     let _ = DwmSetWindowAttribute(
@@ -123,6 +131,10 @@ unsafe fn set_attr_u32(hwnd: HWND, attr: i32, value: u32) {
     );
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process. An invalid
+/// handle makes the underlying calls fail, which is handled by the return value.
 unsafe fn get_ext_rect(hwnd: HWND) -> Option<RectI32> {
     let mut rc: RECT = std::mem::zeroed();
     let hr = DwmGetWindowAttribute(
@@ -142,6 +154,10 @@ unsafe fn get_ext_rect(hwnd: HWND) -> Option<RectI32> {
     }
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process. An invalid
+/// handle makes the underlying call fail, which is handled by the return value.
 unsafe fn get_raw_rect(hwnd: HWND) -> Option<RectI32> {
     let mut rc: RECT = std::mem::zeroed();
     if GetWindowRect(hwnd, &mut rc) != 0 && rc.right > rc.left && rc.bottom > rc.top {
@@ -151,6 +167,10 @@ unsafe fn get_raw_rect(hwnd: HWND) -> Option<RectI32> {
     }
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process. An invalid
+/// handle makes the underlying call fail, which is handled by the return value.
 unsafe fn is_cloaked(hwnd: HWND) -> Option<u32> {
     let mut v: u32 = 0;
     let hr = DwmGetWindowAttribute(
@@ -159,9 +179,16 @@ unsafe fn is_cloaked(hwnd: HWND) -> Option<u32> {
         &mut v as *mut u32 as *mut c_void,
         std::mem::size_of::<u32>() as u32,
     );
-    if hr == 0 { Some(v) } else { None }
+    if hr == 0 {
+        Some(v)
+    } else {
+        None
+    }
 }
 
+/// # Safety
+///
+/// No caller preconditions: the function performs only string comparisons.
 unsafe fn blocked_class(cls: &str) -> bool {
     if cls.is_empty() {
         return true;
@@ -187,6 +214,10 @@ unsafe fn blocked_class(cls: &str) -> bool {
     BLOCKED.iter().any(|b| cls.eq_ignore_ascii_case(b)) || cls.starts_with("Shell_")
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle or null; invalid handles are rejected by
+/// the internal `IsWindow` check before any attribute is read.
 unsafe fn window_eligible(hwnd: HWND, for_restore: bool) -> bool {
     if hwnd.is_null() || IsWindow(hwnd) == 0 {
         return false;
@@ -225,7 +256,10 @@ unsafe fn window_eligible(hwnd: HWND, for_restore: bool) -> bool {
         let mut wp: WINDOWPLACEMENT = std::mem::zeroed();
         wp.length = std::mem::size_of::<WINDOWPLACEMENT>() as u32;
         if GetWindowPlacement(hwnd, &mut wp) != 0 {
-            (wp.rcNormalPosition.right - wp.rcNormalPosition.left, wp.rcNormalPosition.bottom - wp.rcNormalPosition.top)
+            (
+                wp.rcNormalPosition.right - wp.rcNormalPosition.left,
+                wp.rcNormalPosition.bottom - wp.rcNormalPosition.top,
+            )
         } else {
             (0, 0)
         }
@@ -235,10 +269,7 @@ unsafe fn window_eligible(hwnd: HWND, for_restore: bool) -> bool {
             None => (0, 0),
         }
     };
-    if w_h.0 < 40 || w_h.1 < 40 {
-        return false;
-    }
-    true
+    !(w_h.0 < 40 || w_h.1 < 40)
 }
 
 fn create_event(name: &str) -> HANDLE {
@@ -250,18 +281,48 @@ fn open_event(name: &str) -> HANDLE {
     unsafe { OpenEventW(EVENT_MODIFY_STATE, 0, w.as_ptr()) }
 }
 
+/// Closes every non-null handle in `handles` exactly once. Used by the partial-creation failure
+/// paths so no event or section outlives a failed `begin_animation`.
+/// # Safety
+///
+/// Each element of `handles` must be a valid handle owned by the caller or null.
+/// Every non-null handle is closed exactly once.
+unsafe fn close_handles(handles: &[HANDLE]) {
+    for h in handles {
+        if !h.is_null() {
+            CloseHandle(*h);
+        }
+    }
+}
+
+/// A named file mapping created by the hook and consumed by the daemon.
+///
+/// Ownership is explicit: `create` returns a mapped view; `into_handle` unmaps the
+/// view and transfers the section handle to the cleanup path; `close` unmaps and
+/// closes both. There is intentionally no `Drop` implementation.
 struct SharedSection {
     handle: HANDLE,
+    view: windows_sys::Win32::System::Memory::MEMORY_MAPPED_VIEW_ADDRESS,
     ptr: *mut u8,
     size: usize,
 }
 
 impl SharedSection {
-    unsafe fn create(pid: u32, seq: u32, header: &SnapshotHeader, pixels: Option<&[u8]>) -> Option<Self> {
+    /// Creates the named section (header + pixel area) and keeps the view mapped so pixels can be
+    /// written straight into shared memory (single copy, no intermediate pixel Vec).
+    /// # Safety
+    ///
+    /// No caller preconditions: the total size is validated with `checked_add`, and
+    /// all Windows calls are null-checked before use.
+    unsafe fn create(
+        pid: u32,
+        seq: u32,
+        header: &SnapshotHeader,
+        pixel_bytes: usize,
+    ) -> Option<Self> {
         let name = snapshot_section_name(pid, seq);
         let wname = wide(&name);
-        let pixel_len = pixels.map(|p| p.len()).unwrap_or(0);
-        let size = SNAPSHOT_HEADER_SIZE + pixel_len;
+        let size = SNAPSHOT_HEADER_SIZE.checked_add(pixel_bytes)?;
         let h = CreateFileMappingW(
             -1isize as HANDLE,
             std::ptr::null(),
@@ -280,25 +341,77 @@ impl SharedSection {
         }
         let ptr = view.Value as *mut u8;
         std::ptr::write_unaligned(ptr as *mut SnapshotHeader, *header);
-        if let Some(pix) = pixels {
-            std::ptr::copy_nonoverlapping(pix.as_ptr(), ptr.add(SNAPSHOT_HEADER_SIZE), pix.len());
-        }
-        UnmapViewOfFile(view);
-        Some(Self { handle: h, ptr: std::ptr::null_mut(), size })
+        Some(Self {
+            handle: h,
+            view,
+            ptr,
+            size,
+        })
     }
-    unsafe fn close(self) {
+    /// # Safety
+    ///
+    /// `self` must be a `SharedSection` produced by `create` with a non-null view.
+    unsafe fn pixels_ptr(&self) -> *mut u8 {
+        self.ptr.add(SNAPSHOT_HEADER_SIZE)
+    }
+    /// # Safety
+    ///
+    /// `self.size` must be at least `SNAPSHOT_HEADER_SIZE` (enforced by `saturating_sub`).
+    unsafe fn pixel_len(&self) -> usize {
+        self.size.saturating_sub(SNAPSHOT_HEADER_SIZE)
+    }
+    /// Unmaps the view but hands the section handle to the caller; the mapping object must stay
+    /// alive until the daemon has opened and consumed it, so the handle is closed later by the
+    /// cleanup thread, never on the hook's critical path.
+    /// # Safety
+    ///
+    /// Consumes `self`. The caller takes ownership of the returned section handle and
+    /// must close it after the daemon has opened and consumed the section.
+    unsafe fn into_handle(mut self) -> HANDLE {
+        if !self.ptr.is_null() {
+            UnmapViewOfFile(self.view);
+            self.view.Value = std::ptr::null_mut();
+            self.ptr = std::ptr::null_mut();
+        }
+        self.handle
+    }
+    /// # Safety
+    ///
+    /// Consumes `self`; unmaps the view and closes the handle. Must be called at most
+    /// once for a given section.
+    unsafe fn close(mut self) {
+        if !self.ptr.is_null() {
+            UnmapViewOfFile(self.view);
+            self.view.Value = std::ptr::null_mut();
+            self.ptr = std::ptr::null_mut();
+        }
         if !self.handle.is_null() {
             CloseHandle(self.handle);
         }
     }
 }
 
-unsafe fn capture_to_bgra(hwnd: HWND, ext: RectI32, raw: RectI32) -> Option<(Vec<u8>, bool)> {
+/// Captures the window straight into `dst` (BGRA, top-down, `ext`-sized) so the frame never
+/// bounces through an intermediate `Vec`. Returns whether the alpha channel had to be forced
+/// opaque. Fails on any size/geometry/buffer mismatch.
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle. `dst` must point to a buffer of at least
+/// `dst_len` bytes; the function validates all sizes/geometry before writing and fails
+/// (returning `None`) on any mismatch, so no out-of-bounds access occurs on valid input.
+unsafe fn capture_into(
+    hwnd: HWND,
+    ext: RectI32,
+    raw: RectI32,
+    dst: *mut u8,
+    dst_len: usize,
+) -> Option<bool> {
     let w = ext.width();
     let h = ext.height();
     let raw_w = raw.width();
     let raw_h = raw.height();
-    if w <= 0 || h <= 0 || raw_w <= 0 || raw_h <= 0 {
+    if w <= 0 || h <= 0 || raw_w <= 0 || raw_h <= 0 || dst.is_null() {
         return None;
     }
     if (w as i64) * (h as i64) > MAX_SNAPSHOT_PIXELS as i64
@@ -306,21 +419,40 @@ unsafe fn capture_to_bgra(hwnd: HWND, ext: RectI32, raw: RectI32) -> Option<(Vec
     {
         return None;
     }
+    let need = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
+    if dst_len < need {
+        return None;
+    }
     let screen_dc = GetDC(std::ptr::null_mut());
-    if screen_dc.is_null() { return None; }
+    if screen_dc.is_null() {
+        return None;
+    }
     let mem_dc = CreateCompatibleDC(screen_dc);
-    if mem_dc.is_null() { ReleaseDC(std::ptr::null_mut(), screen_dc); return None; }
+    if mem_dc.is_null() {
+        ReleaseDC(std::ptr::null_mut(), screen_dc);
+        return None;
+    }
     let mut bmi: BITMAPINFO = std::mem::zeroed();
-    bmi.bmiHeader.biSize = std::mem::size_of::<windows_sys::Win32::Graphics::Gdi::BITMAPINFOHEADER>() as u32;
+    bmi.bmiHeader.biSize =
+        std::mem::size_of::<windows_sys::Win32::Graphics::Gdi::BITMAPINFOHEADER>() as u32;
     bmi.bmiHeader.biWidth = raw_w;
     bmi.bmiHeader.biHeight = -raw_h;
     bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biBitCount = 32;
     bmi.bmiHeader.biCompression = BI_RGB;
     let mut bits: *mut c_void = std::ptr::null_mut();
-    let hbmp = CreateDIBSection(screen_dc, &bmi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+    let hbmp = CreateDIBSection(
+        screen_dc,
+        &bmi,
+        DIB_RGB_COLORS,
+        &mut bits,
+        std::ptr::null_mut(),
+        0,
+    );
     if hbmp.is_null() || bits.is_null() {
-        if !hbmp.is_null() { DeleteObject(hbmp as _); }
+        if !hbmp.is_null() {
+            DeleteObject(hbmp as _);
+        }
         DeleteDC(mem_dc);
         ReleaseDC(std::ptr::null_mut(), screen_dc);
         return None;
@@ -328,56 +460,123 @@ unsafe fn capture_to_bgra(hwnd: HWND, ext: RectI32, raw: RectI32) -> Option<(Vec
     let old = SelectObject(mem_dc, hbmp as _);
     let _ok = PrintWindow(hwnd, mem_dc, PW_RENDERFULLCONTENT as _);
     GdiFlush();
-    let raw_src = std::slice::from_raw_parts(bits as *const u8, (raw_w as usize) * (raw_h as usize) * 4);
+
+    let src_stride = (raw_w as usize) * 4;
+    let src = bits as *const u8;
+    let dst_bytes = std::slice::from_raw_parts_mut(dst, need);
     let offset_x = ext.left - raw.left;
     let offset_y = ext.top - raw.top;
-    let mut out = vec![0u8; (w as usize) * (h as usize) * 4];
-    let mut in_bounds = 0u32;
-    let mut zero_alpha = 0u32;
-    for y in 0..h {
-        let sy = y + offset_y;
-        if sy < 0 || sy >= raw_h { continue; }
-        for x in 0..w {
-            let sx = x + offset_x;
-            if sx < 0 || sx >= raw_w { continue; }
-            let si = ((sy as usize) * (raw_w as usize) + sx as usize) * 4;
-            let di = ((y as usize) * (w as usize) + x as usize) * 4;
-            let p = u32::from_le_bytes([raw_src[si], raw_src[si + 1], raw_src[si + 2], raw_src[si + 3]]);
-            let a = (p >> 24) & 0xff;
-            in_bounds += 1;
-            if a == 0 { zero_alpha += 1; } else { out[di..di + 4].copy_from_slice(&p.to_le_bytes()); }
-        }
-    }
     let mut forced = false;
-    if in_bounds > 0 && zero_alpha * 2 > in_bounds {
-        forced = true;
+
+    if offset_x == 0 && offset_y == 0 && raw_w == w && raw_h == h {
+        // Fast path: one bulk copy, then a single alpha pass (+ at most one fix-up pass).
+        std::ptr::copy_nonoverlapping(src, dst, need);
+        let mut zero_alpha = 0usize;
+        let mut i = 3usize;
+        while i < need {
+            if dst_bytes[i] == 0 {
+                zero_alpha += 1;
+            }
+            i += 4;
+        }
+        if zero_alpha > 0 {
+            if zero_alpha * 2 > (w as usize) * (h as usize) {
+                forced = true;
+                let mut j = 3usize;
+                while j < need {
+                    if dst_bytes[j] == 0 {
+                        dst_bytes[j] = 0xFF;
+                    }
+                    j += 4;
+                }
+            } else {
+                // Same semantics as before: non-forced transparent pixels stay zeroed.
+                let mut j = 0usize;
+                while j < need {
+                    if dst_bytes[j + 3] == 0 {
+                        dst_bytes[j] = 0;
+                        dst_bytes[j + 1] = 0;
+                        dst_bytes[j + 2] = 0;
+                    }
+                    j += 4;
+                }
+            }
+        }
+    } else {
+        // Inset (border/shadow) path: out-of-bounds pixels stay transparent, in-bounds pixels are
+        // copied and, when alpha is mostly zero, forced opaque exactly as before.
+        dst_bytes.fill(0);
+        let mut in_bounds = 0usize;
+        let mut zero_alpha = 0usize;
         for y in 0..h {
             let sy = y + offset_y;
-            if sy < 0 || sy >= raw_h { continue; }
+            if sy < 0 || sy >= raw_h {
+                continue;
+            }
             for x in 0..w {
                 let sx = x + offset_x;
-                if sx < 0 || sx >= raw_w { continue; }
-                let si = ((sy as usize) * (raw_w as usize) + sx as usize) * 4;
+                if sx < 0 || sx >= raw_w {
+                    continue;
+                }
+                let si = (sy as usize) * src_stride + (sx as usize) * 4;
                 let di = ((y as usize) * (w as usize) + x as usize) * 4;
-                let p = u32::from_le_bytes([raw_src[si], raw_src[si + 1], raw_src[si + 2], raw_src[si + 3]]);
-                if ((p >> 24) & 0xff) == 0 {
-                    let opaque = 0xFF00_0000u32 | (p & 0x00FF_FFFF);
-                    out[di..di + 4].copy_from_slice(&opaque.to_le_bytes());
+                let p = u32::from_le_bytes([
+                    *src.add(si),
+                    *src.add(si + 1),
+                    *src.add(si + 2),
+                    *src.add(si + 3),
+                ]);
+                in_bounds += 1;
+                if (p >> 24) & 0xff == 0 {
+                    zero_alpha += 1;
+                } else {
+                    dst_bytes[di..di + 4].copy_from_slice(&p.to_le_bytes());
+                }
+            }
+        }
+        if in_bounds > 0 && zero_alpha * 2 > in_bounds {
+            forced = true;
+            for y in 0..h {
+                let sy = y + offset_y;
+                if sy < 0 || sy >= raw_h {
+                    continue;
+                }
+                for x in 0..w {
+                    let sx = x + offset_x;
+                    if sx < 0 || sx >= raw_w {
+                        continue;
+                    }
+                    let si = (sy as usize) * src_stride + (sx as usize) * 4;
+                    let di = ((y as usize) * (w as usize) + x as usize) * 4;
+                    let p = u32::from_le_bytes([
+                        *src.add(si),
+                        *src.add(si + 1),
+                        *src.add(si + 2),
+                        *src.add(si + 3),
+                    ]);
+                    if ((p >> 24) & 0xff) == 0 {
+                        let opaque = 0xFF00_0000u32 | (p & 0x00FF_FFFF);
+                        dst_bytes[di..di + 4].copy_from_slice(&opaque.to_le_bytes());
+                    }
                 }
             }
         }
     }
+
     SelectObject(mem_dc, old);
     DeleteObject(hbmp as _);
     DeleteDC(mem_dc);
     ReleaseDC(std::ptr::null_mut(), screen_dc);
-    Some((out, forced))
+    Some(forced)
 }
 
 struct DoneHandles {
     done: HANDLE,
     uncloak: HANDLE,
     uncloaked: HANDLE,
+    mapped: HANDLE,
+    first_frame: HANDLE,
+    section: HANDLE,
 }
 
 struct CleanupData {
@@ -387,10 +586,18 @@ struct CleanupData {
     done_event: HANDLE,
     uncloak_event: HANDLE,
     uncloaked_event: HANDLE,
+    mapped_event: HANDLE,
+    first_frame_event: HANDLE,
+    section_handle: HANDLE,
     daemon_proc: HANDLE,
 }
 
 /// Waits for `ev` while also watching the daemon process. Returns true only if `ev` was signaled.
+///
+/// # Safety
+///
+/// `ev` may be null (rejected immediately); `proc` may be null (single-wait path).
+/// Both must be valid handles when non-null.
 unsafe fn wait_event_or_daemon(ev: HANDLE, proc: HANDLE, timeout: u32) -> bool {
     if ev.is_null() {
         return false;
@@ -403,37 +610,71 @@ unsafe fn wait_event_or_daemon(ev: HANDLE, proc: HANDLE, timeout: u32) -> bool {
     }
 }
 
-unsafe extern "system" fn cleanup_thread(param: *mut c_void) -> u32 {
+/// Releases everything `begin_animation` handed over. Runs off the hook thread (`wait == true`);
+/// the only `wait == false` caller is a failed `CreateThread`, where the hook thread must not
+/// block and the window state is rolled back locally right away.
+///
+/// Section handle ownership: the daemon signals `mapped` only after it has opened, mapped and
+/// copied the section, so on that signal our handle is no longer needed. Closing our own handle
+/// can never invalidate a view the daemon already holds (the section object stays alive while any
+/// handle or view references it). A bounded wait that times out is therefore not proof that the
+/// daemon never opened the section — worst case the daemon's later `OpenFileMappingW` fails and
+/// the animation is dropped; it can never produce a torn read.
+///
+/// # Safety
+///
+/// `param` must be a pointer produced by `Box::into_raw` for a `CleanupData`. The
+/// function takes ownership of the box and frees it; the caller must not use or free
+/// it afterwards.
+unsafe fn cleanup_impl(param: *mut c_void, wait: bool) -> u32 {
     let data = Box::from_raw(param as *mut CleanupData);
     let hwnd = data.hwnd as HWND;
-    let mut daemon_alive = true;
-    if data.is_restore && data.we_cloaked {
-        if wait_event_or_daemon(data.uncloak_event, data.daemon_proc, DONE_WAIT_MS) {
-            // DWM cloak must be cleared by the window-owning process (cross-process set returns E_ACCESSDENIED).
-            if IsWindow(hwnd) != 0 {
-                set_attr_u32(hwnd, DWMWA_CLOAK, 0);
+    let mut daemon_alive = wait;
+
+    if wait {
+        if data.is_restore && data.we_cloaked {
+            // Restore: the uncloak handshake comes first. The daemon has already opened the
+            // section, captured and presented frame 0 before it asks for the uncloak.
+            if wait_event_or_daemon(data.uncloak_event, data.daemon_proc, DONE_WAIT_MS) {
+                // DWM cloak must be cleared by the window-owning process (cross-process set returns E_ACCESSDENIED).
+                if IsWindow(hwnd) != 0 {
+                    set_attr_u32(hwnd, DWMWA_CLOAK, 0);
+                }
+                if !data.uncloaked_event.is_null() {
+                    SetEvent(data.uncloaked_event);
+                }
+            } else {
+                daemon_alive = false;
             }
-            if !data.uncloaked_event.is_null() {
-                SetEvent(data.uncloaked_event);
-            }
-        } else {
-            daemon_alive = false;
+        } else if !data.mapped_event.is_null() {
+            // Minimize (and app-cloaked restore): hold the section until the daemon acknowledges
+            // that it consumed it. Bounded: the wait only limits how long we keep our handle.
+            let _ = wait_event_or_daemon(data.mapped_event, data.daemon_proc, MAPPED_WAIT_MS);
         }
     }
-    if daemon_alive {
-        if !wait_event_or_daemon(data.done_event, data.daemon_proc, DONE_WAIT_MS) {
-            daemon_alive = false;
-        }
+
+    close_handles(&[
+        data.section_handle,
+        data.mapped_event,
+        data.uncloak_event,
+        data.uncloaked_event,
+    ]);
+
+    if wait
+        && daemon_alive
+        && !wait_event_or_daemon(data.done_event, data.daemon_proc, DONE_WAIT_MS)
+    {
+        daemon_alive = false;
     }
+
     if IsWindow(hwnd) != 0 {
         if !daemon_alive && data.we_cloaked {
             set_attr_u32(hwnd, DWMWA_CLOAK, 0);
         }
         set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
     }
-    if !data.done_event.is_null() { CloseHandle(data.done_event); }
-    if !data.uncloak_event.is_null() { CloseHandle(data.uncloak_event); }
-    if !data.uncloaked_event.is_null() { CloseHandle(data.uncloaked_event); }
+    // Closed last: the daemon may still use the first-frame / done events until the animation ends.
+    close_handles(&[data.first_frame_event, data.done_event]);
     if let Ok(mut set) = in_flight().lock() {
         set.remove(&data.hwnd);
     }
@@ -441,6 +682,19 @@ unsafe extern "system" fn cleanup_thread(param: *mut c_void) -> u32 {
     0
 }
 
+/// # Safety
+///
+/// Called as a thread start routine via `CreateThread`. `param` is the `*mut CleanupData`
+/// produced by `Box::into_raw` in `start_cleanup`; ownership transfers to this thread.
+unsafe extern "system" fn cleanup_thread(param: *mut c_void) -> u32 {
+    cleanup_impl(param, true)
+}
+
+/// # Safety
+///
+/// `hwnd` must be a valid window handle. `handles` must contain valid handles (or
+/// null) owned by the caller; ownership of the section handle transfers to the
+/// cleanup thread.
 unsafe fn start_cleanup(hwnd: HWND, is_restore: bool, we_cloaked: bool, handles: DoneHandles) {
     let data = Box::new(CleanupData {
         hwnd: hwnd as isize,
@@ -449,41 +703,53 @@ unsafe fn start_cleanup(hwnd: HWND, is_restore: bool, we_cloaked: bool, handles:
         done_event: handles.done,
         uncloak_event: handles.uncloak,
         uncloaked_event: handles.uncloaked,
+        mapped_event: handles.mapped,
+        first_frame_event: handles.first_frame,
+        section_handle: handles.section,
         daemon_proc: DAEMON_PROC.load(Ordering::SeqCst) as HANDLE,
     });
     let ptr = Box::into_raw(data) as *mut c_void;
-    let th = CreateThread(std::ptr::null(), 0, Some(cleanup_thread), ptr, 0, std::ptr::null_mut());
+    let th = CreateThread(
+        std::ptr::null(),
+        0,
+        Some(cleanup_thread),
+        ptr,
+        0,
+        std::ptr::null_mut(),
+    );
     if th.is_null() {
-        let _ = cleanup_thread(ptr);
+        // No thread: release here instead of blocking the hook thread on any wait.
+        cleanup_impl(ptr, false);
     } else {
         CloseHandle(th);
     }
 }
 
-fn no_handles() -> DoneHandles {
-    DoneHandles { done: std::ptr::null_mut(), uncloak: std::ptr::null_mut(), uncloaked: std::ptr::null_mut() }
-}
-
-/// Sends a minimize/restore event and optionally waits for first frame.
-/// Returns (ok, DoneHandles).
+/// Sends a minimize/restore event to the daemon.
+///
+/// The snapshot (minimize) is written straight into the shared section and the daemon is
+/// notified with `PostMessageW`; the hook thread returns right afterwards and never waits for the
+/// mapping acknowledgement or for the first frame. Every handle created here is handed to the
+/// caller through `DoneHandles`, or closed here if anything fails.
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle.
 unsafe fn begin_animation(
     hwnd: HWND,
     is_restore: bool,
     we_cloaked: bool,
     gate_first_frame: bool,
-) -> (bool, DoneHandles) {
+) -> Option<DoneHandles> {
     let daemon_hwnd = DAEMON_HWND.load(Ordering::SeqCst) as HWND;
     let msg = HOOK_MSG.load(Ordering::Relaxed);
     if daemon_hwnd.is_null() || msg == 0 {
-        return (false, no_handles());
+        return None;
     }
     let pid = GetCurrentProcessId();
     let tid = GetCurrentThreadId();
     let seq = SEQ.fetch_add(1, Ordering::Relaxed);
-    let ext = match get_ext_rect(hwnd) {
-        Some(r) => r,
-        None => return (false, no_handles()),
-    };
+    let ext = get_ext_rect(hwnd)?;
     let raw = get_raw_rect(hwnd).unwrap_or(ext);
     let (mut cx, mut cy) = (0i32, 0i32);
     let mut pt: windows_sys::Win32::Foundation::POINT = std::mem::zeroed();
@@ -493,84 +759,100 @@ unsafe fn begin_animation(
     }
     let dpi = {
         let d = GetDpiForWindow(hwnd);
-        if d == 0 { 96 } else { d }
+        if d == 0 {
+            96
+        } else {
+            d
+        }
     };
 
-    let mut header = SnapshotHeader::default();
-    header.magic = SNAPSHOT_MAGIC;
-    header.version = PROTOCOL_VERSION;
-    header.hwnd = hwnd as usize as u64;
-    header.rect = ext;
-    header.raw_rect = raw;
-    header.cursor_x = cx;
-    header.cursor_y = cy;
-    header.dpi = dpi;
-    header.source_pid = pid;
-    header.source_tid = tid;
-    header.seq = seq;
-    header.event_kind = if is_restore { EVENT_KIND_RESTORE_BEGIN } else { EVENT_KIND_MINIMIZE_BEGIN };
-    header.flags = (if gate_first_frame { FLAG_GATE_FIRST_FRAME } else { 0 })
-        | (if we_cloaked { FLAG_WE_CLOAKED } else { 0 });
+    let mut header = SnapshotHeader {
+        magic: SNAPSHOT_MAGIC,
+        version: PROTOCOL_VERSION,
+        hwnd: hwnd as usize as u64,
+        rect: ext,
+        raw_rect: raw,
+        cursor_x: cx,
+        cursor_y: cy,
+        dpi,
+        source_pid: pid,
+        source_tid: tid,
+        seq,
+        event_kind: if is_restore {
+            EVENT_KIND_RESTORE_BEGIN
+        } else {
+            EVENT_KIND_MINIMIZE_BEGIN
+        },
+        flags: (if gate_first_frame {
+            FLAG_GATE_FIRST_FRAME
+        } else {
+            0
+        }) | (if we_cloaked { FLAG_WE_CLOAKED } else { 0 }),
+        ..Default::default()
+    };
 
-    let mut pixels: Option<Vec<u8>> = None;
-    if !is_restore {
-        let (pix, _forced) = match capture_to_bgra(hwnd, ext, raw) {
-            Some(v) => v,
-            None => return (false, no_handles()),
-        };
-        header.width = ext.width() as u32;
-        header.height = ext.height() as u32;
+    // Size the pixel area before creating the section so the capture can write straight into it.
+    let pixel_bytes: usize = if is_restore {
+        0
+    } else {
+        let (w, h) = (ext.width(), ext.height());
+        if w <= 0 || h <= 0 || (w as i64) * (h as i64) > MAX_SNAPSHOT_PIXELS as i64 {
+            return None;
+        }
+        let bytes = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
+        header.width = w as u32;
+        header.height = h as u32;
         header.stride = header.width * 4;
-        pixels = Some(pix);
-    }
+        bytes
+    };
 
     let mapped_ev = create_event(&mapped_event_name(pid, seq));
     let ff_ev = create_event(&first_frame_event_name(pid, seq));
     let done_ev = create_event(&done_event_name(pid, seq));
     let uncloak_ev = create_event(&uncloak_event_name(pid, seq));
     let uncloaked_ev = create_event(&uncloaked_event_name(pid, seq));
-    if mapped_ev.is_null() || ff_ev.is_null() || done_ev.is_null() || uncloak_ev.is_null() || uncloaked_ev.is_null() {
-        if !mapped_ev.is_null() { CloseHandle(mapped_ev); }
-        if !ff_ev.is_null() { CloseHandle(ff_ev); }
-        if !done_ev.is_null() { CloseHandle(done_ev); }
-        if !uncloak_ev.is_null() { CloseHandle(uncloak_ev); }
-        if !uncloaked_ev.is_null() { CloseHandle(uncloaked_ev); }
-        return (false, no_handles());
+    let events = [mapped_ev, ff_ev, done_ev, uncloak_ev, uncloaked_ev];
+    if events.iter().any(|h| h.is_null()) {
+        close_handles(&events);
+        return None;
     }
 
-    let section = match SharedSection::create(pid, seq, &header, pixels.as_deref()) {
+    let section = match SharedSection::create(pid, seq, &header, pixel_bytes) {
         Some(s) => s,
         None => {
-            CloseHandle(mapped_ev);
-            CloseHandle(ff_ev);
-            CloseHandle(done_ev);
-            CloseHandle(uncloak_ev);
-            CloseHandle(uncloaked_ev);
-            return (false, no_handles());
+            close_handles(&events);
+            return None;
         }
     };
 
-    let posted = PostMessageW(daemon_hwnd, msg, seq as WPARAM, pid as LPARAM);
-    if posted == 0 {
+    if !is_restore {
+        // DIB pixels go straight into shared memory: no intermediate frame buffer, one copy.
+        if capture_into(hwnd, ext, raw, section.pixels_ptr(), section.pixel_len()).is_none() {
+            section.close();
+            close_handles(&events);
+            return None;
+        }
+    }
+
+    if PostMessageW(daemon_hwnd, msg, seq as WPARAM, pid as LPARAM) == 0 {
         section.close();
-        CloseHandle(mapped_ev);
-        CloseHandle(ff_ev);
-        CloseHandle(done_ev);
-        CloseHandle(uncloak_ev);
-        CloseHandle(uncloaked_ev);
-        return (false, no_handles());
+        close_handles(&events);
+        return None;
     }
-    // Wait for daemon to map the shared section, then close our handle.
-    WaitForSingleObject(mapped_ev, MAPPED_WAIT_MS);
-    section.close();
-    CloseHandle(mapped_ev);
-    if gate_first_frame {
-        WaitForSingleObject(ff_ev, GATE_MS);
-    }
-    CloseHandle(ff_ev);
-    (true, DoneHandles { done: done_ev, uncloak: uncloak_ev, uncloaked: uncloaked_ev })
+
+    Some(DoneHandles {
+        done: done_ev,
+        uncloak: uncloak_ev,
+        uncloaked: uncloaked_ev,
+        mapped: mapped_ev,
+        first_frame: ff_ev,
+        section: section.into_handle(),
+    })
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle.
 unsafe fn do_minimize_before_original(hwnd: HWND) -> Option<DoneHandles> {
     if DAEMON_HWND.load(Ordering::SeqCst) == 0 {
         return None;
@@ -585,20 +867,25 @@ unsafe fn do_minimize_before_original(hwnd: HWND) -> Option<DoneHandles> {
         }
     }
     set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 1);
-    let (ok, handles) = begin_animation(hwnd, false, false, true);
-    if !ok {
-        if IsWindow(hwnd) != 0 {
-            set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
+    let handles = match begin_animation(hwnd, false, false, true) {
+        Some(h) => h,
+        None => {
+            if IsWindow(hwnd) != 0 {
+                set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
+            }
+            if let Ok(mut set) = in_flight().lock() {
+                set.remove(&(hwnd as isize));
+            }
+            return None;
         }
-        if let Ok(mut set) = in_flight().lock() {
-            set.remove(&(hwnd as isize));
-        }
-        return None;
-    }
-    // Original call happens after we return; cleanup waits for daemon Done/process death.
+    };
+    // The hook thread stops here: `orig` runs next, cleanup owns every handle from now on.
     Some(handles)
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle.
 unsafe fn do_restore_before_original(hwnd: HWND) -> Option<bool> {
     if DAEMON_HWND.load(Ordering::SeqCst) == 0 {
         return None;
@@ -622,24 +909,36 @@ unsafe fn do_restore_before_original(hwnd: HWND) -> Option<bool> {
     Some(we_cloaked)
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle.
 unsafe fn finish_restore_event(hwnd: HWND, we_cloaked: bool) -> Option<DoneHandles> {
-    let (ok, handles) = begin_animation(hwnd, true, we_cloaked, false);
-    if !ok {
-        if IsWindow(hwnd) != 0 {
-            if we_cloaked { set_attr_u32(hwnd, DWMWA_CLOAK, 0); }
-            set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
+    let handles = match begin_animation(hwnd, true, we_cloaked, false) {
+        Some(h) => h,
+        None => {
+            if IsWindow(hwnd) != 0 {
+                if we_cloaked {
+                    set_attr_u32(hwnd, DWMWA_CLOAK, 0);
+                }
+                set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
+            }
+            if let Ok(mut set) = in_flight().lock() {
+                set.remove(&(hwnd as isize));
+            }
+            return None;
         }
-        if let Ok(mut set) = in_flight().lock() {
-            set.remove(&(hwnd as isize));
-        }
-        return None;
-    }
+    };
     Some(handles)
 }
 
+/// # Safety
+///
+/// `hwnd` must be a valid window handle.
 unsafe fn abort_restore_before_original(hwnd: HWND, we_cloaked: bool) {
     if IsWindow(hwnd) != 0 {
-        if we_cloaked { set_attr_u32(hwnd, DWMWA_CLOAK, 0); }
+        if we_cloaked {
+            set_attr_u32(hwnd, DWMWA_CLOAK, 0);
+        }
         set_attr_u32(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 0);
     }
     if let Ok(mut set) = in_flight().lock() {
@@ -651,9 +950,16 @@ unsafe fn abort_restore_before_original(hwnd: HWND, we_cloaked: bool) {
 // Hooks
 // ---------------------------------------------------------------------------
 
-unsafe extern "system" fn show_window_hook(hwnd: HWND, cmd: i32) -> BOOL {
+/// # Safety
+///
+/// Called by the Windows message dispatcher through the MinHook detour. `hwnd` must
+/// be a valid window handle; `cmd` is a `SW_*` show command as passed by the OS.
+unsafe extern "system" fn show_window_hook(hwnd: HWND, cmd: i32) -> Bool {
     let orig: ShowWindowFn = std::mem::transmute(SHOW_WINDOW_ORIG.load(Ordering::SeqCst));
-    if !INITIALIZED.load(Ordering::SeqCst) || DISABLED.load(Ordering::SeqCst) || IN_HOOK.with(|c| c.get()) {
+    if !INITIALIZED.load(Ordering::SeqCst)
+        || DISABLED.load(Ordering::SeqCst)
+        || IN_HOOK.with(|c| c.get())
+    {
         return orig(hwnd, cmd);
     }
     IN_HOOK.with(|c| c.set(true));
@@ -681,16 +987,23 @@ unsafe extern "system" fn show_window_hook(hwnd: HWND, cmd: i32) -> BOOL {
     res
 }
 
-unsafe extern "system" fn show_window_async_hook(hwnd: HWND, cmd: i32) -> BOOL {
+/// # Safety
+///
+/// Called by the Windows message dispatcher through the MinHook detour. `hwnd` must
+/// be a valid window handle; `cmd` is a `SW_*` show command as passed by the OS.
+unsafe extern "system" fn show_window_async_hook(hwnd: HWND, cmd: i32) -> Bool {
     let orig: ShowWindowFn = std::mem::transmute(SHOW_WINDOW_ASYNC_ORIG.load(Ordering::SeqCst));
-    if !INITIALIZED.load(Ordering::SeqCst) || DISABLED.load(Ordering::SeqCst) || IN_HOOK.with(|c| c.get()) {
+    if !INITIALIZED.load(Ordering::SeqCst)
+        || DISABLED.load(Ordering::SeqCst)
+        || IN_HOOK.with(|c| c.get())
+    {
         return orig(hwnd, cmd);
     }
     IN_HOOK.with(|c| c.set(true));
     let _dpi = DpiAwareGuard::enter();
     let mut cleanup: Option<DoneHandles> = None;
     if cmd == SW_MINIMIZE || cmd == SW_SHOWMINIMIZED || cmd == SW_SHOWMINNOACTIVE {
-        // Also called cross-process (e.g. Explorer/taskbar). capture_to_bgra uses PrintWindow,
+        // Also called cross-process (e.g. Explorer/taskbar). capture_into uses PrintWindow,
         // which works across processes while the target window is still visible.
         if let Some(handles) = do_minimize_before_original(hwnd) {
             cleanup = Some(handles);
@@ -713,15 +1026,30 @@ unsafe extern "system" fn show_window_async_hook(hwnd: HWND, cmd: i32) -> BOOL {
     res
 }
 
-unsafe extern "system" fn set_window_placement_hook(hwnd: HWND, lp: *const WINDOWPLACEMENT) -> BOOL {
-    let orig: SetWindowPlacementFn = std::mem::transmute(SET_WINDOW_PLACEMENT_ORIG.load(Ordering::SeqCst));
-    if !INITIALIZED.load(Ordering::SeqCst) || DISABLED.load(Ordering::SeqCst) || IN_HOOK.with(|c| c.get()) || lp.is_null() {
+/// # Safety
+///
+/// Called by the Windows message dispatcher through the MinHook detour. `hwnd` must
+/// be a valid window handle; `lp` may be null and is rejected internally.
+unsafe extern "system" fn set_window_placement_hook(
+    hwnd: HWND,
+    lp: *const WINDOWPLACEMENT,
+) -> Bool {
+    let orig: SetWindowPlacementFn =
+        std::mem::transmute(SET_WINDOW_PLACEMENT_ORIG.load(Ordering::SeqCst));
+    if !INITIALIZED.load(Ordering::SeqCst)
+        || DISABLED.load(Ordering::SeqCst)
+        || IN_HOOK.with(|c| c.get())
+        || lp.is_null()
+    {
         return orig(hwnd, lp);
     }
     IN_HOOK.with(|c| c.set(true));
     let _dpi = DpiAwareGuard::enter();
     let cmd = (*lp).showCmd;
-    if cmd == SW_MINIMIZE as u32 || cmd == SW_SHOWMINIMIZED as u32 || cmd == SW_SHOWMINNOACTIVE as u32 {
+    if cmd == SW_MINIMIZE as u32
+        || cmd == SW_SHOWMINIMIZED as u32
+        || cmd == SW_SHOWMINNOACTIVE as u32
+    {
         if let Some(handles) = do_minimize_before_original(hwnd) {
             let res = orig(hwnd, lp);
             start_cleanup(hwnd, false, false, handles);
@@ -743,9 +1071,16 @@ unsafe extern "system" fn set_window_placement_hook(hwnd: HWND, lp: *const WINDO
     res
 }
 
-unsafe extern "system" fn close_window_hook(hwnd: HWND) -> BOOL {
+/// # Safety
+///
+/// Called by the Windows message dispatcher through the MinHook detour. `hwnd` must
+/// be a valid window handle.
+unsafe extern "system" fn close_window_hook(hwnd: HWND) -> Bool {
     let orig: CloseWindowFn = std::mem::transmute(CLOSE_WINDOW_ORIG.load(Ordering::SeqCst));
-    if !INITIALIZED.load(Ordering::SeqCst) || DISABLED.load(Ordering::SeqCst) || IN_HOOK.with(|c| c.get()) {
+    if !INITIALIZED.load(Ordering::SeqCst)
+        || DISABLED.load(Ordering::SeqCst)
+        || IN_HOOK.with(|c| c.get())
+    {
         return orig(hwnd);
     }
     IN_HOOK.with(|c| c.set(true));
@@ -762,9 +1097,21 @@ unsafe extern "system" fn close_window_hook(hwnd: HWND) -> BOOL {
     res
 }
 
-unsafe extern "system" fn def_window_proc_hook(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+/// # Safety
+///
+/// Called by the Windows message dispatcher through the MinHook detour. `hwnd` must
+/// be a valid window handle; `msg`, `wparam` and `lparam` are as provided by the OS.
+unsafe extern "system" fn def_window_proc_hook(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
     let orig: DefWindowProcWFn = std::mem::transmute(DEF_WINDOW_PROC_ORIG.load(Ordering::SeqCst));
-    if !INITIALIZED.load(Ordering::SeqCst) || DISABLED.load(Ordering::SeqCst) || IN_HOOK.with(|c| c.get()) {
+    if !INITIALIZED.load(Ordering::SeqCst)
+        || DISABLED.load(Ordering::SeqCst)
+        || IN_HOOK.with(|c| c.get())
+    {
         return orig(hwnd, msg, wparam, lparam);
     }
     if msg == WM_SYSCOMMAND {
@@ -803,22 +1150,19 @@ unsafe extern "system" fn def_window_proc_hook(hwnd: HWND, msg: u32, wparam: WPA
 // Initialization
 // ---------------------------------------------------------------------------
 
+/// # Safety
+///
+/// No caller preconditions; performs internal DLL initialization only.
 unsafe fn install_hooks() -> bool {
     let user32 = GetModuleHandleW(wide("user32.dll").as_ptr());
     if user32.is_null() {
         return false;
     }
     let mut hooks: Vec<(&str, *mut c_void, *mut c_void, *mut AtomicPtr<c_void>)> = Vec::new();
-    fn addr_of(user32: *mut c_void, name: &str) -> Option<*mut c_void> {
-        unsafe {
-            let p = GetProcAddress(user32, name.as_ptr());
-            p.map(|f| f as *const () as *mut c_void)
-        }
-    }
     // GetProcAddress returns FARPROC; names need NUL-terminated bytes.
-    let mut get = |name: &str| -> Option<*mut c_void> {
+    let get = |name: &str| -> Option<*mut c_void> {
         let cname = format!("{name}\0");
-        let p = GetProcAddress(user32, cname.as_ptr() as *const u8);
+        let p = GetProcAddress(user32, cname.as_ptr());
         p.map(|f| f as *const () as *mut c_void)
     };
     let sw = get("ShowWindow");
@@ -826,7 +1170,6 @@ unsafe fn install_hooks() -> bool {
     let swp = get("SetWindowPlacement");
     let dwp = get("DefWindowProcW");
     let cw = get("CloseWindow");
-    let _ = addr_of;
     let mut ok = true;
     macro_rules! hook_one {
         ($addr:expr, $detour:expr, $orig:ident) => {
@@ -835,7 +1178,9 @@ unsafe fn install_hooks() -> bool {
                     Ok(orig) => {
                         $orig.store(orig as *mut c_void, Ordering::SeqCst);
                     }
-                    Err(_) => { ok = false; }
+                    Err(_) => {
+                        ok = false;
+                    }
                 }
             }
         };
@@ -852,6 +1197,9 @@ unsafe fn install_hooks() -> bool {
     ok
 }
 
+/// # Safety
+///
+/// Called as a thread start routine via `CreateThread`; `_param` is ignored.
 unsafe extern "system" fn init_thread(_param: *mut c_void) -> u32 {
     // Give the loader a moment to finish DllMain/loader lock.
     Sleep(30);
@@ -904,11 +1252,26 @@ unsafe extern "system" fn init_thread(_param: *mut c_void) -> u32 {
     }
 }
 
+/// # Safety
+///
+/// Called by the Windows loader with the module instance handle, reason, and reserved pointer.
+/// The function only passes `hinst` to `DisableThreadLibraryCalls` and spawns the init thread.
 #[no_mangle]
-pub unsafe extern "system" fn DllMain(hinst: *mut c_void, reason: u32, _reserved: *mut c_void) -> BOOL {
+pub unsafe extern "system" fn DllMain(
+    hinst: *mut c_void,
+    reason: u32,
+    _reserved: *mut c_void,
+) -> Bool {
     if reason == DLL_PROCESS_ATTACH {
         DisableThreadLibraryCalls(hinst);
-        let _ = CreateThread(std::ptr::null(), 0, Some(init_thread), std::ptr::null_mut(), 0, std::ptr::null_mut());
+        let _ = CreateThread(
+            std::ptr::null(),
+            0,
+            Some(init_thread),
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+        );
     }
     1
 }

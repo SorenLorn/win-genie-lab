@@ -7,12 +7,11 @@ use crate::render::{self, FrameSource, RenderOptions};
 use crate::win;
 use lumen_protocol::{
     done_event_name, first_frame_event_name, mapped_event_name, snapshot_section_name,
-    uncloak_event_name, uncloaked_event_name,
-    HookEvent, RectI32, SnapshotHeader, EVENT_KIND_MINIMIZE_BEGIN, EVENT_KIND_RESTORE_BEGIN,
-    EVENT_MAGIC, FLAG_WE_CLOAKED, MAX_SNAPSHOT_PIXELS, PROTOCOL_VERSION, SNAPSHOT_HEADER_SIZE,
-    SNAPSHOT_MAGIC,
+    uncloak_event_name, uncloaked_event_name, HookEvent, RectI32, SnapshotHeader,
+    EVENT_KIND_RESTORE_BEGIN, EVENT_MAGIC, FLAG_WE_CLOAKED, MAX_SNAPSHOT_PIXELS, PROTOCOL_VERSION,
+    SNAPSHOT_HEADER_SIZE, SNAPSHOT_MAGIC,
 };
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -23,25 +22,37 @@ use windows_sys::Win32::System::Memory::{
     MapViewOfFile, OpenFileMappingW, UnmapViewOfFile, FILE_MAP_READ,
 };
 use windows_sys::Win32::System::Threading::{
-    OpenEventW, SetEvent, EVENT_MODIFY_STATE,
+    OpenEventW, SetEvent, WaitForSingleObject, EVENT_MODIFY_STATE,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW, PostMessageW,
-    PostQuitMessage, RegisterClassW, RegisterWindowMessageW, TranslateMessage, MSG, WNDCLASSW,
-    WM_CLOSE, WM_DESTROY, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW, PostQuitMessage,
+    RegisterClassW, RegisterWindowMessageW, TranslateMessage, MSG, WM_CLOSE, WM_DESTROY, WNDCLASSW,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 const DAEMON_CLASS: &str = "LumenDockDaemonWnd";
 const DAEMON_TITLE: &str = "LumenDockDaemon";
 
 static HOOK_EVENT_MSG: AtomicU32 = AtomicU32::new(0);
-static EVENT_SENDER: OnceLock<Mutex<Option<mpsc::Sender<(u32, u32)>>>> = OnceLock::new();
+/// Sender for `(pid, seq)` hook events delivered from the daemon window procedure.
+type EventSender = mpsc::Sender<(u32, u32)>;
+static EVENT_SENDER: OnceLock<Mutex<Option<EventSender>>> = OnceLock::new();
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
-unsafe extern "system" fn daemon_wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+/// # Safety
+///
+/// Called by the Windows message dispatcher for the daemon's hidden window.
+/// `hwnd` is the window handle; `msg`, `wparam` and `lparam` are as provided by
+/// the OS and are only forwarded to `DefWindowProcW` or used as event payloads.
+unsafe extern "system" fn daemon_wndproc(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
     let hook_msg = HOOK_EVENT_MSG.load(Ordering::Relaxed);
     if hook_msg != 0 && msg == hook_msg {
         let seq = wparam as u32;
@@ -81,22 +92,33 @@ pub struct DaemonConfig {
 fn open_snapshot(pid: u32, seq: u32) -> Result<(SnapshotHeader, Vec<u8>, HookEvent), String> {
     let name = snapshot_section_name(pid, seq);
     let wname = wide(&name);
+    // Safety: `wname` is a valid NUL-terminated name; the returned mapping handle
+    // and view are null-checked and unmapped/closed on every exit path below.
     unsafe {
         let hmap = OpenFileMappingW(FILE_MAP_READ, 0, wname.as_ptr());
         if hmap.is_null() {
-            return Err(format!("OpenFileMappingW({name}) failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "OpenFileMappingW({name}) failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         let view = MapViewOfFile(hmap, FILE_MAP_READ, 0, 0, 0);
         if view.Value.is_null() {
             CloseHandle(hmap);
-            return Err(format!("MapViewOfFile({name}) failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "MapViewOfFile({name}) failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         let base = view.Value as *const u8;
         let header = std::ptr::read_unaligned(base as *const SnapshotHeader);
         if header.magic != SNAPSHOT_MAGIC || header.version != PROTOCOL_VERSION {
             UnmapViewOfFile(view);
             CloseHandle(hmap);
-            return Err(format!("bad snapshot header magic/version: {:#x}/{}", header.magic, header.version));
+            return Err(format!(
+                "bad snapshot header magic/version: {:#x}/{}",
+                header.magic, header.version
+            ));
         }
         let mut pixels = Vec::new();
         if header.width > 0 && header.height > 0 {
@@ -153,41 +175,140 @@ fn signal_named_event(name: &str) {
 
 fn open_named_event(name: &str) -> HANDLE {
     let w = wide(name);
-    unsafe {
-        let h = OpenEventW(EVENT_MODIFY_STATE | 0x0010_0000, 0, w.as_ptr());
-        h
-    }
+    unsafe { OpenEventW(EVENT_MODIFY_STATE | 0x0010_0000, 0, w.as_ptr()) }
 }
 
-fn uia_cache() -> &'static Mutex<HashMap<isize, i32>> {
-    static CACHE: OnceLock<Mutex<HashMap<isize, i32>>> = OnceLock::new();
+const UIA_CACHE_TTL_MS: u64 = 60_000;
+const UIA_CACHE_MAX: usize = 64;
+
+#[derive(Clone, Copy)]
+struct CacheEntry {
+    x: i32,
+    pid: u32,
+    create_time: u64,
+    taskbar_hwnd: isize,
+    taskbar_rect: RectI32,
+    at_ms: u64,
+}
+
+/// Grouped cache-entry fields written by the cursor fast path or an async UIA
+/// lookup. Keeps the write sites and `cache_insert_locked` parameter list readable.
+#[derive(Clone, Copy)]
+pub(crate) struct CacheWrite {
+    pub(crate) hwnd: isize,
+    pub(crate) x: i32,
+    pub(crate) pid: u32,
+    pub(crate) create_time: u64,
+    pub(crate) taskbar_hwnd: isize,
+    pub(crate) taskbar_rect: RectI32,
+}
+
+/// Shared monotonic clock: must match the scheduler's timestamps so cache TTL and
+/// async result ordering (`cache_put_lookup_result`) are comparable.
+fn now_ms() -> u64 {
+    crate::uia_scheduler::monotonic_now_ms()
+}
+
+fn uia_cache() -> &'static Mutex<HashMap<isize, CacheEntry>> {
+    static CACHE: OnceLock<Mutex<HashMap<isize, CacheEntry>>> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn uia_inflight() -> &'static Mutex<HashSet<isize>> {
-    static SET: OnceLock<Mutex<HashSet<isize>>> = OnceLock::new();
-    SET.get_or_init(|| Mutex::new(HashSet::new()))
+fn cache_entry_valid(
+    entry: &CacheEntry,
+    pid: u32,
+    create_time: u64,
+    taskbar_hwnd: isize,
+    taskbar_rect: RectI32,
+    now: u64,
+) -> bool {
+    entry.pid == pid
+        && entry.create_time == create_time
+        && entry.taskbar_hwnd == taskbar_hwnd
+        && entry.taskbar_rect == taskbar_rect
+        && now.saturating_sub(entry.at_ms) <= UIA_CACHE_TTL_MS
 }
 
-fn spawn_uia_lookup(hwnd_raw: u64, tray_raw: isize, mon_right: i32) {
-    let key = hwnd_raw as isize;
-    if let Ok(mut set) = uia_inflight().lock() {
-        if !set.insert(key) { return; }
+fn cache_get(
+    hwnd: isize,
+    pid: u32,
+    create_time: u64,
+    taskbar_hwnd: isize,
+    taskbar_rect: RectI32,
+    now: u64,
+) -> Option<i32> {
+    let mut cache = uia_cache().lock().ok()?;
+    let entry = *cache.get(&hwnd)?;
+    if !cache_entry_valid(&entry, pid, create_time, taskbar_hwnd, taskbar_rect, now) {
+        cache.remove(&hwnd);
+        return None;
     }
-    std::thread::spawn(move || {
-        let hwnd = hwnd_raw as HWND;
-        let tray = tray_raw as HWND;
-        let res = crate::uia::lookup_taskbar_button(tray, hwnd, mon_right);
-        if let Some(x) = res.target_x {
-            if let Ok(mut cache) = uia_cache().lock() {
-                cache.insert(key, x);
-            }
-            println!("UIA_RESOLVED hwnd=0x{:X} target_x={} elapsed_ms={:.2}", hwnd_raw, x, res.elapsed_ms);
-        } else {
-            println!("UIA_EMPTY hwnd=0x{:X} elapsed_ms={:.2} err={:?}", hwnd_raw, res.elapsed_ms, res.error);
+    Some(entry.x)
+}
+
+fn cache_insert_locked(cache: &mut HashMap<isize, CacheEntry>, write: CacheWrite, at_ms: u64) {
+    if !cache.contains_key(&write.hwnd) && cache.len() >= UIA_CACHE_MAX {
+        if let Some(oldest) = cache.iter().min_by_key(|(_, e)| e.at_ms).map(|(k, _)| *k) {
+            cache.remove(&oldest);
         }
-        if let Ok(mut set) = uia_inflight().lock() { set.remove(&key); }
-    });
+    }
+    cache.insert(
+        write.hwnd,
+        CacheEntry {
+            x: write.x,
+            pid: write.pid,
+            create_time: write.create_time,
+            taskbar_hwnd: write.taskbar_hwnd,
+            taskbar_rect: write.taskbar_rect,
+            at_ms,
+        },
+    );
+}
+
+fn cache_put(
+    hwnd: isize,
+    x: i32,
+    pid: u32,
+    create_time: u64,
+    taskbar_hwnd: isize,
+    taskbar_rect: RectI32,
+    now: u64,
+) {
+    if let Ok(mut cache) = uia_cache().lock() {
+        cache_insert_locked(
+            &mut cache,
+            CacheWrite {
+                hwnd,
+                x,
+                pid,
+                create_time,
+                taskbar_hwnd,
+                taskbar_rect,
+            },
+            now,
+        );
+    }
+}
+
+/// Async helper result insertion used by the UIA supervisor. Never overwrites a cache
+/// entry written after the lookup started (e.g. cursor fast path during query).
+pub(crate) fn cache_put_lookup_result(
+    write: CacheWrite,
+    query_started_at_ms: u64,
+    completed_at_ms: u64,
+) -> bool {
+    let Ok(mut cache) = uia_cache().lock() else {
+        return false;
+    };
+    if let Some(existing) = cache.get(&write.hwnd) {
+        // Equal timestamps also count as a newer/competing write (e.g. cursor fast path
+        // in the same millisecond); never overwrite it with an older async lookup.
+        if existing.at_ms >= query_started_at_ms {
+            return false;
+        }
+    }
+    cache_insert_locked(&mut cache, write, completed_at_ms);
+    true
 }
 
 fn target_for(header: &SnapshotHeader) -> Result<(RectI32, i32, i32), String> {
@@ -201,19 +322,48 @@ fn target_for(header: &SnapshotHeader) -> Result<(RectI32, i32, i32), String> {
         && header.cursor_x <= tb_rect.right
         && header.cursor_y >= tb_rect.top
         && header.cursor_y <= tb_rect.bottom;
+    let key = header.hwnd as isize;
+    let target_hwnd = header.hwnd as usize as HWND;
+    let target_pid = win::get_window_pid(target_hwnd);
+    let target_create_time = win::get_process_creation_time(target_pid).unwrap_or(0);
+    if target_pid == 0 || target_create_time == 0 {
+        return Err("target_identity_unavailable".to_string());
+    }
     let target_x = if inside_taskbar {
-        if let Ok(mut cache) = uia_cache().lock() {
-            cache.insert(header.hwnd as isize, header.cursor_x);
-        }
+        // Cursor fast path: the click position on the taskbar is the target; remember it.
+        cache_put(
+            key,
+            header.cursor_x,
+            target_pid,
+            target_create_time,
+            tb as isize,
+            tb_rect,
+            now_ms(),
+        );
         header.cursor_x
     } else {
-        let cached = uia_cache().lock().ok().and_then(|c| c.get(&(header.hwnd as isize)).copied());
-        match cached {
+        match cache_get(
+            key,
+            target_pid,
+            target_create_time,
+            tb as isize,
+            tb_rect,
+            now_ms(),
+        ) {
             Some(x) => x,
             None => {
-                // Fast fallback target; refine asynchronously via UIA cache for next animation.
-                spawn_uia_lookup(header.hwnd, tb as isize, mon.right);
-                tb_rect.center_x()
+                // No reliable target yet: resolve asynchronously via the isolated UIA
+                // helper and fail safely. Never guess the taskbar midpoint; handle_event
+                // rolls back cloak and transitions and signals `done` via rollback_event.
+                crate::uia_scheduler::request_lookup(
+                    header.hwnd,
+                    tb as usize as u64,
+                    tb_rect,
+                    header.rect,
+                    target_pid,
+                    target_create_time,
+                );
+                return Err("target_unresolved".to_string());
             }
         }
     };
@@ -248,12 +398,30 @@ fn append_metrics(path: &Option<String>, line: &str) {
             if new_file {
                 let _ = writeln!(
                     f,
-                    "time,seq,kind,hwnd,pid,capture_ms,setup_ms,total_ms,first_frame_ms,frames_req,frames_pres,frames_deg,render_p50,render_p95,render_max,interval_p50,interval_p95,interval_max,dropped,canvas_w,canvas_h,ok,note"
+                    "time,seq,kind,hwnd,pid,capture_ms,setup_ms,total_ms,first_frame_ms,frames_req,frames_pres,frames_deg,render_p50,render_p95,render_max,interval_p50,interval_p95,interval_max,dropped,canvas_w,canvas_h,ok,note,steady_n,first_raster_ms,first_submit_ms,first_dwmflush_ms,first_total_ms,steady_raster_p50,steady_raster_p95,steady_raster_max,steady_submit_p50,steady_submit_p95,steady_submit_max,steady_frame_p50,steady_frame_p95,steady_frame_max,steady_int_p50,steady_int_p95,steady_int_max"
                 );
             }
             let _ = writeln!(f, "{line}");
         }
     }
+}
+
+/// Failure cleanup for an event that will not be rendered: clears DWM cloak via the
+/// window-owning Hook (cross-process DWMWA_CLOAK is denied), resets forced transition
+/// disabling and signals `done` so the Hook's cleanup thread can release its resources.
+fn rollback_event(hwnd: HWND, pid: u32, seq: u32, we_cloaked: bool) {
+    if we_cloaked {
+        signal_named_event(&uncloak_event_name(pid, seq));
+        let ack = open_named_event(&uncloaked_event_name(pid, seq));
+        if !ack.is_null() {
+            unsafe {
+                WaitForSingleObject(ack, 150);
+                CloseHandle(ack);
+            }
+        }
+    }
+    win::set_transitions_disabled(hwnd, false);
+    signal_named_event(&done_event_name(pid, seq));
 }
 
 fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
@@ -266,7 +434,10 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("[worker] open_snapshot({pid},{seq}) failed: {e}");
-            append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},0,0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,{e}"));
+            append_metrics(
+                &cfg.metrics_path,
+                &format!("{now_iso},{seq},0,0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,{e}"),
+            );
             return;
         }
     };
@@ -276,14 +447,20 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
     if hwnd.is_null() || !win::is_window(hwnd) {
         eprintln!("[worker] invalid hwnd {:#x} seq={seq}", header.hwnd);
         signal_named_event(&done_event_name(pid, seq));
-        append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},{},0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,invalid_hwnd", header.event_kind));
+        append_metrics(
+            &cfg.metrics_path,
+            &format!(
+                "{now_iso},{seq},{},0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,invalid_hwnd",
+                header.event_kind
+            ),
+        );
         return;
     }
     let is_restore = ev.kind == EVENT_KIND_RESTORE_BEGIN;
     let we_cloaked = (ev.flags & FLAG_WE_CLOAKED) != 0;
 
     let mut capture_ms = 0.0f64;
-    let mut source: FrameSource;
+    let source: FrameSource;
     if is_restore {
         // For restore the Hook has already restored the target while cloaked (or app-cloaked).
         // ShowWindowAsync may still be queued in the target thread; wait briefly for non-iconic.
@@ -305,15 +482,11 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
                 if !snap.success {
                     eprintln!("[worker] restore capture failed (PrintWindow=0) seq={seq}");
                 }
-                source = FrameSource::from_snapshot(&snap);
+                source = FrameSource::from_snapshot(snap);
             }
             Err(e) => {
                 eprintln!("[worker] restore capture error: {e}");
-                if we_cloaked {
-                    win::set_cloak(hwnd, false);
-                }
-                win::set_transitions_disabled(hwnd, false);
-                signal_named_event(&done_event_name(pid, seq));
+                rollback_event(hwnd, pid, seq, we_cloaked);
                 append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},{},0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,capture_fail:{e}", ev.kind));
                 return;
             }
@@ -333,23 +506,21 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
     }
     if !source.rect.is_valid() || source.width == 0 || source.height == 0 {
         eprintln!("[worker] empty snapshot for seq={seq}");
-        if we_cloaked {
-            win::set_cloak(hwnd, false);
-        }
-        win::set_transitions_disabled(hwnd, false);
-        signal_named_event(&done_event_name(pid, seq));
-        append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},{},0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,empty_snapshot", ev.kind));
+        rollback_event(hwnd, pid, seq, we_cloaked);
+        append_metrics(
+            &cfg.metrics_path,
+            &format!(
+                "{now_iso},{seq},{},0,{pid},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,empty_snapshot",
+                ev.kind
+            ),
+        );
         return;
     }
     let (target_rect, _tw, _th) = match target_for(&header) {
         Ok(t) => t,
         Err(e) => {
             eprintln!("[worker] target_for failed: {e}");
-            if we_cloaked {
-                win::set_cloak(hwnd, false);
-            }
-            win::set_transitions_disabled(hwnd, false);
-            signal_named_event(&done_event_name(pid, seq));
+            rollback_event(hwnd, pid, seq, we_cloaked);
             append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},{},0,{pid},{capture_ms:.2},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,target_fail:{e}", ev.kind));
             return;
         }
@@ -370,21 +541,53 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
         dpi_scale: header.dpi.max(72) as f32 / 96.0,
         monitor_union: mon_union,
         restore_transitions: true,
-        first_frame_event: if ff_event.is_null() { None } else { Some(ff_event) },
-        done_event: if done_event.is_null() { None } else { Some(done_event) },
-        uncloak_event: if uncloak_event.is_null() { None } else { Some(uncloak_event) },
-        uncloaked_event: if uncloaked_event.is_null() { None } else { Some(uncloaked_event) },
+        first_frame_event: if ff_event.is_null() {
+            None
+        } else {
+            Some(ff_event)
+        },
+        done_event: if done_event.is_null() {
+            None
+        } else {
+            Some(done_event)
+        },
+        uncloak_event: if uncloak_event.is_null() {
+            None
+        } else {
+            Some(uncloak_event)
+        },
+        uncloaked_event: if uncloaked_event.is_null() {
+            None
+        } else {
+            Some(uncloaked_event)
+        },
     };
     let res = render::render_genie(&source, &opts);
-    if !ff_event.is_null() { unsafe { CloseHandle(ff_event); } }
-    if !done_event.is_null() { unsafe { CloseHandle(done_event); } }
-    if !uncloak_event.is_null() { unsafe { CloseHandle(uncloak_event); } }
-    if !uncloaked_event.is_null() { unsafe { CloseHandle(uncloaked_event); } }
+    if !ff_event.is_null() {
+        unsafe {
+            CloseHandle(ff_event);
+        }
+    }
+    if !done_event.is_null() {
+        unsafe {
+            CloseHandle(done_event);
+        }
+    }
+    if !uncloak_event.is_null() {
+        unsafe {
+            CloseHandle(uncloak_event);
+        }
+    }
+    if !uncloaked_event.is_null() {
+        unsafe {
+            CloseHandle(uncloaked_event);
+        }
+    }
     let worker_total = t_event.elapsed().as_secs_f64() * 1000.0;
     match res {
         Ok(m) => {
             println!(
-                "ANIM seq={seq} kind={} hwnd=0x{:X} pid={pid} target_x={} win={:?} target={:?} worker_total_ms={worker_total:.2} capture_ms={capture_ms:.2} setup_ms={:.2} first_frame_ms={:.2} total_ms={:.2} frames={}/{} deg={} render_p50={:.2} render_p95={:.2} render_max={:.2} int_p50={:.2} int_p95={:.2} int_max={:.2} dropped={} canvas={}x{}",
+                "ANIM seq={seq} kind={} hwnd=0x{:X} pid={pid} target_x={} win={:?} target={:?} worker_total_ms={worker_total:.2} capture_ms={capture_ms:.2} setup_ms={:.2} first_frame_ms={:.2} total_ms={:.2} frames={}/{} deg={} render_p50={:.2} render_p95={:.2} render_max={:.2} int_p50={:.2} int_p95={:.2} int_max={:.2} dropped={} canvas={}x{} steady_n={} first_raster={:.2} first_submit={:.2} first_dwmflush={:.2} first_total={:.2} steady_raster_p50={:.2} steady_raster_p95={:.2} steady_raster_max={:.2} steady_submit_p50={:.2} steady_submit_p95={:.2} steady_submit_max={:.2} steady_frame_p50={:.2} steady_frame_p95={:.2} steady_frame_max={:.2} steady_int_p50={:.2} steady_int_p95={:.2} steady_int_max={:.2}",
                 if is_restore { "restore" } else { "minimize" },
                 header.hwnd,
                 target_rect.center_x(),
@@ -404,12 +607,29 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
                 m.interval_ms_max,
                 m.dropped_frames,
                 m.canvas_w,
-                m.canvas_h
+                m.canvas_h,
+                m.steady_frames,
+                m.first_frame_raster_ms,
+                m.first_frame_submit_ms,
+                m.first_frame_dwmflush_ms,
+                m.first_frame_total_ms,
+                m.steady_raster_ms_p50,
+                m.steady_raster_ms_p95,
+                m.steady_raster_ms_max,
+                m.steady_submit_ms_p50,
+                m.steady_submit_ms_p95,
+                m.steady_submit_ms_max,
+                m.steady_frame_total_ms_p50,
+                m.steady_frame_total_ms_p95,
+                m.steady_frame_total_ms_max,
+                m.steady_interval_ms_p50,
+                m.steady_interval_ms_p95,
+                m.steady_interval_ms_max
             );
             append_metrics(
                 &cfg.metrics_path,
                 &format!(
-                    "{now_iso},{seq},{},{},{pid},{capture_ms:.2},{:.2},{:.2},{:.2},{},{},{},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{},{},{},1,worker_total={worker_total:.2}",
+                    "{now_iso},{seq},{},{},{pid},{capture_ms:.2},{:.2},{:.2},{:.2},{},{},{},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{},{},{},1,worker_total={worker_total:.2},{},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2}",
                     if is_restore { 2 } else { 1 },
                     header.hwnd,
                     m.setup_ms,
@@ -426,17 +646,30 @@ fn handle_event(pid: u32, seq: u32, cfg: &DaemonConfig) {
                     m.interval_ms_max,
                     m.dropped_frames,
                     m.canvas_w,
-                    m.canvas_h
+                    m.canvas_h,
+                    m.steady_frames,
+                    m.first_frame_raster_ms,
+                    m.first_frame_submit_ms,
+                    m.first_frame_dwmflush_ms,
+                    m.first_frame_total_ms,
+                    m.steady_raster_ms_p50,
+                    m.steady_raster_ms_p95,
+                    m.steady_raster_ms_max,
+                    m.steady_submit_ms_p50,
+                    m.steady_submit_ms_p95,
+                    m.steady_submit_ms_max,
+                    m.steady_frame_total_ms_p50,
+                    m.steady_frame_total_ms_p95,
+                    m.steady_frame_total_ms_max,
+                    m.steady_interval_ms_p50,
+                    m.steady_interval_ms_p95,
+                    m.steady_interval_ms_max
                 ),
             );
         }
         Err(e) => {
             eprintln!("[worker] render error seq={seq}: {e}");
-            if we_cloaked {
-                win::set_cloak(hwnd, false);
-            }
-            win::set_transitions_disabled(hwnd, false);
-            signal_named_event(&done_event_name(pid, seq));
+            rollback_event(hwnd, pid, seq, we_cloaked);
             append_metrics(&cfg.metrics_path, &format!("{now_iso},{seq},{},0,{pid},{capture_ms:.2},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,render_fail:{e}", ev.kind));
         }
     }
@@ -466,7 +699,8 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
 
     let class_w = wide(DAEMON_CLASS);
     let title_w = wide(DAEMON_TITLE);
-    let hinst = unsafe { windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()) };
+    let hinst =
+        unsafe { windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()) };
     let wc = WNDCLASSW {
         style: 0,
         lpfnWndProc: Some(daemon_wndproc),
@@ -496,7 +730,10 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
             std::ptr::null(),
         );
         if hwnd.is_null() {
-            return Err(format!("CreateWindowExW daemon failed: {}", std::io::Error::last_os_error()));
+            return Err(format!(
+                "CreateWindowExW daemon failed: {}",
+                std::io::Error::last_os_error()
+            ));
         }
         println!(
             "DAEMON_READY hwnd=0x{:X} pid={} msg={} hook_msg={}",
@@ -511,7 +748,10 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
         let dll = cfg_arc.hook_dll.clone().unwrap_or_else(|| {
             std::env::current_exe()
                 .ok()
-                .and_then(|p| p.parent().map(|d| d.join("lumen_hook.dll").to_string_lossy().to_string()))
+                .and_then(|p| {
+                    p.parent()
+                        .map(|d| d.join("lumen_hook.dll").to_string_lossy().to_string())
+                })
                 .unwrap_or_else(|| "lumen_hook.dll".to_string())
         });
         if cfg_arc.inject_explorer {
@@ -538,6 +778,7 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
             DispatchMessageW(&msg);
         }
     }
+    crate::uia_scheduler::shutdown();
     Ok(())
 }
 
@@ -560,10 +801,16 @@ pub fn cmd_probe() -> Result<(), String> {
     for sec in win::find_secondary_taskbars() {
         let rc = win::get_window_rect(sec);
         let (pid, tid) = win::get_window_pid_tid(sec);
-        println!("secondary_taskbar=0x{:X} pid={pid} tid={tid} rect={:?}", sec as usize, rc);
+        println!(
+            "secondary_taskbar=0x{:X} pid={pid} tid={tid} rect={:?}",
+            sec as usize, rc
+        );
     }
     let (cx, cy) = win::get_cursor_pos();
-    println!("cursor=({cx},{cy}) refresh_hz={:.2}", win::composition_refresh_hz());
+    println!(
+        "cursor=({cx},{cy}) refresh_hz={:.2}",
+        win::composition_refresh_hz()
+    );
     if !win::get_foreground_window().is_null() {
         let fg = win::get_foreground_window();
         let (pid, tid) = win::get_window_pid_tid(fg);
@@ -579,25 +826,46 @@ pub fn cmd_probe() -> Result<(), String> {
     if let Some(pid) = win::find_explorer_pid() {
         println!("explorer_pid={pid} path={:?}", win::process_image_path(pid));
     }
-    // OS version via RtlGetVersion
+    // OS version via RtlGetVersion. Safety: `ntdll` and the resolved `RtlGetVersion`
+    // pointer are validated before the transmuted call; the `OsVer` buffer is
+    // zero-initialized and sized by the struct definition.
     unsafe {
-        let ntdll = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(wide("ntdll.dll").as_ptr());
+        let ntdll =
+            windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(wide("ntdll.dll").as_ptr());
         if !ntdll.is_null() {
-            if let Some(p) = windows_sys::Win32::System::LibraryLoader::GetProcAddress(ntdll, b"RtlGetVersion\0".as_ptr() as *const u8) {
+            if let Some(p) = windows_sys::Win32::System::LibraryLoader::GetProcAddress(
+                ntdll,
+                c"RtlGetVersion".as_ptr() as *const u8,
+            ) {
                 #[repr(C)]
-                struct OsVer { size: u32, major: u32, minor: u32, build: u32, platform: u32, csd: [u16; 128] }
+                struct OsVer {
+                    size: u32,
+                    major: u32,
+                    minor: u32,
+                    build: u32,
+                    platform: u32,
+                    csd: [u16; 128],
+                }
                 let mut v: OsVer = std::mem::zeroed();
                 v.size = std::mem::size_of::<OsVer>() as u32;
                 let f: unsafe extern "system" fn(*mut OsVer) -> i32 = std::mem::transmute(p);
                 let st = f(&mut v);
-                println!("os_version major={} minor={} build={} status={st}", v.major, v.minor, v.build);
+                println!(
+                    "os_version major={} minor={} build={} status={st}",
+                    v.major, v.minor, v.build
+                );
             }
         }
     }
     Ok(())
 }
 
-pub fn cmd_inject(pid: Option<u32>, explorer: bool, foreground: bool, dll: &str) -> Result<(), String> {
+pub fn cmd_inject(
+    pid: Option<u32>,
+    explorer: bool,
+    foreground: bool,
+    dll: &str,
+) -> Result<(), String> {
     if explorer {
         let p = win::find_explorer_pid().ok_or_else(|| "explorer not found".to_string())?;
         win::inject_dll(p, dll)?;
@@ -616,7 +884,11 @@ pub fn cmd_inject(pid: Option<u32>, explorer: bool, foreground: bool, dll: &str)
     Ok(())
 }
 
-fn hwnd_from_args(hwnd_hex: Option<&str>, title: Option<&str>, class: Option<&str>) -> Result<HWND, String> {
+fn hwnd_from_args(
+    hwnd_hex: Option<&str>,
+    title: Option<&str>,
+    class: Option<&str>,
+) -> Result<HWND, String> {
     if let Some(h) = hwnd_hex {
         let h = h.trim();
         let val = if let Some(rest) = h.strip_prefix("0x").or_else(|| h.strip_prefix("0X")) {
@@ -646,39 +918,59 @@ fn hwnd_from_args(hwnd_hex: Option<&str>, title: Option<&str>, class: Option<&st
     }
 }
 
-pub fn cmd_uia_test(hwnd_hex: Option<&str>, title: Option<&str>, class: Option<&str>) -> Result<(), String> {
-    win::enable_per_monitor_dpi();
-    let hwnd = hwnd_from_args(hwnd_hex, title, class)?;
-    let tray = win::find_taskbar().ok_or_else(|| "taskbar not found".to_string())?;
-    let mon = win::primary_monitor_rect(tray);
-    println!("TARGET hwnd=0x{:X} class={} title={:?} pid={}", hwnd as usize, win::get_window_class(hwnd), win::get_window_title(hwnd), win::get_window_pid(hwnd));
-    println!("TASKBAR 0x{:X} rect={:?} monitor={:?}", tray as usize, win::get_window_rect(tray), mon);
-    let lookup = crate::uia::lookup_taskbar_button(tray, hwnd, mon.right);
-    println!("UIA target_x={:?} elapsed_ms={:.2} error={:?} candidates={}", lookup.target_x, lookup.elapsed_ms, lookup.error, lookup.candidates.len());
-    for c in lookup.candidates.iter().take(15) {
-        println!("  score={} type={} name={:?} rect={:?}", c.score, c.control_type, c.name, c.rect);
+fn run_helper_diag(
+    mode: &str,
+    hwnd_hex: Option<&str>,
+    title: Option<&str>,
+    class: Option<&str>,
+) -> Result<(), String> {
+    let helper = crate::uia_scheduler::helper_executable_path()?;
+    let mut cmd = std::process::Command::new(&helper);
+    cmd.arg(mode);
+    if let Some(h) = hwnd_hex {
+        cmd.arg("--hwnd").arg(h);
     }
-    // Also test twice to measure warm latency.
-    let l2 = crate::uia::lookup_taskbar_button(tray, hwnd, mon.right);
-    println!("UIA_WARM target_x={:?} elapsed_ms={:.2}", l2.target_x, l2.elapsed_ms);
-    Ok(())
+    if let Some(t) = title {
+        cmd.arg("--title").arg(t);
+    }
+    if let Some(c) = class {
+        cmd.arg("--class").arg(c);
+    }
+    let status = cmd
+        .status()
+        .map_err(|e| format!("spawn UIA helper ({mode}) failed: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("UIA helper ({mode}) exited with {status}"))
+    }
 }
 
-pub fn cmd_uia_invoke(hwnd_hex: Option<&str>, title: Option<&str>, class: Option<&str>) -> Result<(), String> {
-    win::enable_per_monitor_dpi();
-    let hwnd = hwnd_from_args(hwnd_hex, title, class)?;
-    let tray = win::find_taskbar().ok_or_else(|| "taskbar not found".to_string())?;
-    let mon = win::primary_monitor_rect(tray);
-    println!("INVOKE_TARGET hwnd=0x{:X} class={} title={:?}", hwnd as usize, win::get_window_class(hwnd), win::get_window_title(hwnd));
-    let r = crate::uia::invoke_taskbar_button(tray, hwnd, mon.right);
-    println!("UIA_INVOKE target_x={:?} rect={:?} name={:?} elapsed_ms={:.2} invoke_error={:?}", r.target_x, r.rect, r.name, r.elapsed_ms, r.error);
-    Ok(())
+pub fn cmd_uia_test(
+    hwnd_hex: Option<&str>,
+    title: Option<&str>,
+    class: Option<&str>,
+) -> Result<(), String> {
+    run_helper_diag("uia-test", hwnd_hex, title, class)
 }
 
-pub fn cmd_capture_test(hwnd_hex: Option<&str>, title: Option<&str>, class: Option<&str>, iters: usize, out: Option<&str>) -> Result<(), String> {
+pub fn cmd_capture_test(
+    hwnd_hex: Option<&str>,
+    title: Option<&str>,
+    class: Option<&str>,
+    iters: usize,
+    out: Option<&str>,
+) -> Result<(), String> {
     win::enable_per_monitor_dpi();
     let hwnd = hwnd_from_args(hwnd_hex, title, class)?;
-    println!("TARGET hwnd=0x{:X} class={} title={:?} rect={:?} ext={:?}", hwnd as usize, win::get_window_class(hwnd), win::get_window_title(hwnd), win::get_window_rect(hwnd), win::get_extended_frame_rect(hwnd));
+    println!(
+        "TARGET hwnd=0x{:X} class={} title={:?} rect={:?} ext={:?}",
+        hwnd as usize,
+        win::get_window_class(hwnd),
+        win::get_window_title(hwnd),
+        win::get_window_rect(hwnd),
+        win::get_extended_frame_rect(hwnd)
+    );
     let mut times = Vec::new();
     let mut ok_count = 0usize;
     let mut last = None;
@@ -686,10 +978,15 @@ pub fn cmd_capture_test(hwnd_hex: Option<&str>, title: Option<&str>, class: Opti
         match capture::capture_window_auto(hwnd) {
             Ok(s) => {
                 let ok = s.success;
-                if ok { ok_count += 1; }
+                if ok {
+                    ok_count += 1;
+                }
                 times.push(s.capture_ms);
                 if i == 0 || out.is_some() {
-                    println!("CAPTURE iter={i} ok={} {}x{} forced_opaque={} ms={:.2}", s.success, s.width, s.height, s.alpha_forced_opaque, s.capture_ms);
+                    println!(
+                        "CAPTURE iter={i} ok={} {}x{} forced_opaque={} ms={:.2}",
+                        s.success, s.width, s.height, s.alpha_forced_opaque, s.capture_ms
+                    );
                 }
                 last = Some(s);
             }
@@ -710,4 +1007,167 @@ pub fn cmd_capture_test(hwnd_hex: Option<&str>, title: Option<&str>, class: Opti
         println!("SAVED {path} {}x{}", s.width, s.height);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    const PID: u32 = 1234;
+    const CT: u64 = 0x1122_3344_5566_7788;
+
+    #[test]
+    fn cache_entry_valid_checks_layout_pid_identity_and_ttl() {
+        let rect = RectI32::new(0, 1032, 1920, 1080);
+        let e = CacheEntry {
+            x: 693,
+            pid: PID,
+            create_time: CT,
+            taskbar_hwnd: 0x100,
+            taskbar_rect: rect,
+            at_ms: 1_000,
+        };
+        // Valid at insertion and at the TTL boundary.
+        assert!(cache_entry_valid(&e, PID, CT, 0x100, rect, 1_000));
+        assert!(cache_entry_valid(
+            &e,
+            PID,
+            CT,
+            0x100,
+            rect,
+            1_000 + UIA_CACHE_TTL_MS
+        ));
+        // Expired one ms after TTL.
+        assert!(!cache_entry_valid(
+            &e,
+            PID,
+            CT,
+            0x100,
+            rect,
+            1_000 + UIA_CACHE_TTL_MS + 1
+        ));
+        // Taskbar HWND changed (e.g. Explorer restarted).
+        assert!(!cache_entry_valid(&e, PID, CT, 0x200, rect, 1_000));
+        // Taskbar rect changed (resolution / alignment / docking change).
+        let moved = RectI32::new(0, 1000, 1920, 1048);
+        assert!(!cache_entry_valid(&e, PID, CT, 0x100, moved, 1_000));
+        // Target PID or process creation time changed (HWND reused / app restarted).
+        assert!(!cache_entry_valid(&e, PID + 1, CT, 0x100, rect, 1_000));
+        assert!(!cache_entry_valid(&e, PID, CT + 1, 0x100, rect, 1_000));
+    }
+
+    #[test]
+    fn cache_put_is_bounded_and_cache_get_invalidates() {
+        let base = 0x7fff_ff00isize;
+        let layout_hwnd = 0x7ffe_0001isize;
+        let rect = RectI32::new(0, 1032, 1920, 1080);
+        for i in 0..(UIA_CACHE_MAX + 10) {
+            cache_put(
+                base + i as isize,
+                i as i32,
+                PID,
+                CT,
+                layout_hwnd,
+                rect,
+                1_000 + i as u64,
+            );
+        }
+        let len = uia_cache().lock().unwrap().len();
+        assert!(len <= UIA_CACHE_MAX, "cache grew past bound: {len}");
+        let newest = base + (UIA_CACHE_MAX + 9) as isize;
+        assert_eq!(
+            cache_get(newest, PID, CT, layout_hwnd, rect, 2_000),
+            Some((UIA_CACHE_MAX + 9) as i32)
+        );
+        // Oldest entry was evicted.
+        assert_eq!(cache_get(base, PID, CT, layout_hwnd, rect, 2_000), None);
+
+        // Layout changes invalidate (and drop) the entry.
+        assert_eq!(cache_get(newest, PID, CT, 0x7ffe_0002, rect, 2_000), None);
+        // Reinsert; TTL expiry invalidates.
+        cache_put(newest, 693, PID, CT, layout_hwnd, rect, 5_000);
+        assert_eq!(
+            cache_get(
+                newest,
+                PID,
+                CT,
+                layout_hwnd,
+                rect,
+                5_000 + UIA_CACHE_TTL_MS + 1
+            ),
+            None
+        );
+        // Reinsert; taskbar rect mismatch invalidates.
+        cache_put(newest, 693, PID, CT, layout_hwnd, rect, 9_000);
+        let moved = RectI32::new(0, 1000, 1920, 1048);
+        assert_eq!(cache_get(newest, PID, CT, layout_hwnd, moved, 9_000), None);
+        // Reinsert; PID / creation time mismatch invalidates.
+        cache_put(newest, 693, PID, CT, layout_hwnd, rect, 10_000);
+        assert_eq!(
+            cache_get(newest, PID + 1, CT, layout_hwnd, rect, 10_000),
+            None
+        );
+        cache_put(newest, 693, PID, CT, layout_hwnd, rect, 11_000);
+        assert_eq!(
+            cache_get(newest, PID, CT + 1, layout_hwnd, rect, 11_000),
+            None
+        );
+
+        // Cleanup dummy keys.
+        if let Ok(mut c) = uia_cache().lock() {
+            for i in 0..(UIA_CACHE_MAX + 10) {
+                c.remove(&(base + i as isize));
+            }
+        }
+    }
+
+    #[test]
+    fn cache_put_lookup_result_does_not_overwrite_newer_entry() {
+        let hwnd = 0x7ffd_1234isize;
+        let layout_hwnd = 0x7ffd_0001isize;
+        let rect = RectI32::new(0, 1032, 1920, 1080);
+        let write = |x: i32| CacheWrite {
+            hwnd,
+            x,
+            pid: PID,
+            create_time: CT,
+            taskbar_hwnd: layout_hwnd,
+            taskbar_rect: rect,
+        };
+        // Pre-existing cache entry written after the query started must win.
+        cache_put(hwnd, 500, PID, CT, layout_hwnd, rect, 2_000);
+        assert!(!cache_put_lookup_result(write(600), 1_500, 2_500));
+        assert_eq!(
+            cache_get(hwnd, PID, CT, layout_hwnd, rect, 2_600),
+            Some(500)
+        );
+
+        // Entry written at the same millisecond as the request start also wins.
+        cache_put(hwnd, 550, PID, CT, layout_hwnd, rect, 2_000);
+        assert!(!cache_put_lookup_result(write(600), 2_000, 2_500));
+        assert_eq!(
+            cache_get(hwnd, PID, CT, layout_hwnd, rect, 2_600),
+            Some(550)
+        );
+
+        // Entry written while the request was queued (after enqueue, before dequeue)
+        // must not be overwritten by the older lookup.
+        cache_put(hwnd, 580, PID, CT, layout_hwnd, rect, 2_200);
+        assert!(!cache_put_lookup_result(write(600), 2_000, 2_500));
+        assert_eq!(
+            cache_get(hwnd, PID, CT, layout_hwnd, rect, 2_600),
+            Some(580)
+        );
+
+        // Entry older than the request enqueue can be replaced by the fresh result.
+        cache_put(hwnd, 500, PID, CT, layout_hwnd, rect, 1_900);
+        assert!(cache_put_lookup_result(write(700), 3_000, 3_500));
+        assert_eq!(
+            cache_get(hwnd, PID, CT, layout_hwnd, rect, 3_600),
+            Some(700)
+        );
+        if let Ok(mut c) = uia_cache().lock() {
+            c.remove(&hwnd);
+        }
+    }
 }

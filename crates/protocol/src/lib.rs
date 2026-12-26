@@ -23,13 +23,28 @@ pub struct RectI32 {
 
 impl RectI32 {
     pub const fn new(left: i32, top: i32, right: i32, bottom: i32) -> Self {
-        Self { left, top, right, bottom }
+        Self {
+            left,
+            top,
+            right,
+            bottom,
+        }
     }
-    pub const fn width(&self) -> i32 { self.right - self.left }
-    pub const fn height(&self) -> i32 { self.bottom - self.top }
-    pub const fn center_x(&self) -> i32 { self.left + self.width() / 2 }
-    pub const fn center_y(&self) -> i32 { self.top + self.height() / 2 }
-    pub const fn is_valid(&self) -> bool { self.right > self.left && self.bottom > self.top }
+    pub const fn width(&self) -> i32 {
+        self.right - self.left
+    }
+    pub const fn height(&self) -> i32 {
+        self.bottom - self.top
+    }
+    pub const fn center_x(&self) -> i32 {
+        self.left + self.width() / 2
+    }
+    pub const fn center_y(&self) -> i32 {
+        self.top + self.height() / 2
+    }
+    pub const fn is_valid(&self) -> bool {
+        self.right > self.left && self.bottom > self.top
+    }
 }
 
 /// Header written at the start of a named shared-memory snapshot section.

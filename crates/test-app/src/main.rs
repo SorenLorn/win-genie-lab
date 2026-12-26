@@ -13,9 +13,9 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
     GetWindowRect, LoadCursorW, PostQuitMessage, RegisterClassW, ShowWindow, TranslateMessage,
-    IDC_ARROW, MSG, SW_MINIMIZE, SW_RESTORE, SW_SHOWNOACTIVATE, WM_DESTROY, WM_ERASEBKGND, WM_KEYDOWN,
-    WM_PAINT, WNDCLASSW, WS_CAPTION, WS_EX_APPWINDOW, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_OVERLAPPED,
-    WS_SYSMENU, WS_VISIBLE,
+    IDC_ARROW, MSG, SW_MINIMIZE, SW_RESTORE, SW_SHOWNOACTIVATE, WM_DESTROY, WM_ERASEBKGND,
+    WM_KEYDOWN, WM_PAINT, WNDCLASSW, WS_CAPTION, WS_EX_APPWINDOW, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
+    WS_OVERLAPPED, WS_SYSMENU, WS_VISIBLE,
 };
 
 const CLASS_NAME: &str = "LumenTestWindowClass";
@@ -32,7 +32,16 @@ fn rgb(r: u8, g: u8, b: u8) -> u32 {
     (r as u32) | ((g as u32) << 8) | ((b as u32) << 16)
 }
 
-unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+/// # Safety
+///
+/// Called by the Windows message dispatcher for the test window. `hwnd` is the
+/// window handle; `msg`, `wparam` and `lparam` are as provided by the OS.
+unsafe extern "system" fn wnd_proc(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
     match msg {
         WM_PAINT => {
             let mut ps: PAINTSTRUCT = std::mem::zeroed();
@@ -59,13 +68,21 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
             // checker stripes near edges to make warping easy to see
             for x in (0..w).step_by(64) {
                 let brush = CreateSolidBrush(rgb(250, 220, 40));
-                let r = RECT { left: x, top: 0, right: x + 8, bottom: 24 };
+                let r = RECT {
+                    left: x,
+                    top: 0,
+                    right: x + 8,
+                    bottom: 24,
+                };
                 FillRect(hdc, &r, brush);
                 DeleteObject(brush);
             }
             SetBkMode(hdc, TRANSPARENT as i32);
             SetTextColor(hdc, rgb(255, 255, 255));
-            let text = wide(&format!("Lumen Test App  hwnd=0x{:X}  {}x{}", hwnd as usize, w, h));
+            let text = wide(&format!(
+                "Lumen Test App  hwnd=0x{:X}  {}x{}",
+                hwnd as usize, w, h
+            ));
             TextOutW(hdc, 24, 24, text.as_ptr(), (text.len() - 1) as i32);
             EndPaint(hwnd, &ps);
             return 0;
@@ -103,7 +120,10 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 }
 
 fn main() {
-    let title = env::args().skip(1).find(|a| !a.starts_with("--")).unwrap_or_else(|| WINDOW_TITLE.to_string());
+    let title = env::args()
+        .skip(1)
+        .find(|a| !a.starts_with("--"))
+        .unwrap_or_else(|| WINDOW_TITLE.to_string());
     unsafe {
         let hinst = GetModuleHandleW(std::ptr::null());
         let class_w = wide(CLASS_NAME);
@@ -121,7 +141,8 @@ fn main() {
         };
         RegisterClassW(&wc);
         let title_w = wide(&title);
-        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
+        let style =
+            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
         let hwnd = CreateWindowExW(
             WS_EX_APPWINDOW,
             class_w.as_ptr(),
@@ -137,7 +158,10 @@ fn main() {
             std::ptr::null(),
         );
         if hwnd.is_null() {
-            eprintln!("CreateWindowExW failed: {}", std::io::Error::last_os_error());
+            eprintln!(
+                "CreateWindowExW failed: {}",
+                std::io::Error::last_os_error()
+            );
             std::process::exit(1);
         }
         let mut rc: RECT = std::mem::zeroed();
