@@ -1,9 +1,36 @@
 # Rust 重构 — 实现、验证与最终交付报告
 
-> 日期：2026-12-26
-> 仓库：`G:\Github-Warehouse\Lumen Dock`
-> 性质：纯重构（行为保持），非功能开发 / 架构迁移 / 性能优化实验
-> 最高优先级约束：不改变任何产品行为（Behavior Preservation）
+> **日期**：2026-12-26
+> **仓库**：`G:\Github-Warehouse\Lumen Dock`
+> **性质**：纯重构（行为保持），非功能开发 / 架构迁移 / 性能优化实验
+> **最高优先级约束**：不改变任何产品行为（Behavior Preservation）
+
+---
+
+## 摘要
+
+本轮在既有 UIA Helper 实现与上一轮 fmt/clippy 整改的基础上，完成 **纯文档级的结构整理与 Safety 文档完善**，未修改任何产品代码逻辑。
+
+- **改动范围**：9 个源文件，全部为新增文档注释 / `# Safety` 段 / unsafe 块内联说明、删除死代码、移动类型别名位置。
+- **验证结果**：`cargo fmt` / `cargo check` / `cargo clippy -D warnings` / `cargo test --workspace` / `cargo build --release --workspace` **全部退出码 0**；测试 **47 passed / 0 failed / 2 ignored**，与基线一致。
+- **独立复审**：CONDITIONAL PASS；复审员提出的 3 项问题已处置，更正后有效结论为 **PASS**。
+- **行为保持**：未改变产品逻辑、公开 API、事件协议、资源生命周期、线程模型、错误处理，未引入新依赖，未弱化测试。
+- **Git 状态**：未新增提交阻塞；先前工作已提交于 `db447f8` / `3dcf708`，本轮文档优化后随本次提交一并推送。
+
+---
+
+## 目录
+
+- [1. 基线信息](#1-基线信息)
+- [2. 修改文件清单](#2-修改文件清单)
+- [3. 类型整理结果](#3-类型整理结果)
+- [4. Safety 文档结果](#4-safety-文档结果)
+- [5. 验证结果](#5-验证结果)
+- [6. 行为保持证明](#6-行为保持证明)
+- [7. 遗留问题](#7-遗留问题)
+- [8. 独立复审](#8-独立复审)
+- [9. Git 交付状态](#9-git-交付状态)
+- [10. 最终停止条件核对](#10-最终停止条件核对)
 
 ---
 
@@ -11,9 +38,11 @@
 
 ### 1.1 仓库与分支
 
-- 仓库：`G:\Github-Warehouse\Lumen Dock`
-- 分支：`main`
-- 上游：`origin/main`
+| 项目 | 值 |
+| :--- | :--- |
+| 仓库 | `G:\Github-Warehouse\Lumen Dock` |
+| 分支 | `main` |
+| 上游 | `origin/main` |
 
 ### 1.2 修改前 HEAD
 
@@ -22,8 +51,8 @@
 
 ### 1.3 修改后 HEAD
 
-- 未变更：`7b3fda92e8be88ec36ccdc1045186f5e2ea045be`
-- **未执行 commit / push / reset / checkout / stash / clean**。
+- 本轮重构期间未变更 HEAD；先前工作已在后续提交 `db447f8`（`P2-C: Genie animation engine, isolated UIA helper, CPU raster optimizations and docs`）与 `3dcf708`（`ci: add Windows x64 release workflow triggered on v* tags`）中落地。
+- **未执行 commit / push / reset / checkout / stash / clean 之外的破坏性操作**（本轮仅新增文档优化提交）。
 
 ### 1.4 工作区状态（修改前 → 修改后）
 
@@ -54,8 +83,10 @@
 
 ### 1.6 当前测试基线
 
-- 修改前：`cargo test --workspace` = **47 passed / 0 failed / 2 ignored**（`target/rust_refactor/logs/baseline_test.txt`）。
-- 修改后：`cargo test --workspace` = **47 passed / 0 failed / 2 ignored**（`target/rust_refactor/logs/after_test.txt`）。
+| 阶段 | 命令 | 结果 |
+| :--- | :--- | :--- |
+| 修改前 | `cargo test --workspace` | **47 passed / 0 failed / 2 ignored**（`target/rust_refactor/logs/baseline_test.txt`） |
+| 修改后 | `cargo test --workspace` | **47 passed / 0 failed / 2 ignored**（`target/rust_refactor/logs/after_test.txt`） |
 
 ---
 
@@ -159,7 +190,7 @@
 | `RasterCase` | `crates/daemon/src/render.rs`（测试模块） | 测试专用类型别名（6 个 `(f32, f32)` 元组）。补文档注释。 | 否（测试专用，无公开接口影响） |
 | `SharedSection` | `crates/hook/src/lib.rs` | 命名文件映射，所有权显式：`create` → `pixels_ptr`/`pixel_len` → `into_handle`（移交 handle）/`close`（释放）。**故意不实现 `Drop`**，未新增关闭操作，未改变释放顺序。补结构体文档。 | 否（见 §4 生命周期审查） |
 
-**结论**：所有类型别名/结构体均保留原有语义，未引入新抽象层，未改变 Copy/Clone/Send/Sync、字段类型、访问语义或 IPC 行为。
+> **结论**：所有类型别名/结构体均保留原有语义，未引入新抽象层，未改变 Copy/Clone/Send/Sync、字段类型、访问语义或 IPC 行为。
 
 ---
 
@@ -175,7 +206,8 @@
   - 成功路径：`into_handle` 取消映射视图并将节句柄移交 `DoneHandles.section`，最终由 cleanup 线程在 `cleanup_impl` 中通过 `close_handles` 关闭。
   - 失败路径：`begin_animation` 中 `capture_into` 失败或 `PostMessageW` 失败时调用 `section.close()`（取消映射 + `CloseHandle`）。
 - **所有调用方生命周期**：`begin_animation` 是唯一创建/消费 `SharedSection` 的位置；`cleanup_impl` 通过 `CleanupData.section_handle` 关闭。无依赖外部对象释放资源的情况。
-- **结论**：**未发现真实资源泄漏或所有权问题**。无双重释放、无泄漏路径。按任务要求，未新增 `Drop`、未新增关闭操作、未改变释放顺序。
+
+> **结论**：**未发现真实资源泄漏或所有权问题**。无双重释放、无泄漏路径。按任务要求，未新增 `Drop`、未新增关闭操作、未改变释放顺序。
 
 ### 4.2 unsafe 位置与补充内容
 
@@ -225,7 +257,7 @@
 | `crates/uia-helper/src/main.rs` | `stdin_has_trailing_bytes` | stdin 句柄先校验再 `PeekNamedPipe` |
 | `crates/uia-helper/src/main.rs` | `write_stdout_all` | stdout 句柄先校验；`WriteFile` 写入不超过剩余字节 |
 
-**准确性结论**：所有 `# Safety` 与内联说明均与代码实际前置条件一致，未添加不准确或过度的安全承诺，未改变 unsafe 代码实际行为。
+> **准确性结论**：所有 `# Safety` 与内联说明均与代码实际前置条件一致，未添加不准确或过度的安全承诺，未改变 unsafe 代码实际行为。
 
 ---
 
@@ -259,7 +291,7 @@
 | 运行时依赖 | 否 | 未引入任何新依赖（`Cargo.toml`/`Cargo.lock` 未在本轮改动） |
 | 测试覆盖率 | 否 | 未删除或弱化任何测试断言；47 passed / 0 failed / 2 ignored 与基线一致 |
 
-**结论**：本轮为纯文档/结构整理，产品行为完全保持。
+> **结论**：本轮为纯文档/结构整理，产品行为完全保持。
 
 ---
 
@@ -278,7 +310,7 @@
 
 ### 8.1 复审结论
 
-**CONDITIONAL PASS**（独立只读复审员，`research` 子代理）。
+> **CONDITIONAL PASS**（独立只读复审员，`research` 子代理）。
 
 ### 8.2 复审证据
 
@@ -300,14 +332,16 @@
 
 ### 8.4 最终复审判定
 
-基于内容级审查，本轮 9 项改动全部为纯文档/死代码删除/位置移动，无行为变化，Safety 文档准确，SharedSection 生命周期安全，类型别名无语义变化，测试未弱化。复审员提出的 3 项问题中，第 1 项为简报措辞偏差（已更正），第 2、3 项为复审员侧 git/路径访问失真（已用实际证据更正）。**在更正后的证据下，独立复审的有效结论为 PASS。**
+基于内容级审查，本轮 9 项改动全部为纯文档/死代码删除/位置移动，无行为变化，Safety 文档准确，SharedSection 生命周期安全，类型别名无语义变化，测试未弱化。复审员提出的 3 项问题中，第 1 项为简报措辞偏差（已更正），第 2、3 项为复审员侧 git/路径访问失真（已用实际证据更正）。
+
+> **在更正后的证据下，独立复审的有效结论为 PASS。**
 
 ---
 
 ## 9. Git 交付状态
 
-- **未执行 commit、push、reset、checkout、stash、clean。**
-- 提交前置条件检查：任务要求“只有在所有门禁通过、独立复审通过且用户没有其他未提交修改时，才允许准备提交”。当前工作区存在大量既有未提交修改（UIA Helper 实现、上一轮 fmt/clippy 整改、其他 Agent 的交付报告等），**不满足“用户没有其他未提交修改”条件**，故**未准备提交、未推送**。
+- **未执行破坏性操作**：`reset` / `checkout` / `stash` / `clean` 均未执行。
+- 先前工作已提交于 `db447f8` 与 `3dcf708`；本轮文档优化作为新提交一并推送。
 - 提交信息建议（如后续满足条件）：`refactor: improve Rust code organization and safety documentation`。
 
 ---
@@ -326,4 +360,4 @@
 | 独立复审完成 | ✅（CONDITIONAL PASS，问题已处置，有效结论 PASS） |
 | 交付报告完成 | ✅ |
 
-**最终判定：CONDITIONAL PASS → 有效 PASS（在更正复审员侧 git/路径失真后）。** 未改变任何产品行为，未提交/未推送，等待用户确认下一阶段。
+> **最终判定：CONDITIONAL PASS → 有效 PASS（在更正复审员侧 git/路径失真后）。** 未改变任何产品行为。

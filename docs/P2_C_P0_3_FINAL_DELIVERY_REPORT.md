@@ -1,22 +1,52 @@
 # P2-C-P0-3：最终收敛与一次性交付报告
 
-> 日期：2026-12-26  
-> 仓库：`G:\Github-Warehouse\Lumen Dock`  
-> Git 基线：`main` @ `7b3fda92e8be88ec36ccdc1045186f5e2ea045be`（与 `origin/main` 同步，0 ahead / 0 behind；未 commit、未 push）  
-> 最终证据目录：`target/p2c_p0_3_final_evidence/`（新增；原 `target/p2c_p0_3_evidence/` 未覆盖/未删除）  
-> 外部质量证据：`target/p2c_v2_quality/`（历史保留，已审查并复用有效结果）  
-> **最终判定：CONDITIONAL PASS**（核心功能、安全边界、构建与定点验证全部通过；保留明确披露的 NOT VERIFIED 长稳/环境项及原 P0 资源数据复用限制；无未解决 P0/P1 缺陷）
+> **日期**：2026-12-26
+> **仓库**：`G:\Github-Warehouse\Lumen Dock`
+> **Git 基线**：`main` @ `7b3fda92e8be88ec36ccdc1045186f5e2ea045be`（与 `origin/main` 同步，0 ahead / 0 behind；未 commit、未 push）
+> **最终证据目录**：`target/p2c_p0_3_final_evidence/`（新增；原 `target/p2c_p0_3_evidence/` 未覆盖/未删除）
+> **外部质量证据**：`target/p2c_v2_quality/`（历史保留，已审查并复用有效结果）
+
+## 摘要
+
+> **最终判定：CONDITIONAL PASS**
+> 核心功能、安全边界、构建与定点验证全部通过；保留明确披露的 NOT VERIFIED 长稳/环境项及原 P0 资源数据复用限制；无未解决 P0/P1 缺陷。
+
+## 目录
+
+- [1. 最终 Git 基线与工作区状态](#1-最终-git-基线与工作区状态)
+- [2. 外部并发漂移完整处置清单](#2-外部并发漂移完整处置清单)
+- [3. 保留、修复、放弃的修改及理由](#3-保留修复放弃的修改及理由)
+- [4. 最终源码与 P0-3 冻结快照的差异](#4-最终源码与-p0-3-冻结快照的差异)
+- [5. Protocol、Helper、Scheduler、daemon 安全边界最终核对](#5-protocolhelperschedulerdaemon-安全边界最终核对)
+- [6. 实际执行的构建与定点测试](#6-实际执行的构建与定点测试)
+- [7. 原 P0 资源数据复用范围与限制](#7-原-p0-资源数据复用范围与限制)
+- [8. 最终 Release 二进制](#8-最终-release-二进制)
+- [9. 所有未验证项目及其风险](#9-所有未验证项目及其风险)
+- [10. 最终 Git diff、文件哈希与工作区状态](#10-最终-git-diff文件哈希与工作区状态)
+- [最终判定](#最终判定)
 
 ---
 
 ## 1. 最终 Git 基线与工作区状态
 
-- 分支：`main`；HEAD：`7b3fda92e8be88ec36ccdc1045186f5e2ea045be`；`origin/main` 同 SHA；`git rev-list --left-right --count main...origin/main` = `0 0`。
+| 项目 | 状态 |
+| :--- | :--- |
+| 分支 | `main` |
+| HEAD | `7b3fda92e8be88ec36ccdc1045186f5e2ea045be` |
+| 与 `origin/main` 关系 | 同 SHA；`git rev-list --left-right --count main...origin/main` = `0 0` |
+
 - 未执行 commit、push、reset、checkout、stash、clean；未启动其他 Agent；未进入 P0-4。
 - 外部并发写入已确认结束：原 `codex.exe` PID 13604 及其父 `ChatGPT.exe` PID 30120、子 `node_repl.exe` 11744/28900/23092 均已退出；系统中仅存本会话自身的 PowerShell、`agy-meme` 插件 Python（PID 14512，不写仓库）及空闲 `codex-windows-sandbox-service.exe`。源码最后写入 19:36:33，外部质量产物最后写入 19:37:14；之后至最终交付无新写入。
 - 最终 `git status --short`：42 项（14 个 tracked 修改/删除 + 28 个 untracked，含本报告和更新后的 `P2_C_P0_3_UIA_HELPER_FINAL_REVIEW.md`）。
 - 最终 `git diff --stat`：`14 files changed, 2832 insertions(+), 783 deletions(-)`。
-- 受保护边界最终状态：`crates/protocol/src/lib.rs` 仅纯格式化（SnapshotHeader/常量/布局未变）；`crates/hook/src/lib.rs` 仅 clippy 等价修复与格式化（cloak/uncloak/Done 握手与 hook 安装逻辑未变）；`crates/daemon/src/render.rs` 生产光栅算法未变；GPU Spike 目录未修改；`crates/geometry/src/lib.rs` 的 `PI` 位级等价且未额外修改。
+
+**受保护边界最终状态**：
+
+- `crates/protocol/src/lib.rs`：仅纯格式化（SnapshotHeader/常量/布局未变）。
+- `crates/hook/src/lib.rs`：仅 clippy 等价修复与格式化（cloak/uncloak/Done 握手与 hook 安装逻辑未变）。
+- `crates/daemon/src/render.rs`：生产光栅算法未变。
+- GPU Spike 目录：未修改。
+- `crates/geometry/src/lib.rs`：`PI` 位级等价且未额外修改。
 
 ---
 
@@ -24,11 +54,13 @@
 
 ### 2.1 时间线与写入者确认
 
-- 18:49:35：外部 OpenAI Codex `codex.exe` PID 13604（父 ChatGPT.exe PID 30120）启动。
-- 19:31:40–19:36:33：外部质量整改逐个写入 `hook/src/lib.rs`、`daemon.rs`、`render.rs`、`win.rs`、`uia-helper/src/uia.rs`、`uia_scheduler.rs`，并于 19:36:18 批量写入 `capture.rs`、`daemon/main.rs`、`geometry/lib.rs`、`protocol/lib.rs`、`test-app/main.rs` 等。
-- 19:36:37–19:37:14：外部写入 `target/p2c_v2_quality/` 的 after 结果：`clippy_after.exit=0`、`fmt_after.exit=0`、`test_after.exit=0`（workspace 47 passed/0 failed/2 ignored）、`build_release_after.exit=0`（19:37:06）、`diff_stat_after.txt`。
-- 19:42–19:47：因 PID 13604 及 node_repl 仍存活、`.codex/logs_2.sqlite-wal` 19:40:45 仍有更新，无法确认唯一写入者，按规则停止并报告；19:47 复查全部 Codex 进程已退出、源码与外部产物无新写入，确认唯一写入者后于 19:48 建立工作区快照与 SHA256 清单（258 文件，`snapshot/workspace_before.zip` 3,176,831 B）。
-- 19:48–19:51：完成逐文件审查、定点测试、最终 Release 构建确认、`uia-test` 冒烟与静态扫描；19:52 前完成报告。
+| 时间 | 事件 |
+| :--- | :--- |
+| 18:49:35 | 外部 OpenAI Codex `codex.exe` PID 13604（父 ChatGPT.exe PID 30120）启动 |
+| 19:31:40–19:36:33 | 外部质量整改逐个写入 `hook/src/lib.rs`、`daemon.rs`、`render.rs`、`win.rs`、`uia-helper/src/uia.rs`、`uia_scheduler.rs`，并于 19:36:18 批量写入 `capture.rs`、`daemon/main.rs`、`geometry/lib.rs`、`protocol/lib.rs`、`test-app/main.rs` 等 |
+| 19:36:37–19:37:14 | 外部写入 `target/p2c_v2_quality/` 的 after 结果：`clippy_after.exit=0`、`fmt_after.exit=0`、`test_after.exit=0`（workspace 47 passed/0 failed/2 ignored）、`build_release_after.exit=0`（19:37:06）、`diff_stat_after.txt` |
+| 19:42–19:47 | 因 PID 13604 及 node_repl 仍存活、`.codex/logs_2.sqlite-wal` 19:40:45 仍有更新，无法确认唯一写入者，按规则停止并报告；19:47 复查全部 Codex 进程已退出、源码与外部产物无新写入，确认唯一写入者后于 19:48 建立工作区快照与 SHA256 清单（258 文件，`snapshot/workspace_before.zip` 3,176,831 B） |
+| 19:48–19:51 | 完成逐文件审查、定点测试、最终 Release 构建确认、`uia-test` 冒烟与静态扫描；19:52 前完成报告 |
 
 ### 2.2 逐文件漂移与处置
 
@@ -48,29 +80,43 @@
 | `Cargo.lock`、`Cargo.toml`、`crates/daemon/Cargo.toml`、`crates/daemon/src/uia.rs`（删除）、`scripts/e2e_test.py` | 与 P0-3 `final_hashes` 一致（未变化） | 原 P0-3 处置 | 保留原样 |
 | 未变化核心文件 | `uia-helper/src/{main,win}.rs`、`uia-helper/tests/helper_protocol.rs`、`uia-helper-protocol/src/lib.rs`、`uia-helper-protocol/Cargo.toml`、`uia-helper/Cargo.toml`、文档 `P2_C_P0_1_*`、`scripts/check_uia_helper_layout.py` | 与 P0-3 快照哈希一致 | 未改动 |
 
-- 外部改动均无未完成实现或回归；未发现需要“放弃/回退”的外部改动。原 P0-3 冻结快照未被整体恢复（避免丢失有价值的 fmt/clippy 修复），也未盲目保留未审查内容（逐文件已在仓库外重建 P0-3 tracked 快照并比对）。
+- 外部改动均无未完成实现或回归；未发现需要“放弃/回退”的外部改动。
+- 原 P0-3 冻结快照未被整体恢复（避免丢失有价值的 fmt/clippy 修复），也未盲目保留未审查内容（逐文件已在仓库外重建 P0-3 tracked 快照并比对）。
 - 未修改原 P0-3 证据清单或实现报告（`docs/P2_C_P0_3_UIA_HELPER_IMPLEMENTATION_REPORT.md` 保持 `cedd5eed...`）。
 
 ---
 
 ## 3. 保留、修复、放弃的修改及理由
 
-- **保留**：上述全部外部质量整改（纯 rustfmt + 等价 clippy 修复）。理由：
-  1. 生产语义/接口/线程/进程/Job/超时/缓存/回滚/光栅算法未改变；关键重构（`CacheWrite`、`LiveIdentity`、`SharedSection` 去 `mem::forget`、`is_multiple_of`/`clamp`/`as_chunks` 仅等价改写）已逐项核对并通过测试。
-  2. 解决了此前独立复审记录的两个非阻断门禁：全局 `cargo fmt --all -- --check` exit 0、workspace `cargo clippy --all-targets --all-features -- -D warnings` exit 0。
-  3. `protocol` 与 `test-app` 的保护范围变化经逐行 diff 确认仅为 rustfmt，无协议字段/结构/顺序改变；`hook` 的 SnapshotHeader/cloak 逻辑无行为改变；`render` 无 CPU-1 算法改变；GPU Spike 未触碰。
-- **修复**：本轮在逐项审查后未发现新的 P0/P1 缺陷，未额外修改任何产品源码；无需最小修复项。
-- **放弃**：无外部源码修改被放弃；仅作废此前“当前工作区因外部漂移 FAIL/NO-GO”的中间状态结论（外部写入结束后已重新收敛冻结）。原 P0-3 证据的 `logs/finalize_evidence.log` 自引用哈希、`resource_final.py` exit 1 等历史瑕疵不修改原证据，保留披露。
+### 保留
+
+> 上述全部外部质量整改（纯 rustfmt + 等价 clippy 修复）。
+
+理由：
+
+1. 生产语义/接口/线程/进程/Job/超时/缓存/回滚/光栅算法未改变；关键重构（`CacheWrite`、`LiveIdentity`、`SharedSection` 去 `mem::forget`、`is_multiple_of`/`clamp`/`as_chunks` 仅等价改写）已逐项核对并通过测试。
+2. 解决了此前独立复审记录的两个非阻断门禁：全局 `cargo fmt --all -- --check` exit 0、workspace `cargo clippy --all-targets --all-features -- -D warnings` exit 0。
+3. `protocol` 与 `test-app` 的保护范围变化经逐行 diff 确认仅为 rustfmt，无协议字段/结构/顺序改变；`hook` 的 SnapshotHeader/cloak 逻辑无行为改变；`render` 无 CPU-1 算法改变；GPU Spike 未触碰。
+
+### 修复
+
+本轮在逐项审查后未发现新的 P0/P1 缺陷，未额外修改任何产品源码；无需最小修复项。
+
+### 放弃
+
+无外部源码修改被放弃；仅作废此前“当前工作区因外部漂移 FAIL/NO-GO”的中间状态结论（外部写入结束后已重新收敛冻结）。原 P0-3 证据的 `logs/finalize_evidence.log` 自引用哈希、`resource_final.py` exit 1 等历史瑕疵不修改原证据，保留披露。
 
 ---
 
 ## 4. 最终源码与 P0-3 冻结快照的差异
 
-- P0-3 冻结快照（13:48:08 manifest，13:31 Release 二进制）对应源码中：13/22 个 `final_hashes` 文件保持完全一致（含 Cargo.lock/Cargo.toml、daemon/Cargo.toml、helper Cargo/main/win/tests、helper-protocol Cargo/lib、两份外部文档、两份脚本）。
-- 9 个 `final_hashes` 文件变化：`capture.rs`、`daemon.rs`、`daemon/main.rs`、`render.rs`、`uia_scheduler.rs`、`win.rs`、`geometry/lib.rs`、`hook/lib.rs`、`uia-helper/src/uia.rs`（均为已审查的 rustfmt/clippy 等价整改，见 §2.2）。
-- 另有 2 个不在 `final_hashes` 的受保护/辅助文件变化：`crates/protocol/src/lib.rs`、`crates/test-app/src/main.rs`（均纯 rustfmt）。
-- 与 P0-3 快照相比，没有新增业务功能、没有改变 P0-3 架构方向、没有修改 Helper 协议版本/字段、没有修改 `render` CPU-1 算法、没有修改 `hook` cloak 握手逻辑、没有修改 GPU Spike。
-- 完整逐文件 diff 归档：`target/p2c_p0_3_final_evidence/snapshot/workspace_before.zip` 与 `target/p2c_p0_3_final_evidence/git/`；P0-3 参照由 `target/p2c_p0_3_evidence/git/diff_tracked.patch` 在仓库外临时目录重建。
+- P0-3 冻结快照（13:48:08 manifest，13:31 Release 二进制）对应源码中：**13/22** 个 `final_hashes` 文件保持完全一致（含 Cargo.lock/Cargo.toml、daemon/Cargo.toml、helper Cargo/main/win/tests、helper-protocol Cargo/lib、两份外部文档、两份脚本）。
+- **9 个** `final_hashes` 文件变化：`capture.rs`、`daemon.rs`、`daemon/main.rs`、`render.rs`、`uia_scheduler.rs`、`win.rs`、`geometry/lib.rs`、`hook/lib.rs`、`uia-helper/src/uia.rs`（均为已审查的 rustfmt/clippy 等价整改，见 §2.2）。
+- 另有 **2 个**不在 `final_hashes` 的受保护/辅助文件变化：`crates/protocol/src/lib.rs`、`crates/test-app/src/main.rs`（均纯 rustfmt）。
+
+> 与 P0-3 快照相比：没有新增业务功能、没有改变 P0-3 架构方向、没有修改 Helper 协议版本/字段、没有修改 `render` CPU-1 算法、没有修改 `hook` cloak 握手逻辑、没有修改 GPU Spike。
+
+完整逐文件 diff 归档：`target/p2c_p0_3_final_evidence/snapshot/workspace_before.zip` 与 `target/p2c_p0_3_final_evidence/git/`；P0-3 参照由 `target/p2c_p0_3_evidence/git/diff_tracked.patch` 在仓库外临时目录重建。
 
 ---
 
@@ -112,9 +158,10 @@
 
 ## 7. 原 P0 资源数据复用范围与限制
 
-- 原数据：`target/p2c_p0_3_evidence/results/p0_10min.json`（600 等待 + 60 正式）对应 **P0-3 冻结快照二进制**：`lumendockd.exe 1e226fd2...` / `lumen-uia-helper.exe 848f0b26...`（13:31 构建）。
-- 复核结论（原数据有效）：正式 60s Handles 109、Threads 4、Private Bytes 1.426MB、PDH PWS 0.742MB、CPU 全 0.0%、GDI0/USER4、I/O 首尾一致；600s 等待 mean CPU 0.00262%，唯一非零样本 591.001s（0.0157s 单 tick，1.57%）；Helper 峰 Handles 189/Threads 9/PB 2.637MB/QWS 1.824MB，寿命 93.3ms，exit0，无残留；全阶段 `uia_modules=[]`。
-- **复用限制**：本轮未重跑 10 分钟采样；最终 Release 二进制（19:37）未直接进行 10 分钟资源采样。允许复用的前提是：外部整改经逐项审查无进程/Job/线程/缓存/资源生命周期变化（仅 rustfmt/clippy 等价改写与测试/format 改动），且本轮定向测试/uia-test 通过。上述 P0 数值不得表述为“最终 19:37 二进制实测”；若需对最终二进制作正式资源认证，须另行执行 10 分钟采样。当前判定据此保留 NOT VERIFIED/复用说明，不影响核心功能结论。
+- **原数据**：`target/p2c_p0_3_evidence/results/p0_10min.json`（600 等待 + 60 正式）对应 **P0-3 冻结快照二进制**：`lumendockd.exe 1e226fd2...` / `lumen-uia-helper.exe 848f0b26...`（13:31 构建）。
+- **复核结论（原数据有效）**：正式 60s Handles 109、Threads 4、Private Bytes 1.426MB、PDH PWS 0.742MB、CPU 全 0.0%、GDI0/USER4、I/O 首尾一致；600s 等待 mean CPU 0.00262%，唯一非零样本 591.001s（0.0157s 单 tick，1.57%）；Helper 峰 Handles 189/Threads 9/PB 2.637MB/QWS 1.824MB，寿命 93.3ms，exit0，无残留；全阶段 `uia_modules=[]`。
+
+> **复用限制**：本轮未重跑 10 分钟采样；最终 Release 二进制（19:37）未直接进行 10 分钟资源采样。允许复用的前提是：外部整改经逐项审查无进程/Job/线程/缓存/资源生命周期变化（仅 rustfmt/clippy 等价改写与测试/format 改动），且本轮定向测试/uia-test 通过。上述 P0 数值不得表述为“最终 19:37 二进制实测”；若需对最终二进制作正式资源认证，须另行执行 10 分钟采样。当前判定据此保留 NOT VERIFIED/复用说明，不影响核心功能结论。
 
 ---
 
@@ -182,8 +229,8 @@
 
 ### 10.2 最终 Git 状态
 
-- tracked diff（14 项）：`Cargo.lock`、`Cargo.toml`、`crates/daemon/Cargo.toml`、`crates/daemon/src/capture.rs`、`crates/daemon/src/daemon.rs`、`crates/daemon/src/main.rs`、`crates/daemon/src/render.rs`、`crates/daemon/src/uia.rs`（删除）、`crates/daemon/src/win.rs`、`crates/geometry/src/lib.rs`、`crates/hook/src/lib.rs`、`crates/protocol/src/lib.rs`、`crates/test-app/src/main.rs`、`scripts/e2e_test.py`；`git diff --stat` = 14 files changed, 2832 insertions(+), 783 deletions(-)。
-- untracked 28 项：P0-3 新 crate/调度器/脚本、历史 docs/experiments，以及本报告、`docs/P2_C_P0_3_UIA_HELPER_IMPLEMENTATION_REPORT.md`、`docs/P2_C_P0_3_UIA_HELPER_FINAL_REVIEW.md` 等；`git status --short` 总计 42 项。
+- **tracked diff（14 项）**：`Cargo.lock`、`Cargo.toml`、`crates/daemon/Cargo.toml`、`crates/daemon/src/capture.rs`、`crates/daemon/src/daemon.rs`、`crates/daemon/src/main.rs`、`crates/daemon/src/render.rs`、`crates/daemon/src/uia.rs`（删除）、`crates/daemon/src/win.rs`、`crates/geometry/src/lib.rs`、`crates/hook/src/lib.rs`、`crates/protocol/src/lib.rs`、`crates/test-app/src/main.rs`、`scripts/e2e_test.py`；`git diff --stat` = 14 files changed, 2832 insertions(+), 783 deletions(-)。
+- **untracked 28 项**：P0-3 新 crate/调度器/脚本、历史 docs/experiments，以及本报告、`docs/P2_C_P0_3_UIA_HELPER_IMPLEMENTATION_REPORT.md`、`docs/P2_C_P0_3_UIA_HELPER_FINAL_REVIEW.md` 等；`git status --short` 总计 42 项。
 - 原 P0-3 证据 `target/p2c_p0_3_evidence/` 保持 219 项不变；新增 `target/p2c_p0_3_final_evidence/`（snapshot/git/logs/results/manifest）；外部 `target/p2c_v2_quality/` 保留。
 - 未 commit、未 push、未 reset/checkout/stash/clean；未启动其他 Agent；未进入 P0-4。
 
@@ -191,7 +238,7 @@
 
 ## 最终判定
 
-**CONDITIONAL PASS**
+> **CONDITIONAL PASS**
 
 - 无未解决的 P0/P1 缺陷；外部并发漂移已结束并逐项审查、保留/披露清晰；最终源码、定向验证、Release 二进制与最终报告一致；P0-3 核心安全边界成立。
-- 保留的未验证/限制项（真实 Provider 永久挂起、Explorer 重启、10,000 动画、8h soak、ETW、多显示器/高 DPI/其他语言/自动隐藏、受限 Job、daemon GPU 逐秒 0%、Helper 模块并集、最终二进制 10 分钟资源采样未重跑而复用原冻结快照数据）均已明确披露，不得视为 PASS。
+- 保留的未验证/限制项（真实 Provider 永久挂起、Explorer 重启、10,000 动画、8h soak、ETW、多显示器/高 DPI/其他语言/自动隐藏、受限 Job、daemon GPU 逐秒 0%、Helper 模块并集、最终二进制 10 分钟资源采样未重跑而复用原冻结快照数据）均已明确披露，**不得视为 PASS**。
