@@ -1,0 +1,3 @@
+// Windows application icon for lumendockd.exe (resource ID 1).
+// Keep ID 1 in sync with APP_ICON_RESOURCE_ID in src/daemon.rs.
+1 ICON "../../assets/logo/genie.ico"

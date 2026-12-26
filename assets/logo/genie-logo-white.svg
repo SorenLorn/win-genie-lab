@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Genie</title>
+  <defs>
+    <mask id="g-cut">
+      <rect x="96" y="96" width="320" height="320" rx="92" fill="#fff"/>
+      <path d="M 334.8 326.9 A 106 106 0 1 1 334.8 185.1" fill="none" stroke="#000" stroke-width="54"/>
+      <rect x="252" y="230" width="116" height="52" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="96" y="96" width="320" height="320" rx="92" fill="#FFFFFF" mask="url(#g-cut)"/>
+</svg>

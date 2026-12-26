@@ -1,4 +1,11 @@
-# Lumen Dock
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/genie-logo-white.svg">
+    <img src="assets/logo/genie-lockup.png" alt="Genie — Lumen Dock" height="72">
+  </picture>
+</p>
+
+<h1 align="center">Lumen Dock</h1>
 
 > Windows 桌面窗口最小化 / 恢复 Genie 动画引擎 —— 纯 Rust 原生实现，不依赖 WebView2、不常驻 GPU 设备，按需捕获、按需渲染、动画结束后立即释放临时资源。
 
@@ -24,6 +31,7 @@
 - [性能与资源](#性能与资源)
 - [文档](#文档)
 - [项目状态](#项目状态)
+- [品牌与 Logo](#品牌与-logo)
 - [贡献](#贡献)
 - [许可证](#许可证)
 
@@ -77,6 +85,8 @@ flowchart LR
 ```text
 .
 ├── Cargo.toml                     # Rust workspace
+├── assets/
+│   └── logo/                      # 定稿 Logo、图标与品牌资产
 ├── crates/
 │   ├── daemon/                    # lumendockd：守护进程 + 渲染器 + 快照调度
 │   ├── hook/                      # lumen-hook：注入 DLL
@@ -104,6 +114,8 @@ flowchart LR
 # 构建全部 Release 产物
 cargo build --release --workspace
 ```
+
+> 构建需 Windows SDK 的 `rc.exe` 以将 `assets/logo/genie.ico` 嵌入 `lumendockd.exe`（`crates/daemon/build.rs` 自动定位，无需额外 Cargo 依赖）。
 
 产物位于 `target/release/`：
 
@@ -211,6 +223,19 @@ P2-C 终局验收（2026-12-26）在最终 Release 二进制上的资源采样�
 1. `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --all-features -- -D warnings`、`cargo test --workspace` 全部通过；
 2. 不破坏协议、`SnapshotHeader`、Hook cloak 握手、渲染器逐字节一致等受保护边界；
 3. 不重新引入常驻 GPU 设备或 WebView2 依赖。
+
+## 品牌与 Logo
+
+定稿 Logo 资产位于 [`assets/logo/`](assets/logo/)。主色 `#111113`（G 为负形），品牌色 `#4F46E5`，白色版用于深色背景。
+
+| 类型 | 文件 |
+| :--- | :--- |
+| 矢量 SVG | `genie-logo.svg`（主色）、`genie-logo-white.svg`（白色）、`genie-logo-brand.svg`（品牌色 `#4F46E5`） |
+| PNG | `genie-logo-16/32/64/128/256/512.png`、`genie-logo-white-512.png`、`genie-logo-brand-512.png` |
+| Windows 图标 | `genie.ico`（16/24/32/48/64/128/256 px；已嵌入 `lumendockd.exe` 并用于守护进程窗口图标） |
+| 横排字标 | `genie-lockup.png` |
+
+品牌说明见 [`assets/logo/README.txt`](assets/logo/README.txt)。
 
 ## 许可证
 

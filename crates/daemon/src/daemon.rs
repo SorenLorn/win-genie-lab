@@ -701,13 +701,22 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
     let title_w = wide(DAEMON_TITLE);
     let hinst =
         unsafe { windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()) };
+    // App icon embedded from `assets/logo/genie.ico` by `build.rs` (resource ID 1,
+    // see `crates/daemon/icon.rc`). Win32 `MAKEINTRESOURCEW(1)` idiom: a low-word
+    // resource ID cast to a string pointer; clippy's `manual_dangling_ptr` does not
+    // apply to resource identifiers.
+    const APP_ICON_RESOURCE_ID: usize = 1;
+    #[allow(clippy::manual_dangling_ptr)]
+    let app_icon_name = APP_ICON_RESOURCE_ID as *const u16;
+    let hicon =
+        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::LoadIconW(hinst, app_icon_name) };
     let wc = WNDCLASSW {
         style: 0,
         lpfnWndProc: Some(daemon_wndproc),
         cbClsExtra: 0,
         cbWndExtra: 0,
         hInstance: hinst,
-        hIcon: std::ptr::null_mut(),
+        hIcon: hicon,
         hCursor: std::ptr::null_mut(),
         hbrBackground: std::ptr::null_mut(),
         lpszMenuName: std::ptr::null(),
