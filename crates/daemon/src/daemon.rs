@@ -17,29 +17,134 @@ use std::io::Write;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{mpsc, Arc, Mutex, OnceLock};
 use std::time::Instant;
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::Memory::{
     MapViewOfFile, OpenFileMappingW, UnmapViewOfFile, FILE_MAP_READ,
 };
 use windows_sys::Win32::System::Threading::{
     OpenEventW, SetEvent, WaitForSingleObject, EVENT_MODIFY_STATE,
 };
+use windows_sys::Win32::UI::Shell::{
+    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
+    NOTIFYICONDATAW,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW, PostQuitMessage,
-    RegisterClassW, RegisterWindowMessageW, TranslateMessage, MSG, WM_CLOSE, WM_DESTROY, WNDCLASSW,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
+    FindWindowW, GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage,
+    RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage,
+    MF_STRING, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_NULL,
+    WM_RBUTTONUP, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 const DAEMON_CLASS: &str = "LumenDockDaemonWnd";
 const DAEMON_TITLE: &str = "LumenDockDaemon";
 
 static HOOK_EVENT_MSG: AtomicU32 = AtomicU32::new(0);
+static TASKBAR_CREATED_MSG: AtomicU32 = AtomicU32::new(0);
 /// Sender for `(pid, seq)` hook events delivered from the daemon window procedure.
 type EventSender = mpsc::Sender<(u32, u32)>;
 static EVENT_SENDER: OnceLock<Mutex<Option<EventSender>>> = OnceLock::new();
 
+/// Notification-area icon id for this process.
+const TRAY_ICON_UID: u32 = 1;
+/// Private window message used as the tray icon callback (`WM_APP + 1`).
+const TRAY_CALLBACK_MSG: u32 = 0x8001;
+/// Context-menu command id for exiting the daemon.
+const TRAY_CMD_EXIT: usize = 1;
+/// Resource ID of the application icon embedded from `assets/logo/genie.ico`
+/// by `build.rs` (see `crates/daemon/icon.rc`).
+const APP_ICON_RESOURCE_ID: usize = 1;
+
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// Win32 `MAKEINTRESOURCEW(APP_ICON_RESOURCE_ID)` idiom: a low-word resource
+/// ID cast to a string pointer. Clippy's `manual_dangling_ptr` does not apply
+/// to Win32 resource identifiers.
+#[allow(clippy::manual_dangling_ptr)]
+fn app_icon_resource_name() -> *const u16 {
+    APP_ICON_RESOURCE_ID as *const u16
+}
+
+/// Builds the `NOTIFYICONDATAW` for the tray icon (embedded `genie.ico`).
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process.
+unsafe fn tray_notify_data(hwnd: HWND) -> NOTIFYICONDATAW {
+    let hinst = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null());
+    let hicon = LoadIconW(hinst, app_icon_resource_name());
+    let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
+    nid.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+    nid.hWnd = hwnd;
+    nid.uID = TRAY_ICON_UID;
+    nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    nid.uCallbackMessage = TRAY_CALLBACK_MSG;
+    nid.hIcon = hicon;
+    for (slot, ch) in nid.szTip.iter_mut().zip("Lumen Dock".encode_utf16()) {
+        *slot = ch;
+    }
+    nid
+}
+
+/// Adds or refreshes the notification-area icon.
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process.
+unsafe fn tray_add(hwnd: HWND) -> bool {
+    let nid = tray_notify_data(hwnd);
+    if Shell_NotifyIconW(NIM_ADD, &nid) != 0 {
+        return true;
+    }
+    // If the icon entry still exists (for example a `TaskbarCreated` notification
+    // without an actual Explorer restart), refresh it with NIM_MODIFY instead.
+    Shell_NotifyIconW(NIM_MODIFY, &nid) != 0
+}
+
+/// Removes the notification-area icon (safe to call when absent).
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process.
+unsafe fn tray_remove(hwnd: HWND) {
+    let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
+    nid.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+    nid.hWnd = hwnd;
+    nid.uID = TRAY_ICON_UID;
+    let _ = Shell_NotifyIconW(NIM_DELETE, &nid);
+}
+
+/// Shows the tray context menu at the cursor; "退出 Lumen Dock" closes `hwnd`.
+///
+/// # Safety
+///
+/// `hwnd` must be a valid window handle owned by the current process.
+unsafe fn tray_show_menu(hwnd: HWND) {
+    let hmenu = CreatePopupMenu();
+    if hmenu.is_null() {
+        return;
+    }
+    let label = wide("退出 Lumen Dock");
+    let _ = AppendMenuW(hmenu, MF_STRING, TRAY_CMD_EXIT, label.as_ptr());
+    let mut pt = POINT { x: 0, y: 0 };
+    let _ = GetCursorPos(&mut pt);
+    let _ = SetForegroundWindow(hwnd);
+    let cmd = TrackPopupMenu(
+        hmenu,
+        TPM_RIGHTBUTTON | TPM_RETURNCMD,
+        pt.x,
+        pt.y,
+        0,
+        hwnd,
+        std::ptr::null(),
+    );
+    let _ = DestroyMenu(hmenu);
+    let _ = PostMessageW(hwnd, WM_NULL, 0, 0);
+    if cmd == TRAY_CMD_EXIT as i32 {
+        let _ = PostMessageW(hwnd, WM_CLOSE, 0, 0);
+    }
 }
 
 /// # Safety
@@ -66,12 +171,30 @@ unsafe extern "system" fn daemon_wndproc(
         }
         return 0;
     }
+    let taskbar_created = TASKBAR_CREATED_MSG.load(Ordering::Relaxed);
+    if taskbar_created != 0 && msg == taskbar_created {
+        // Explorer restarted: re-add the notification-area icon.
+        if tray_add(hwnd) {
+            println!("TRAY_ICON_REFRESH");
+        } else {
+            eprintln!("TRAY_ICON_REFRESH_FAIL");
+        }
+        return 0;
+    }
+    if msg == TRAY_CALLBACK_MSG {
+        if matches!(lparam as u32, WM_RBUTTONUP | WM_CONTEXTMENU) {
+            tray_show_menu(hwnd);
+        }
+        return 0;
+    }
     match msg {
         WM_CLOSE => {
+            tray_remove(hwnd);
             PostQuitMessage(0);
             0
         }
         WM_DESTROY => {
+            tray_remove(hwnd);
             PostQuitMessage(0);
             0
         }
@@ -701,15 +824,8 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
     let title_w = wide(DAEMON_TITLE);
     let hinst =
         unsafe { windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()) };
-    // App icon embedded from `assets/logo/genie.ico` by `build.rs` (resource ID 1,
-    // see `crates/daemon/icon.rc`). Win32 `MAKEINTRESOURCEW(1)` idiom: a low-word
-    // resource ID cast to a string pointer; clippy's `manual_dangling_ptr` does not
-    // apply to resource identifiers.
-    const APP_ICON_RESOURCE_ID: usize = 1;
-    #[allow(clippy::manual_dangling_ptr)]
-    let app_icon_name = APP_ICON_RESOURCE_ID as *const u16;
-    let hicon =
-        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::LoadIconW(hinst, app_icon_name) };
+    // App icon embedded from `assets/logo/genie.ico` by `build.rs` (resource ID 1).
+    let hicon = unsafe { LoadIconW(hinst, app_icon_resource_name()) };
     let wc = WNDCLASSW {
         style: 0,
         lpfnWndProc: Some(daemon_wndproc),
@@ -753,6 +869,17 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
         );
         let _ = std::io::stdout().flush();
 
+        // System tray icon (right-click for Exit); TaskbarCreated restores it
+        // after an Explorer restart.
+        let taskbar_created = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
+        TASKBAR_CREATED_MSG.store(taskbar_created, Ordering::Relaxed);
+        if tray_add(hwnd) {
+            println!("TRAY_ICON_OK");
+        } else {
+            eprintln!("TRAY_ICON_FAIL");
+        }
+        let _ = std::io::stdout().flush();
+
         // Optional injections (after the message window exists so the hook DLL can FindWindow).
         let dll = cfg_arc.hook_dll.clone().unwrap_or_else(|| {
             std::env::current_exe()
@@ -786,6 +913,7 @@ pub fn run_daemon(cfg: DaemonConfig) -> Result<(), String> {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+        tray_remove(hwnd);
     }
     crate::uia_scheduler::shutdown();
     Ok(())

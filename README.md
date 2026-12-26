@@ -55,6 +55,7 @@
 - **隔离的 UIA 任务栏定位**：`lumen-uia-helper.exe` 一次性进程 + 裸管道 LDUH v1 帧协议，AppId → 标题 → 进程 stem 三层唯一性匹配，失败安全（`Ambiguous` / `Unresolved` 不产生 `target_x`）。
 - **资源预算控制**：空闲稳态句柄、线程、Private Bytes、Private Working Set、CPU 均满足 P0 预算（见[性能与资源](#性能与资源)）。
 - **安全与回收**：每请求独立 Job Object（`KILL_ON_JOB_CLOSE` + `ActiveProcessLimit=1`）、2s 硬超时、PID + 创建时间身份校验、失败回滚与 cloak 恢复。
+- **系统托盘图标**：以嵌入的 `genie.ico` 显示系统托盘图标，右键菜单支持「退出 Lumen Dock」；Explorer 重启（`TaskbarCreated`）后自动恢复。
 
 ## 系统架构
 
@@ -157,6 +158,8 @@ daemon       [--inject-explorer] [--inject-pid <pid>]... [--hook-dll <path>]
 
 `lumen-uia-helper.exe` 通常由守护进程通过管道调度：无参数时进入协议模式，读取一个 56 字节请求、输出一个 136 字节响应后退出；也提供 `uia-test` 手动诊断子命令。
 
+守护进程启动后会在系统托盘显示 Genie 图标（悬停提示 `Lumen Dock`）；右键可选择「退出 Lumen Dock」，`WM_CLOSE` 或进程退出时会移除托盘图标。
+
 ## 测试与验证
 
 **静态检查与单元测试：**
@@ -232,7 +235,7 @@ P2-C 终局验收（2026-12-26）在最终 Release 二进制上的资源采样�
 | :--- | :--- |
 | 矢量 SVG | `genie-logo.svg`（主色）、`genie-logo-white.svg`（白色）、`genie-logo-brand.svg`（品牌色 `#4F46E5`） |
 | PNG | `genie-logo-16/32/64/128/256/512.png`、`genie-logo-white-512.png`、`genie-logo-brand-512.png` |
-| Windows 图标 | `genie.ico`（16/24/32/48/64/128/256 px；已嵌入 `lumendockd.exe` 并用于守护进程窗口图标） |
+| Windows 图标 | `genie.ico`（16/24/32/48/64/128/256 px；已嵌入 `lumendockd.exe`，用于 exe 图标、守护进程窗口图标与系统托盘图标） |
 | 横排字标 | `genie-lockup.png` |
 
 品牌说明见 [`assets/logo/README.txt`](assets/logo/README.txt)。
