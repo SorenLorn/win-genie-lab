@@ -127,6 +127,18 @@ cargo build --release --workspace
 | `lumen-uia-helper.exe` | `crates/uia-helper` |
 | `lumen-test-app.exe` | `crates/test-app` |
 
+### 制作安装程序
+
+仓库提供 [installer/LumenDock.iss](installer/LumenDock.iss)（Inno Setup 6）。先完成上面的 Release 构建，再执行：
+
+```powershell
+# 需要安装 Inno Setup 6（https://jrsoftware.org/isdl.php）
+ISCC.exe installer\LumenDock.iss
+# 输出：target\installer\output\LumenDock-Setup-0.1.0-x64.exe
+```
+
+安装程序默认按当前用户安装（无需管理员），可选所有用户、桌面快捷方式与开机自启；包含系统托盘图标、`Lumen Test App` 快捷方式与卸载程序。
+
 ## 使用
 
 `lumendockd.exe` 提供以下子命令（`--help` 查看完整用法）：
